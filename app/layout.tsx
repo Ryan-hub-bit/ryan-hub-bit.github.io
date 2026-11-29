@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { themeInitScript } from "./theme";
 import "./globals.css";
 
@@ -54,6 +55,31 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           }}
         />
         {children}
+        <Script id="statcounter-config" strategy="afterInteractive">
+          {`var sc_project=13374053;
+var sc_invisible=1;
+var sc_security="c5358adf";`}
+        </Script>
+        <Script
+          id="statcounter-loader"
+          src="https://www.statcounter.com/counter/counter.js"
+          strategy="afterInteractive"
+          async
+        />
+        <noscript>
+          <div className="statcounter" hidden>
+            <a title="Web Analytics" href="https://statcounter.com/" target="_blank" rel="noreferrer">
+              <img
+                className="statcounter"
+                src="https://c.statcounter.com/13374053/0/c5358adf/1/"
+                alt=""
+                width="1"
+                height="1"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </a>
+          </div>
+        </noscript>
       </body>
     </html>
   );
