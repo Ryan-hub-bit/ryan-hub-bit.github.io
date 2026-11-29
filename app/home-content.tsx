@@ -241,7 +241,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
   }));
 
   return (
-    <main className="page-shell" lang={isChinese ? "zh-CN" : "en"}>
+    <main id="top" className="page-shell" lang={isChinese ? "zh-CN" : "en"}>
       <nav className="top-nav" aria-label={t("Page navigation", "页面导航")}>
         <div className="nav-inner">
           <a
@@ -660,7 +660,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
         </section>
 
         <div className="home-navigation">
-          <a className="home-button" href="#about" aria-label={t("Home: back to About Me", "首页：返回关于我")}>
+          <a className="home-button" href="#top" aria-label={t("Home: back to top", "首页：返回顶部")}>
             <House aria-hidden="true" />
             {t("Home", "首页")}
           </a>
