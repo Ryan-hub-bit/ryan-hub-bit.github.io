@@ -731,27 +731,6 @@ footer {
 
 footer p { margin: 0; }
 
-.visitor-map {
-  width: 300px;
-  max-width: 100%;
-  text-align: center;
-}
-
-.visitor-map-link { display: block; }
-.visitor-map-link img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 0;
-}
-.visitor-map-link:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 4px;
-}
-.visitor-map .visitor-map-caption {
-  margin-top: 8px;
-}
-
 @media (max-width: 1000px) {
   .profile {
     gap: 16px 32px;

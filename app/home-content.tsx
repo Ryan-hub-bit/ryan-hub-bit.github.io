@@ -660,33 +660,6 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
 
         <footer>
           <p><time dateTime={lastUpdated.dateTime}>{t(lastUpdated.en, lastUpdated.zh)}</time></p>
-          <div className="visitor-map" aria-label={t("Visitor map", "访客地图")}>
-            <a
-              className="visitor-map-link"
-              href="https://info.flagcounter.com/FwqY"
-              target="_blank"
-              rel="noreferrer"
-              aria-label={t("View public visitor statistics on Flag Counter", "在 Flag Counter 查看公开访客统计")}
-            >
-              <img
-                src="https://s05.flagcounter.com/map/FwqY/size_s/txt_005F4A/border_FFFFFF/pageviews_0/viewers_0/flags_0/"
-                alt={t("World map showing visitors by country and region", "按国家和地区展示访客分布的世界地图")}
-                width="400"
-                height="205"
-                decoding="async"
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            </a>
-            <p className="visitor-map-caption">
-              <a href="https://info.flagcounter.com/FwqY" target="_blank" rel="noreferrer">
-                {t("Visitor statistics", "访客统计")}
-              </a>
-              {" · "}
-              <a href="https://www.flagcounter.com/privacy.html" target="_blank" rel="noreferrer">
-                {t("Privacy", "隐私政策")}
-              </a>
-            </p>
-          </div>
         </footer>
       </div>
     </main>
