@@ -717,7 +717,8 @@ body:has(.image-dialog[open]) { overflow: hidden; }
 
 .teaching-group + .teaching-group { margin-top: 14px; }
 .service-group + .service-group { margin-top: 10px; }
-.service-group .compact-entry-list li + li { margin-top: 2px; }
+.service-group .compact-entry-list li + li,
+#media-coverage .compact-entry-list li + li { margin-top: 2px; }
 .teaching-list { list-style: disc; }
 
 footer {
@@ -733,6 +734,23 @@ footer {
 }
 
 footer p { margin: 0; }
+
+.home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--link);
+  border-radius: 6px;
+  color: var(--link);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.home-button svg { width: 16px; height: 16px; }
+.home-button:hover { background: var(--surface-soft); text-decoration: none; }
+.home-button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 
 @media (max-width: 1000px) {
   .profile {

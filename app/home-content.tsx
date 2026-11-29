@@ -2,6 +2,7 @@ import {
   BookOpenText,
   FileText,
   Handshake,
+  House,
   Newspaper,
   UserRound,
 } from "lucide-react";
@@ -660,6 +661,10 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
 
         <footer>
           <p><time dateTime={lastUpdated.dateTime}>{t(lastUpdated.en, lastUpdated.zh)}</time></p>
+          <a className="home-button" href="#about" aria-label={t("Home: back to About Me", "首页：返回关于我")}>
+            <House aria-hidden="true" />
+            {t("Home", "首页")}
+          </a>
         </footer>
       </div>
     </main>
