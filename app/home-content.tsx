@@ -659,12 +659,14 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
           </ul>
         </section>
 
-        <footer>
-          <p><time dateTime={lastUpdated.dateTime}>{t(lastUpdated.en, lastUpdated.zh)}</time></p>
+        <div className="home-navigation">
           <a className="home-button" href="#about" aria-label={t("Home: back to About Me", "首页：返回关于我")}>
             <House aria-hidden="true" />
             {t("Home", "首页")}
           </a>
+        </div>
+        <footer>
+          <p><time dateTime={lastUpdated.dateTime}>{t(lastUpdated.en, lastUpdated.zh)}</time></p>
         </footer>
       </div>
     </main>
