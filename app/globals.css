@@ -448,6 +448,9 @@ h2 {
   line-height: 1.25;
 }
 
+#service > h2,
+#media-coverage > h2 { margin-bottom: 6px; }
+
 .news-feed {
   line-height: 1.45;
 }
