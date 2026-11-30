@@ -19,7 +19,7 @@ News images are stored in `public/news/`. Each news item's `image` contains its 
 
 ## Portrait and CV
 
-The portrait is stored at `public/profile.png`. The CV control in `app/home-content.tsx` is currently disabled; when a CV is ready, place it at `public/cv.pdf` and replace the disabled control with a link.
+The portrait is stored at `public/profile.png`. The CV control in `app/home-content.tsx` opens `public/cv.pdf` in a new tab on both language pages. To update the CV, replace that PDF and rebuild/publish the site; the link does not need to change.
 
 ## GitHub Pages
 

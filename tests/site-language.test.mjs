@@ -25,6 +25,41 @@ test("exports both language pages with reciprocal, accessible switch links", () 
   }
 });
 
+test("offers an accessible enabled CV PDF link in both languages", () => {
+  for (const [html, label] of [
+    [en, "View CV (PDF)"],
+    [zh, "查看简历（PDF）"],
+  ]) {
+    const cvLinks = [...main(html).matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/g)]
+      .filter(([, tag]) => attributes(tag).href === "/cv.pdf");
+    assert.equal(cvLinks.length, 1, "There must be exactly one CV PDF link");
+    const [, tag, content] = cvLinks[0];
+    const cv = attributes(tag);
+    assert.equal(cv.class, "social-link");
+    assert.equal(cv["aria-label"], label);
+    assert.equal(cv.title, label);
+    assert.equal(cv.target, "_blank");
+    assert.ok(cv.rel?.split(/\s+/).includes("noreferrer"));
+    assert.notEqual(cv["aria-disabled"], "true");
+    assert.notEqual(cv.tabindex, "-1");
+    assert.notEqual(cv.role, "img");
+    assert.doesNotMatch(tag, /\sdisabled(?:\s|=|>)/i);
+    const icon = content.match(/<svg\b[^>]*>/)?.[0];
+    assert.ok(icon, "The CV link must retain its icon");
+    assert.equal(attributes(icon)["aria-hidden"], "true");
+    assert.doesNotMatch(main(html), /CV coming soon|简历即将上线/);
+  }
+});
+
+test("exports the CV PDF without changing its contents", async () => {
+  const [source, exported] = await Promise.all([
+    readFile(new URL("../public/cv.pdf", import.meta.url)),
+    readFile(new URL("../out/cv.pdf", import.meta.url)),
+  ]);
+  assert.equal(source.toString("ascii", 0, 5), "%PDF-");
+  assert.deepEqual(exported, source);
+});
+
 test("translates every main content section, including the newest remote updates", () => {
   for (const heading of ["关于我", "近期研究方向", "最新动态", "学术论文", "海报展示", "近期报告", "获奖情况", "教学经历", "学术服务"]) {
     assert.match(zh, new RegExp(`<h2[^>]*>${heading}</h2>`));

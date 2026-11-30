@@ -335,14 +335,16 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
             >
               <span className="social-icon github-icon" aria-hidden="true" />
             </a>
-            <span
-              className="social-link social-link-disabled"
-              role="img"
-              aria-label={t("CV coming soon", "简历即将上线")}
-              title={t("CV coming soon", "简历即将上线")}
+            <a
+              className="social-link"
+              href={`${basePath}/cv.pdf`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("View CV (PDF)", "查看简历（PDF）")}
+              title={t("View CV (PDF)", "查看简历（PDF）")}
             >
               <FileText className="social-icon" aria-hidden="true" />
-            </span>
+            </a>
           </div>
         </div>
 
