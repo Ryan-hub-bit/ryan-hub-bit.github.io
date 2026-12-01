@@ -610,7 +610,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                 ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA), 2027
               </li>
               <li lang="en">
-                USENIX Security Symposium Artifact Evaluation (Usenix Security AE), 2027
+                USENIX Security Symposium Artifact Evaluation (USENIX Security AE), 2027
               </li>
               <li lang="en">
                 USENIX WOOT Conference on Offensive Technologies, 2027

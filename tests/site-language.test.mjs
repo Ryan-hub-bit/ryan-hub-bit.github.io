@@ -221,7 +221,7 @@ test("lists program committee reviewing first in academic service in both langua
     );
     assert.deepEqual(entries(programCommittee), [
       "ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA), 2027",
-      "USENIX Security Symposium Artifact Evaluation (Usenix Security AE), 2027",
+      "USENIX Security Symposium Artifact Evaluation (USENIX Security AE), 2027",
       "USENIX WOOT Conference on Offensive Technologies, 2027",
       "AAAI Workshop on Agentic Software Engineering (AgenticSE), 2027 (Reviewer)",
     ]);
