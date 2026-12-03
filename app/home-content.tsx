@@ -18,10 +18,10 @@ const news = [
   {
     date: "Dec. 2026",
     dateTime: "2026-12",
-    text: "Invited as PC/reviewer (ISSTA, ASE, USENIX Security (AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
+    text: "Invited as PC/reviewer (ASE, ISSTA, USENIX Security (AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
     inlineLinks: [
-      { text: "ISSTA", url: "https://conf.researchr.org/home/issta-2027" },
       { text: "ASE", url: "https://conf.researchr.org/home/ase-2027" },
+      { text: "ISSTA", url: "https://conf.researchr.org/home/issta-2027" },
       { text: "USENIX Security (AE)", url: "https://www.usenix.org/conference/usenixsecurity27/call-for-artifacts" },
       { text: "NDSS (Poster)", url: "https://www.ndss-symposium.org/ndss2027/submissions/call-for-posters/" },
       { text: "USENIX WOOT", url: "https://www.usenix.org/conference/woot27" },
@@ -30,7 +30,7 @@ const news = [
     image: { src: "/news/WOOT2027-PC.png", alt: "USENIX WOOT 2027 program committee confirmation email", width: 1290, height: 1515 },
     imageAltZh: "USENIX WOOT 2027 程序委员会确认邮件",
     zh: {
-      text: "受邀担任 PC／审稿人（ISSTA、ASE、USENIX Security (AE)、NDSS (Poster)、USENIX WOOT 及 AAAI AgenticSE），2027。",
+      text: "受邀担任 PC／审稿人（ASE、ISSTA、USENIX Security (AE)、NDSS (Poster)、USENIX WOOT 及 AAAI AgenticSE），2027。",
     },
   },
   {
@@ -608,10 +608,10 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
             <h3 className="service-category">{t("Conference Program Committee", "会议程序委员会")}</h3>
             <ul className="compact-entry-list">
               <li lang="en">
-                ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA), 2027
+                IEEE/ACM International Conference on Automated Software Engineering (ASE), 2027
               </li>
               <li lang="en">
-                IEEE/ACM International Conference on Automated Software Engineering (ASE), 2027
+                ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA), 2027
               </li>
               <li lang="en">
                 USENIX Security Symposium Artifact Evaluation (USENIX Security AE), 2027
