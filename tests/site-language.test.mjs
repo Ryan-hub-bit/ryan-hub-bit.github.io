@@ -237,7 +237,7 @@ test("lists program committees first and workshop reviewing separately in both l
 
     const posterEntry = rawEntries(poster)[0];
     assert.doesNotMatch(posterEntry, /<(?:a|strong|b)\b/i);
-    assert.deepEqual(entries(workshop), ["AAAI Workshop on Agentic Software Engineering (AgenticSE), 2027 (Reviewer)"]);
+    assert.deepEqual(entries(workshop), ["AAAI Workshop on Agentic Software Engineering (AgenticSE), 2027"]);
     assert.deepEqual(entries(journal), ["Computers &amp; Security 2026"]);
   }
 });
