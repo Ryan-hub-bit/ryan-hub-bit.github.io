@@ -199,14 +199,14 @@ test("lists teaching terms chronologically in both languages", () => {
   }
 });
 
-test("lists program committee reviewing first in academic service in both languages", () => {
+test("lists program committees first and workshop reviewing separately in both languages", () => {
   const plain = (html) => html.replace(/<!--.*?-->|<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   const rawEntries = (html) => [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, item]) => item);
   const entries = (html) => rawEntries(html).map(plain);
 
   for (const [html, headings] of [
-    [en, ["Conference Program Committee / Reviewer", "Conference Poster Committee", "Conference External Reviewer", "Journal Reviewer"]],
-    [zh, ["会议程序委员会／审稿人", "会议海报评审委员会", "会议外部审稿人", "期刊审稿"]],
+    [en, ["Conference Program Committee", "Conference Poster Committee", "Conference External Reviewer", "Conference Workshop Reviewer", "Journal Reviewer"]],
+    [zh, ["会议程序委员会", "会议海报评审委员会", "会议外部审稿人", "会议研讨会审稿人", "期刊审稿"]],
   ]) {
     const service = main(html).match(/<section\b[^>]*id="service"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(service);
@@ -214,17 +214,16 @@ test("lists program committee reviewing first in academic service in both langua
 
     const [, ...groups] = service.split(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g);
     assert.deepEqual(groups.filter((_, index) => index % 2 === 0).map(plain), headings);
-    const [, programCommittee, , poster, , review, , journal] = groups;
+    const [, programCommittee, , poster, , review, , workshop, , journal] = groups;
     assert.deepEqual(
       [...service.matchAll(/<ul\b[^>]*>/g)].map(([tag]) => attributes(tag).class),
-      ["compact-entry-list", "compact-entry-list service-poster-list", "compact-entry-list", "compact-entry-list"],
+      ["compact-entry-list", "compact-entry-list service-poster-list", "compact-entry-list", "compact-entry-list", "compact-entry-list"],
     );
     assert.deepEqual(entries(programCommittee), [
       "ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA), 2027",
       "IEEE/ACM International Conference on Automated Software Engineering (ASE), 2027",
       "USENIX Security Symposium Artifact Evaluation (USENIX Security AE), 2027",
       "USENIX WOOT Conference on Offensive Technologies, 2027",
-      "AAAI Workshop on Agentic Software Engineering (AgenticSE), 2027 (Reviewer)",
     ]);
     assert.deepEqual(entries(poster), [
       "Network and Distributed System Security Symposium (NDSS), 2027",
@@ -238,6 +237,7 @@ test("lists program committee reviewing first in academic service in both langua
 
     const posterEntry = rawEntries(poster)[0];
     assert.doesNotMatch(posterEntry, /<(?:a|strong|b)\b/i);
+    assert.deepEqual(entries(workshop), ["AAAI Workshop on Agentic Software Engineering (AgenticSE), 2027 (Reviewer)"]);
     assert.deepEqual(entries(journal), ["Computers &amp; Security 2026"]);
   }
 });

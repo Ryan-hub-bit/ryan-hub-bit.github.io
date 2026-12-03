@@ -605,7 +605,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
         <section className="content-section service" id="service" aria-labelledby="service-heading">
           <h2 id="service-heading">{t("Academic Service", "学术服务")}</h2>
           <div className="service-group">
-            <h3 className="service-category">{t("Conference Program Committee / Reviewer", "会议程序委员会／审稿人")}</h3>
+            <h3 className="service-category">{t("Conference Program Committee", "会议程序委员会")}</h3>
             <ul className="compact-entry-list">
               <li lang="en">
                 ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA), 2027
@@ -618,9 +618,6 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
               </li>
               <li lang="en">
                 USENIX WOOT Conference on Offensive Technologies, 2027
-              </li>
-              <li lang="en">
-                AAAI Workshop on Agentic Software Engineering (AgenticSE), 2027 (Reviewer)
               </li>
             </ul>
           </div>
@@ -640,6 +637,14 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
               </li>
               <li lang="en">
                 ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI), 2026
+              </li>
+            </ul>
+          </div>
+          <div className="service-group">
+            <h3 className="service-category">{t("Conference Workshop Reviewer", "会议研讨会审稿人")}</h3>
+            <ul className="compact-entry-list">
+              <li lang="en">
+                AAAI Workshop on Agentic Software Engineering (AgenticSE), 2027 (Reviewer)
               </li>
             </ul>
           </div>
