@@ -312,7 +312,7 @@ test("shows four current news entries and keeps the localized archive collapsed"
       }),
     );
     assert.deepEqual(entryLinks[0], [
-      ["ASE", "https://conf.researchr.org/home/ase-2027", "_blank", "noreferrer"],
+      ["ASE", "https://conf.researchr.org/track/ase-2027/ase-2027-research-track", "_blank", "noreferrer"],
       ["ISSTA", "https://conf.researchr.org/track/issta-2027/issta-2027-research-papers", "_blank", "noreferrer"],
       ["USENIX Security (AE)", "https://www.usenix.org/conference/usenixsecurity27/call-for-artifacts", "_blank", "noreferrer"],
       ["NDSS (Poster)", "https://www.ndss-symposium.org/ndss2027/submissions/call-for-posters/", "_blank", "noreferrer"],
