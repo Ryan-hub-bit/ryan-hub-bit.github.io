@@ -21,7 +21,7 @@ const news = [
     text: "Invited as PC/reviewer (ASE, ISSTA, USENIX Security (AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
     inlineLinks: [
       { text: "ASE", url: "https://conf.researchr.org/home/ase-2027" },
-      { text: "ISSTA", url: "https://conf.researchr.org/home/issta-2027" },
+      { text: "ISSTA", url: "https://conf.researchr.org/track/issta-2027/issta-2027-research-papers" },
       { text: "USENIX Security (AE)", url: "https://www.usenix.org/conference/usenixsecurity27/call-for-artifacts" },
       { text: "NDSS (Poster)", url: "https://www.ndss-symposium.org/ndss2027/submissions/call-for-posters/" },
       { text: "USENIX WOOT", url: "https://www.usenix.org/conference/woot27" },
