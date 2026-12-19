@@ -20,7 +20,7 @@ const news = [
     dateTime: "2026-12",
     text: "Two papers were accepted to ICSE 2027 after major revision.",
     emphasis: "accepted",
-    inlineLinks: [{ text: "ICSE 2027", url: "https://conf.researchr.org/home/icse-2027" }],
+    inlineLinks: [{ text: "ICSE 2027", url: "https://conf.researchr.org/track/icse-2027/icse-2027-research-track" }],
     image: { src: "/news/ICSE2027-MajorRevision.png", alt: "ICSE 2027 acceptance email after major revision for NeuCall", width: 1290, height: 2307 },
     imageAltZh: "NeuCall 经大修后被 ICSE 2027 录用的通知邮件",
     zh: { text: "两篇论文经大修后被 ICSE 2027 录用。", emphasis: "录用" },
@@ -64,7 +64,7 @@ const news = [
     dateTime: "2026-10",
     text: "One paper was directly accepted to ICSE 2027.",
     emphasis: "directly accepted",
-    inlineLinks: [{ text: "ICSE 2027", url: "https://conf.researchr.org/home/icse-2027" }],
+    inlineLinks: [{ text: "ICSE 2027", url: "https://conf.researchr.org/track/icse-2027/icse-2027-research-track" }],
     image: { src: "/news/ICSE2027.jpg", alt: "ICSE 2027 acceptance email", width: 1290, height: 2091 },
     imageAltZh: "ICSE 2027 论文录用邮件",
     zh: { text: "一篇论文被 ICSE 2027 直接录用。", emphasis: "直接录用" },
@@ -122,7 +122,7 @@ const publications = [
       "Jiang Ming",
     ],
     venue: "Proceedings of the 49th IEEE/ACM International Conference on Software Engineering",
-    // Conference dates and location: https://conf.researchr.org/home/icse-2027
+    // Conference dates and location: https://conf.researchr.org/track/icse-2027/icse-2027-research-track
     venueLocation: "Dublin, Ireland",
     venueDate: "April 25–May 1, 2027",
     venueLocationZh: "爱尔兰都柏林",

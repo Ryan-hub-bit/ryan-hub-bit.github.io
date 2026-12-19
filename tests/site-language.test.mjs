@@ -382,7 +382,7 @@ test("shows five current news entries and keeps the two older posters in the loc
       }),
     );
     assert.deepEqual(entryLinks[0], [
-      ["ICSE 2027", "https://conf.researchr.org/home/icse-2027", "_blank", "noreferrer"],
+      ["ICSE 2027", "https://conf.researchr.org/track/icse-2027/icse-2027-research-track", "_blank", "noreferrer"],
     ]);
     assert.deepEqual(entryLinks[1], [
       ["ASE", "https://conf.researchr.org/track/ase-2027/ase-2027-research-track", "_blank", "noreferrer"],
@@ -394,7 +394,7 @@ test("shows five current news entries and keeps the two older posters in the loc
     ]);
     const conferenceLinks = [
       ["RSTCON 2026", "https://rstcon.org/2026"],
-      ["ICSE 2027", "https://conf.researchr.org/home/icse-2027"],
+      ["ICSE 2027", "https://conf.researchr.org/track/icse-2027/icse-2027-research-track"],
       ["ACM CCS 2026", "https://www.sigsac.org/ccs/CCS2026/index.html"],
       ["USENIX Security 2026", "https://www.usenix.org/conference/usenixsecurity26"],
       [pldiLabel, "https://pldi26.sigplan.org/track/pldi-2026-src"],
