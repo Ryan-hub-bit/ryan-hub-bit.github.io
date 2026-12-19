@@ -279,10 +279,15 @@ test("keeps publication order, authors, equal contributions, and numeric evidenc
     assert.ok(section);
     const articles = [...section.matchAll(/<article\b[^>]*class="publication"[^>]*>([\s\S]*?)<\/article>/g)]
       .map(([, article]) => article);
-    const notes = [...section.matchAll(/<p\b[^>]*class="author-note"[^>]*>([\s\S]*?)<\/p>/g)]
+    const notes = [...section.matchAll(/<span\b[^>]*class="author-note"[^>]*>([\s\S]*?)<\/span>/g)]
       .map(([, content]) => plain(content));
     assert.deepEqual(notes, [note]);
-    assert.ok(articles[1].includes(`class="author-note">${note}</p>`));
+    const neuCallVenue = articles[1].match(/<p\b[^>]*class="venue"[^>]*>([\s\S]*?)<\/p>/)?.[1];
+    assert.ok(neuCallVenue);
+    assert.ok(neuCallVenue.includes(`<span class="author-note">${note}</span>`));
+    const beforeNote = neuCallVenue.split('<span class="author-note">')[0];
+    assert.ok(plain(beforeNote).includes("16.7%=396/2375"));
+    assert.ok(plain(neuCallVenue).endsWith(note));
     assert.ok(text(html).includes("5.0%=119/2375"));
     assert.equal([...text(html).matchAll(/16\.7%=396\/2375/g)].length, 2);
     assert.ok(text(html).includes("8.4%=183/2188 (Cycle B)"));
@@ -292,19 +297,20 @@ test("keeps publication order, authors, equal contributions, and numeric evidenc
 });
 
 test("uses published wording for CCS 2026 and forthcoming wording for ICSE 2027 in both languages", () => {
-  for (const [html, ccsPrefix, icsePrefix, directLabel, overallLabel, icseLocation, icseDate] of [
-    [en, "In ", "To appear in ", "Direct acceptance rate", "Overall acceptance rate", "Dublin, Ireland", "April 25–May 1, 2027"],
-    [zh, "发表于 ", "即将发表于 ", "直接录用率", "总体录用率", "爱尔兰都柏林", "2027 年 4 月 25 日至 5 月 1 日"],
+  for (const [html, ccsPrefix, icsePrefix, directLabel, acceptanceLabel, icseLocation, icseDate] of [
+    [en, "In ", "To appear in ", "Direct acceptance rate", "Acceptance rate", "Dublin, Ireland", "April 25–May 1, 2027"],
+    [zh, "发表于 ", "即将发表于 ", "直接录用率", "录用率", "爱尔兰都柏林", "2027 年 4 月 25 日至 5 月 1 日"],
   ]) {
     const section = main(html).match(/<section\b[^>]*id="publications"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(section);
+    assert.doesNotMatch(section, /Overall|总体/);
     const articles = [...section.matchAll(/<article\b[^>]*class="publication"[^>]*>([\s\S]*?)<\/article>/g)]
       .map(([, article]) => article);
     for (const [title, expectedPrefix, rateLabel, rate] of [
       ["Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models", icsePrefix, directLabel, "5.0%=119/2375"],
-      ["NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement", icsePrefix, overallLabel, "16.7%=396/2375"],
+      ["NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement", icsePrefix, acceptanceLabel, "16.7%=396/2375"],
       ["Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning", ccsPrefix, directLabel, "8.4%=183/2188 (Cycle B)"],
-      ["Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs", icsePrefix, overallLabel, "16.7%=396/2375"],
+      ["Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs", icsePrefix, acceptanceLabel, "16.7%=396/2375"],
     ]) {
       const article = articles.find((entry) => entry.includes(title));
       assert.ok(article, title);
@@ -373,6 +379,12 @@ test("shows five current news entries and keeps the two older posters in the loc
     assert.match(latestEntry, /<time\b[^>]*dateTime="2026-12"/);
     assert.doesNotMatch(contents[0], /<strong\b/);
     assert.doesNotMatch(entries[1], /<strong\b/);
+    for (const content of contents.slice(3, 5)) {
+      assert.deepEqual(
+        [...content.matchAll(/<strong\b[^>]*>([\s\S]*?)<\/strong>/g)].map(([, bold]) => plain(bold)),
+        [html === en ? "directly" : "直接"],
+      );
+    }
     const entryLinks = entries.map((entry) =>
       [...entry.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, tag, content]) => {
         const { href, target, rel } = attributes(tag);

@@ -62,24 +62,24 @@ const news = [
     date: "Oct. 2026",
     dateTime: "2026-10",
     text: "One paper was directly accepted to ICSE 2027.",
-    emphasis: "directly accepted",
+    emphasis: "directly",
     inlineLinks: [{ text: "ICSE 2027", url: "https://conf.researchr.org/track/icse-2027/icse-2027-research-track" }],
     image: { src: "/news/ICSE2027.jpg", alt: "ICSE 2027 acceptance email", width: 1290, height: 2091 },
     imageAltZh: "ICSE 2027 论文录用邮件",
-    zh: { text: "一篇论文被 ICSE 2027 直接录用。", emphasis: "直接录用" },
+    zh: { text: "一篇论文被 ICSE 2027 直接录用。", emphasis: "直接" },
   },
   {
     date: "Jul. 2026",
     dateTime: "2026-07",
     text: "One paper was directly accepted to ACM CCS 2026 (Cycle B). Featured in Primary News.",
-    emphasis: "directly accepted",
+    emphasis: "directly",
     inlineLinks: [
       { text: "ACM CCS 2026", url: "https://www.sigsac.org/ccs/CCS2026/index.html" },
       { text: "Primary News", url: primaryNewsUrl },
     ],
     image: { src: "/news/CCS2026.jpg", alt: "ACM CCS 2026 acceptance email", width: 1290, height: 1373 },
     imageAltZh: "ACM CCS 2026 论文录用邮件",
-    zh: { text: "一篇论文被 ACM CCS 2026（Cycle B）直接录用。相关报道：Primary News。", emphasis: "直接录用" },
+    zh: { text: "一篇论文被 ACM CCS 2026（Cycle B）直接录用。相关报道：Primary News。", emphasis: "直接" },
   },
   {
     date: "Jul. 2026",
@@ -544,7 +544,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                     {publication.acceptance && (
                       <span className="acceptance-statistics">
                         {publication.acceptance.kind === "overall"
-                          ? t(" (Overall acceptance rate ", "（总体录用率 ")
+                          ? t(" (Acceptance rate ", "（录用率 ")
                           : t(" (Direct acceptance rate ", "（直接录用率 ")}
                         <strong>
                           {(publication.acceptance.accepted / publication.acceptance.submissions * 100).toFixed(1)}%
@@ -554,10 +554,10 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                         {t(")", "）")}
                       </span>
                     )}{t(".", "。")}
+                    {publication.equalContributionAuthors && (
+                      <> <span className="author-note">{t("† Equal contribution.", "† 共同第一作者。")}</span></>
+                    )}
                   </p>
-                  {publication.equalContributionAuthors && (
-                    <p className="author-note">{t("† Equal contribution.", "† 共同第一作者。")}</p>
-                  )}
                 </div>
               </article>
             ))}
