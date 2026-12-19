@@ -19,11 +19,10 @@ const news = [
     date: "Dec. 2026",
     dateTime: "2026-12",
     text: "Two papers were accepted to ICSE 2027 after major revision.",
-    emphasis: "accepted",
     inlineLinks: [{ text: "ICSE 2027", url: "https://conf.researchr.org/track/icse-2027/icse-2027-research-track" }],
-    image: { src: "/news/ICSE2027-MajorRevision.png", alt: "ICSE 2027 acceptance email after major revision for NeuCall", width: 1290, height: 2307 },
+    image: { src: "/news/ICSE2027-MajorRevision.png", alt: "ICSE 2027 acceptance email after major revision for NeuCall", width: 1290, height: 1577 },
     imageAltZh: "NeuCall 经大修后被 ICSE 2027 录用的通知邮件",
-    zh: { text: "两篇论文经大修后被 ICSE 2027 录用。", emphasis: "录用" },
+    zh: { text: "两篇论文经大修后被 ICSE 2027 录用。" },
   },
   {
     date: "Dec. 2026",

@@ -67,7 +67,7 @@ test("all original full-resolution news images are included unchanged in the exp
       assert.deepEqual(original.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
       assert.equal(original.toString("ascii", 12, 16), "IHDR");
       assert.equal(original.readUInt32BE(16), 1290);
-      assert.equal(original.readUInt32BE(20), 2307);
+      assert.equal(original.readUInt32BE(20), 1577);
     }
   }
 });

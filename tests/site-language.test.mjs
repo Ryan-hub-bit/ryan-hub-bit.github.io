@@ -333,7 +333,7 @@ test("renders compact, bracket-free venue labels for both publications and poste
 
 test("shows five current news entries and keeps the two older posters in the localized collapsed archive", () => {
   const plain = (markup) => markup.replace(/<!--[\s\S]*?-->|<[^>]+>/g, "").replace(/&amp;/g, "&");
-  for (const [html, label, expectedNewsText, latestEmphasis, pldiLabel] of [
+  for (const [html, label, expectedNewsText, pldiLabel] of [
     [en, "More news", [
       "Two papers were accepted to ICSE 2027 after major revision.",
       "Invited as PC/reviewer (ASE, ISSTA, USENIX Security (AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
@@ -342,7 +342,7 @@ test("shows five current news entries and keeps the two older posters in the loc
       "One paper was directly accepted to ACM CCS 2026 (Cycle B). Featured in Primary News.",
       "One poster was accepted to USENIX Security 2026. See you in Baltimore!",
       "One poster was accepted to the PLDI Student Research Competition (SRC). See you in Denver!",
-    ], "accepted", "PLDI Student Research Competition (SRC)"],
+    ], "PLDI Student Research Competition (SRC)"],
     [zh, "更多动态", [
       "两篇论文经大修后被 ICSE 2027 录用。",
       "受邀担任 PC／审稿人（ASE、ISSTA、USENIX Security (AE)、NDSS (Poster)、USENIX WOOT 及 AAAI AgenticSE），2027。",
@@ -351,7 +351,7 @@ test("shows five current news entries and keeps the two older posters in the loc
       "一篇论文被 ACM CCS 2026（Cycle B）直接录用。相关报道：Primary News。",
       "一项海报展示被 USENIX Security 2026 接收。巴尔的摩见！",
       "一项海报展示被 PLDI 学生科研竞赛（SRC）接收。丹佛见！",
-    ], "录用", "PLDI 学生科研竞赛（SRC）"],
+    ], "PLDI 学生科研竞赛（SRC）"],
   ]) {
     const news = main(html).match(/<section[^>]*id="news"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(news);
@@ -371,9 +371,7 @@ test("shows five current news entries and keeps the two older posters in the loc
     ]);
     const latestEntry = entries[0];
     assert.match(latestEntry, /<time\b[^>]*dateTime="2026-12"/);
-    const latestBoldText = [...contents[0].matchAll(/<strong\b[^>]*>([\s\S]*?)<\/strong>/g)]
-      .map(([, content]) => plain(content));
-    assert.deepEqual(latestBoldText, [latestEmphasis]);
+    assert.doesNotMatch(contents[0], /<strong\b/);
     assert.doesNotMatch(entries[1], /<strong\b/);
     const entryLinks = entries.map((entry) =>
       [...entry.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, tag, content]) => {
