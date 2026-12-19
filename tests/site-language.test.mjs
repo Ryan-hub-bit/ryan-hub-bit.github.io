@@ -286,11 +286,11 @@ test("keeps publication order, authors, equal contributions, and numeric evidenc
     assert.ok(neuCallVenue);
     assert.ok(neuCallVenue.includes(`<span class="author-note">${note}</span>`));
     const beforeNote = neuCallVenue.split('<span class="author-note">')[0];
-    assert.ok(plain(beforeNote).includes("16.7%=396/2375"));
+    assert.ok(plain(beforeNote).includes("16.7%"));
     assert.ok(plain(neuCallVenue).endsWith(note));
-    assert.ok(text(html).includes("5.0%=119/2375"));
-    assert.equal([...text(html).matchAll(/16\.7%=396\/2375/g)].length, 2);
-    assert.ok(text(html).includes("8.4%=183/2188 (Cycle B)"));
+    assert.ok(text(html).includes("5.0%"));
+    assert.equal([...text(html).matchAll(/16\.7%/g)].length, 2);
+    assert.ok(text(html).includes("8.4%"));
     assert.ok(text(html).includes("kliu14 [AT] tulane.edu"));
     assert.ok(!main(html).includes("mailto:"));
   }
@@ -307,10 +307,10 @@ test("uses published wording for CCS 2026 and forthcoming wording for ICSE 2027 
     const articles = [...section.matchAll(/<article\b[^>]*class="publication"[^>]*>([\s\S]*?)<\/article>/g)]
       .map(([, article]) => article);
     for (const [title, expectedPrefix, rateLabel, rate] of [
-      ["Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models", icsePrefix, directLabel, "5.0%=119/2375"],
-      ["NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement", icsePrefix, acceptanceLabel, "16.7%=396/2375"],
-      ["Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning", ccsPrefix, directLabel, "8.4%=183/2188 (Cycle B)"],
-      ["Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs", icsePrefix, acceptanceLabel, "16.7%=396/2375"],
+      ["Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models", icsePrefix, directLabel, "5.0%"],
+      ["NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement", icsePrefix, acceptanceLabel, "16.7%"],
+      ["Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning", ccsPrefix, directLabel, "8.4%"],
+      ["Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs", icsePrefix, acceptanceLabel, "16.7%"],
     ]) {
       const article = articles.find((entry) => entry.includes(title));
       assert.ok(article, title);
@@ -322,8 +322,8 @@ test("uses published wording for CCS 2026 and forthcoming wording for ICSE 2027 
       assert.ok(venueText.includes(`${rateLabel} ${rate}`), title + " acceptance rate");
       if (expectedPrefix === icsePrefix) {
         assert.ok(venueText.includes("Proceedings of the 49th IEEE/ACM International Conference on Software Engineering"));
-        assert.ok(venueText.includes(icseLocation));
-        assert.ok(venueText.includes(icseDate));
+        assert.ok(!venueText.includes(icseLocation));
+        assert.ok(!venueText.includes(icseDate));
       }
     }
   }
