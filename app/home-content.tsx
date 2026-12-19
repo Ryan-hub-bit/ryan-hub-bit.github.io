@@ -160,6 +160,32 @@ const publications = [
     },
   },
   {
+    venueLabel: "ICSE'27",
+    toAppear: true,
+    title: "Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs",
+    authors: [
+      "Lige Zhan",
+      "Yafei He",
+      "Kun Liu",
+      "Yu Nie",
+      "Letian Sha",
+      "Jiang Ming",
+      "Guojun Peng",
+      "Jianming Fu",
+    ],
+    venue: "Proceedings of the 49th IEEE/ACM International Conference on Software Engineering",
+    venueLocation: "Dublin, Ireland",
+    venueDate: "April 25–May 1, 2027",
+    venueLocationZh: "爱尔兰都柏林",
+    venueDateZh: "2027 年 4 月 25 日至 5 月 1 日",
+    acceptance: {
+      kind: "overall",
+      // Derived from the owner's notices: 119 direct + 277 after major revision.
+      accepted: 119 + 277,
+      submissions: 2375,
+    },
+  },
+  {
     venueLabel: "CCS'26",
     toAppear: false,
     title:
@@ -189,32 +215,6 @@ const publications = [
       accepted: 183,
       // Submission count supplied by the site owner; not independently verified.
       submissions: 2188,
-    },
-  },
-  {
-    venueLabel: "ICSE'27",
-    toAppear: true,
-    title: "Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs",
-    authors: [
-      "Lige Zhan",
-      "Yafei He",
-      "Kun Liu",
-      "Yu Nie",
-      "Letian Sha",
-      "Jiang Ming",
-      "Guojun Peng",
-      "Jianming Fu",
-    ],
-    venue: "Proceedings of the 49th IEEE/ACM International Conference on Software Engineering",
-    venueLocation: "Dublin, Ireland",
-    venueDate: "April 25–May 1, 2027",
-    venueLocationZh: "爱尔兰都柏林",
-    venueDateZh: "2027 年 4 月 25 日至 5 月 1 日",
-    acceptance: {
-      kind: "overall",
-      // Derived from the owner's notices: 119 direct + 277 after major revision.
-      accepted: 119 + 277,
-      submissions: 2375,
     },
   },
 ];

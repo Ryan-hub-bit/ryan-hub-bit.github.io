@@ -253,8 +253,8 @@ test("keeps publication order, authors, equal contributions, and numeric evidenc
   )), [
     "Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models",
     "NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement",
-    "Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning",
     "Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs",
+    "Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning",
     "Addresses Are Not Tokens: Grounding Numeric Operands in Learned Binary Analysis",
     "Towards Taming Indirect Control Flow in Binaries with Multi-Task Graph Learning",
   ]);
@@ -265,8 +265,8 @@ test("keeps publication order, authors, equal contributions, and numeric evidenc
     assert.deepEqual(authorLines.map((line) => plain(line.replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/g, ""))), [
       "Kun Liu, Keith Mitchell, Xin Hu, Jiangcheng Yu, Chenke Luo, Zhengming Ding, Haotian Zhang, and Jiang Ming",
       "Kun Liu, Haotian Zhang, Cristian Garces, Chenke Luo, Yu Lei, and Jiang Ming",
-      "Kun Liu, Zhengming Ding, Chenke Luo, Tianyi Xu, Zizhan Zheng, Haotian Zhang, and Jiang Ming",
       "Lige Zhan, Yafei He, Kun Liu, Yu Nie, Letian Sha, Jiang Ming, Guojun Peng, and Jianming Fu",
+      "Kun Liu, Zhengming Ding, Chenke Luo, Tianyi Xu, Zizhan Zheng, Haotian Zhang, and Jiang Ming",
     ]);
     const equalContributors = authorLines.map((line) =>
       [...line.matchAll(/<span\b[^>]*>([\s\S]*?)<\/span>/g)]
@@ -327,7 +327,7 @@ test("renders compact, bracket-free venue labels for both publications and poste
   for (const html of [en, zh]) {
     const labels = [...main(html).matchAll(/<span\b[^>]*class="publication-venue-label"[^>]*>([^<]*)<\/span>/g)]
       .map(([, label]) => label.replace(/&#x27;|&#39;|&apos;/gi, "'"));
-    assert.deepEqual(labels, ["ICSE'27", "ICSE'27", "CCS'26", "ICSE'27", "USENIX Security'26", "PLDI'26 SRC"]);
+    assert.deepEqual(labels, ["ICSE'27", "ICSE'27", "ICSE'27", "CCS'26", "USENIX Security'26", "PLDI'26 SRC"]);
   }
 });
 
