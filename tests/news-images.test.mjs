@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const images = [
+  ["ICSE2027-MajorRevision.png", "ICSE 2027", "ICSE 2027"],
   ["WOOT2027-PC.png", "ISSTA", "ISSTA"],
   ["RSTCON.jpg", "RSTCON 2026", "RSTCON 2026"],
   ["ICSE2027.jpg", "ICSE 2027", "ICSE 2027"],
@@ -12,7 +13,7 @@ const images = [
 ];
 
 for (const [locale, file, textIndex] of [["English", "index.html", 1], ["Chinese", "zh/index.html", 2]]) {
-  test(`${locale} news maps all six image previews to the matching entries`, async () => {
+  test(`${locale} news maps all seven image previews to the matching entries`, async () => {
     const html = await readFile(new URL(`../out/${file}`, import.meta.url), "utf8");
     const section = html.match(/<section[^>]*id="news"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(section);
@@ -21,6 +22,9 @@ for (const [locale, file, textIndex] of [["English", "index.html", 1], ["Chinese
     const imageEntries = entries.filter((entry) => /class="news-thumbnail"/.test(entry));
     assert.equal(imageEntries.length, images.length);
     assert.ok(imageEntries[0].includes(locale === "English"
+      ? 'aria-label="View image: ICSE 2027 acceptance email after major revision for NeuCall"'
+      : 'aria-label="查看图片: NeuCall 经大修后被 ICSE 2027 录用的通知邮件"'));
+    assert.ok(imageEntries[1].includes(locale === "English"
       ? 'aria-label="View image: USENIX WOOT 2027 program committee confirmation email"'
       : 'aria-label="查看图片: USENIX WOOT 2027 程序委员会确认邮件"'));
     for (const [index, image] of images.entries()) {
@@ -59,5 +63,11 @@ test("all original full-resolution news images are included unchanged in the exp
     const exported = await readFile(new URL(`../out/news/${filename}`, import.meta.url));
     assert.ok(original.length > 0);
     assert.deepEqual(exported, original);
+    if (filename === "ICSE2027-MajorRevision.png") {
+      assert.deepEqual(original.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+      assert.equal(original.toString("ascii", 12, 16), "IHDR");
+      assert.equal(original.readUInt32BE(16), 1290);
+      assert.equal(original.readUInt32BE(20), 2307);
+    }
   }
 });

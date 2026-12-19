@@ -242,15 +242,49 @@ test("lists program committees first and workshop reviewing separately in both l
   }
 });
 
-test("keeps original paper titles, publication authors, and numeric evidence shared", () => {
+test("keeps publication order, authors, equal contributions, and numeric evidence consistent in both languages", () => {
+  const plain = (markup) => markup.replace(/<!--[\s\S]*?-->|<[^>]+>/g, "").trim();
   const titles = (html) => [...html.matchAll(/<h3 lang="en">([\s\S]*?)<\/h3>/g)].map((match) => match[1]);
   const authors = (html) => [...html.matchAll(/<p class="authors" lang="en">([\s\S]*?)<\/p>/g)].map((match) => match[1]);
-  assert.equal(titles(en).length, 4);
+  assert.equal(titles(en).length, 6);
   assert.deepEqual(titles(zh), titles(en));
-  assert.equal(authors(en).length, 2);
+  assert.deepEqual(titles(en).map((heading) => plain(
+    heading.replace(/<span\b[^>]*class="(?:publication-venue-label|artifact-badge)"[^>]*>[\s\S]*?<\/span>/g, ""),
+  )), [
+    "Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models",
+    "NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement",
+    "Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning",
+    "Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs",
+    "Addresses Are Not Tokens: Grounding Numeric Operands in Learned Binary Analysis",
+    "Towards Taming Indirect Control Flow in Binaries with Multi-Task Graph Learning",
+  ]);
+  assert.equal(authors(en).length, 4);
   assert.deepEqual(authors(zh), authors(en));
-  for (const html of [en, zh]) {
+  for (const [html, note] of [[en, "† Equal contribution."], [zh, "† 共同第一作者。"]]) {
+    const authorLines = authors(html);
+    assert.deepEqual(authorLines.map((line) => plain(line.replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/g, ""))), [
+      "Kun Liu, Keith Mitchell, Xin Hu, Jiangcheng Yu, Chenke Luo, Zhengming Ding, Haotian Zhang, and Jiang Ming",
+      "Kun Liu, Haotian Zhang, Cristian Garces, Chenke Luo, Yu Lei, and Jiang Ming",
+      "Kun Liu, Zhengming Ding, Chenke Luo, Tianyi Xu, Zizhan Zheng, Haotian Zhang, and Jiang Ming",
+      "Lige Zhan, Yafei He, Kun Liu, Yu Nie, Letian Sha, Jiang Ming, Guojun Peng, and Jianming Fu",
+    ]);
+    const equalContributors = authorLines.map((line) =>
+      [...line.matchAll(/<span\b[^>]*>([\s\S]*?)<\/span>/g)]
+        .filter(([, author]) => /<sup\b[^>]*>†<\/sup>/.test(author))
+        .map(([, author]) => plain(author.split(/<sup\b/)[0])),
+    );
+    assert.deepEqual(equalContributors, [[], ["Kun Liu", "Haotian Zhang"], [], []]);
+    assert.equal([...authorLines[1].matchAll(/<sup\b/g)].length, 2);
+    const section = main(html).match(/<section\b[^>]*id="publications"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    assert.ok(section);
+    const articles = [...section.matchAll(/<article\b[^>]*class="publication"[^>]*>([\s\S]*?)<\/article>/g)]
+      .map(([, article]) => article);
+    const notes = [...section.matchAll(/<p\b[^>]*class="author-note"[^>]*>([\s\S]*?)<\/p>/g)]
+      .map(([, content]) => plain(content));
+    assert.deepEqual(notes, [note]);
+    assert.ok(articles[1].includes(`class="author-note">${note}</p>`));
     assert.ok(text(html).includes("5.0%=119/2375"));
+    assert.equal([...text(html).matchAll(/16\.7%=396\/2375/g)].length, 2);
     assert.ok(text(html).includes("8.4%=183/2188 (Cycle B)"));
     assert.ok(text(html).includes("kliu14 [AT] tulane.edu"));
     assert.ok(!main(html).includes("mailto:"));
@@ -258,17 +292,19 @@ test("keeps original paper titles, publication authors, and numeric evidence sha
 });
 
 test("uses published wording for CCS 2026 and forthcoming wording for ICSE 2027 in both languages", () => {
-  for (const [html, ccsPrefix, icsePrefix] of [
-    [en, "In ", "To appear in "],
-    [zh, "发表于 ", "即将发表于 "],
+  for (const [html, ccsPrefix, icsePrefix, directLabel, overallLabel, icseLocation, icseDate] of [
+    [en, "In ", "To appear in ", "Direct acceptance rate", "Overall acceptance rate", "Dublin, Ireland", "April 25–May 1, 2027"],
+    [zh, "发表于 ", "即将发表于 ", "直接录用率", "总体录用率", "爱尔兰都柏林", "2027 年 4 月 25 日至 5 月 1 日"],
   ]) {
     const section = main(html).match(/<section\b[^>]*id="publications"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(section);
     const articles = [...section.matchAll(/<article\b[^>]*class="publication"[^>]*>([\s\S]*?)<\/article>/g)]
       .map(([, article]) => article);
-    for (const [title, expectedPrefix] of [
-      ["Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning", ccsPrefix],
-      ["Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models", icsePrefix],
+    for (const [title, expectedPrefix, rateLabel, rate] of [
+      ["Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models", icsePrefix, directLabel, "5.0%=119/2375"],
+      ["NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement", icsePrefix, overallLabel, "16.7%=396/2375"],
+      ["Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning", ccsPrefix, directLabel, "8.4%=183/2188 (Cycle B)"],
+      ["Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs", icsePrefix, overallLabel, "16.7%=396/2375"],
     ]) {
       const article = articles.find((entry) => entry.includes(title));
       assert.ok(article, title);
@@ -276,6 +312,13 @@ test("uses published wording for CCS 2026 and forthcoming wording for ICSE 2027 
       assert.ok(venue, title + " venue");
       const prefix = venue.split(/<em\b/)[0].replace(/<!--[\s\S]*?-->/g, "");
       assert.equal(prefix, expectedPrefix, title + " venue prefix");
+      const venueText = venue.replace(/<!--[\s\S]*?-->|<[^>]+>/g, "");
+      assert.ok(venueText.includes(`${rateLabel} ${rate}`), title + " acceptance rate");
+      if (expectedPrefix === icsePrefix) {
+        assert.ok(venueText.includes("Proceedings of the 49th IEEE/ACM International Conference on Software Engineering"));
+        assert.ok(venueText.includes(icseLocation));
+        assert.ok(venueText.includes(icseDate));
+      }
     }
   }
 });
@@ -284,34 +327,64 @@ test("renders compact, bracket-free venue labels for both publications and poste
   for (const html of [en, zh]) {
     const labels = [...main(html).matchAll(/<span\b[^>]*class="publication-venue-label"[^>]*>([^<]*)<\/span>/g)]
       .map(([, label]) => label.replace(/&#x27;|&#39;|&apos;/gi, "'"));
-    assert.deepEqual(labels, ["ICSE'27", "CCS'26", "USENIX Security'26", "PLDI'26 SRC"]);
+    assert.deepEqual(labels, ["ICSE'27", "ICSE'27", "CCS'26", "ICSE'27", "USENIX Security'26", "PLDI'26 SRC"]);
   }
 });
 
-test("shows four current news entries and keeps the localized archive collapsed", () => {
-  for (const [html, label, latestText, pldiLabel] of [
-    [en, "More news", "Invited as PC/reviewer (ASE, ISSTA, USENIX Security (AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.", "PLDI Student Research Competition (SRC)"],
-    [zh, "更多动态", "受邀担任 PC／审稿人（ASE、ISSTA、USENIX Security (AE)、NDSS (Poster)、USENIX WOOT 及 AAAI AgenticSE），2027。", "PLDI 学生科研竞赛（SRC）"],
+test("shows five current news entries and keeps the two older posters in the localized collapsed archive", () => {
+  const plain = (markup) => markup.replace(/<!--[\s\S]*?-->|<[^>]+>/g, "").replace(/&amp;/g, "&");
+  for (const [html, label, expectedNewsText, latestEmphasis, pldiLabel] of [
+    [en, "More news", [
+      "Two papers were accepted to ICSE 2027 after major revision.",
+      "Invited as PC/reviewer (ASE, ISSTA, USENIX Security (AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
+      "I won 1st place in the Ph.D. Student Research Competition at RSTCON 2026. Featured by Tulane SSE.",
+      "One paper was directly accepted to ICSE 2027.",
+      "One paper was directly accepted to ACM CCS 2026 (Cycle B). Featured in Primary News.",
+      "One poster was accepted to USENIX Security 2026. See you in Baltimore!",
+      "One poster was accepted to the PLDI Student Research Competition (SRC). See you in Denver!",
+    ], "accepted", "PLDI Student Research Competition (SRC)"],
+    [zh, "更多动态", [
+      "两篇论文经大修后被 ICSE 2027 录用。",
+      "受邀担任 PC／审稿人（ASE、ISSTA、USENIX Security (AE)、NDSS (Poster)、USENIX WOOT 及 AAAI AgenticSE），2027。",
+      "我在博士生科研竞赛中获得第一名，赛事：RSTCON 2026。相关报道：Tulane SSE。",
+      "一篇论文被 ICSE 2027 直接录用。",
+      "一篇论文被 ACM CCS 2026（Cycle B）直接录用。相关报道：Primary News。",
+      "一项海报展示被 USENIX Security 2026 接收。巴尔的摩见！",
+      "一项海报展示被 PLDI 学生科研竞赛（SRC）接收。丹佛见！",
+    ], "录用", "PLDI 学生科研竞赛（SRC）"],
   ]) {
     const news = main(html).match(/<section[^>]*id="news"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(news);
-    assert.equal([...news.matchAll(/<time\b/g)].length, 6);
+    assert.equal([...news.matchAll(/<time\b/g)].length, 7);
     const lists = [...news.matchAll(/<ul\b[^>]*class="news-list"[^>]*>([\s\S]*?)<\/ul>/g)]
       .map(([, content]) => [...content.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, entry]) => entry));
-    assert.deepEqual(lists.map((entries) => entries.length), [4, 2]);
-    const latestEntry = lists[0][0];
+    assert.deepEqual(lists.map((entries) => entries.length), [5, 2]);
+    const entries = lists.flat();
+    const contents = entries.map((entry) => {
+      const content = entry.match(/<span\b[^>]*class="news-entry-content"[^>]*>([\s\S]*)<\/span>/)?.[1];
+      assert.ok(content);
+      return content;
+    });
+    assert.deepEqual(contents.map(plain), expectedNewsText);
+    assert.deepEqual(entries.map((entry) => attributes(entry.match(/<time\b[^>]*>/)?.[0] ?? "").dateTime), [
+      "2026-12", "2026-12", "2026-10", "2026-10", "2026-07", "2026-07", "2026-04",
+    ]);
+    const latestEntry = entries[0];
     assert.match(latestEntry, /<time\b[^>]*dateTime="2026-12"/);
-    const latestContent = latestEntry.match(/<span\b[^>]*class="news-entry-content"[^>]*>([\s\S]*)<\/span>/)?.[1];
-    assert.ok(latestContent);
-    assert.equal(latestContent.replace(/<!--.*?-->|<[^>]+>/g, "").replace(/&amp;/g, "&"), latestText);
-    assert.doesNotMatch(latestEntry, /<strong\b/);
-    const entryLinks = lists.flat().map((entry) =>
+    const latestBoldText = [...contents[0].matchAll(/<strong\b[^>]*>([\s\S]*?)<\/strong>/g)]
+      .map(([, content]) => plain(content));
+    assert.deepEqual(latestBoldText, [latestEmphasis]);
+    assert.doesNotMatch(entries[1], /<strong\b/);
+    const entryLinks = entries.map((entry) =>
       [...entry.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, tag, content]) => {
         const { href, target, rel } = attributes(tag);
         return [content.replace(/<!--.*?-->|<[^>]+>/g, ""), href, target, rel];
       }),
     );
     assert.deepEqual(entryLinks[0], [
+      ["ICSE 2027", "https://conf.researchr.org/home/icse-2027", "_blank", "noreferrer"],
+    ]);
+    assert.deepEqual(entryLinks[1], [
       ["ASE", "https://conf.researchr.org/track/ase-2027/ase-2027-research-track", "_blank", "noreferrer"],
       ["ISSTA", "https://conf.researchr.org/track/issta-2027/issta-2027-research-papers", "_blank", "noreferrer"],
       ["USENIX Security (AE)", "https://www.usenix.org/conference/usenixsecurity27/call-for-artifacts", "_blank", "noreferrer"],
@@ -328,7 +401,7 @@ test("shows four current news entries and keeps the localized archive collapsed"
     ];
     for (const [index, [conferenceLabel, url]] of conferenceLinks.entries()) {
       assert.deepEqual(
-        entryLinks[index + 1].filter(([linkLabel]) => linkLabel === conferenceLabel),
+        entryLinks[index + 2].filter(([linkLabel]) => linkLabel === conferenceLabel),
         [[conferenceLabel, url, "_blank", "noreferrer"]],
       );
     }

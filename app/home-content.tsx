@@ -18,6 +18,16 @@ const news = [
   {
     date: "Dec. 2026",
     dateTime: "2026-12",
+    text: "Two papers were accepted to ICSE 2027 after major revision.",
+    emphasis: "accepted",
+    inlineLinks: [{ text: "ICSE 2027", url: "https://conf.researchr.org/home/icse-2027" }],
+    image: { src: "/news/ICSE2027-MajorRevision.png", alt: "ICSE 2027 acceptance email after major revision for NeuCall", width: 1290, height: 2307 },
+    imageAltZh: "NeuCall 经大修后被 ICSE 2027 录用的通知邮件",
+    zh: { text: "两篇论文经大修后被 ICSE 2027 录用。", emphasis: "录用" },
+  },
+  {
+    date: "Dec. 2026",
+    dateTime: "2026-12",
     text: "Invited as PC/reviewer (ASE, ISSTA, USENIX Security (AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
     inlineLinks: [
       { text: "ASE", url: "https://conf.researchr.org/track/ase-2027/ase-2027-research-track" },
@@ -119,7 +129,33 @@ const publications = [
     venueDateZh: "2027 年 4 月 25 日至 5 月 1 日",
     acceptance: {
       // Initial direct acceptances, excluding major-revision decisions, from the owner's acceptance notice.
-      directAcceptances: 119,
+      kind: "direct",
+      accepted: 119,
+      submissions: 2375,
+    },
+  },
+  {
+    venueLabel: "ICSE'27",
+    toAppear: true,
+    title: "NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement",
+    authors: [
+      "Kun Liu",
+      "Haotian Zhang",
+      "Cristian Garces",
+      "Chenke Luo",
+      "Yu Lei",
+      "Jiang Ming",
+    ],
+    equalContributionAuthors: ["Kun Liu", "Haotian Zhang"],
+    venue: "Proceedings of the 49th IEEE/ACM International Conference on Software Engineering",
+    venueLocation: "Dublin, Ireland",
+    venueDate: "April 25–May 1, 2027",
+    venueLocationZh: "爱尔兰都柏林",
+    venueDateZh: "2027 年 4 月 25 日至 5 月 1 日",
+    acceptance: {
+      kind: "overall",
+      // Derived from the owner's notices: 119 direct + 277 after major revision.
+      accepted: 119 + 277,
       submissions: 2375,
     },
   },
@@ -147,11 +183,38 @@ const publications = [
     venueLocationZh: "荷兰海牙",
     venueDateZh: "2026 年 11 月 15–19 日",
     acceptance: {
+      kind: "direct",
       cycle: "Cycle B",
       // Count supplied by the site owner: 107 direct acceptances + 76 with shepherding.
-      directAcceptances: 183,
+      accepted: 183,
       // Submission count supplied by the site owner; not independently verified.
       submissions: 2188,
+    },
+  },
+  {
+    venueLabel: "ICSE'27",
+    toAppear: true,
+    title: "Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs",
+    authors: [
+      "Lige Zhan",
+      "Yafei He",
+      "Kun Liu",
+      "Yu Nie",
+      "Letian Sha",
+      "Jiang Ming",
+      "Guojun Peng",
+      "Jianming Fu",
+    ],
+    venue: "Proceedings of the 49th IEEE/ACM International Conference on Software Engineering",
+    venueLocation: "Dublin, Ireland",
+    venueDate: "April 25–May 1, 2027",
+    venueLocationZh: "爱尔兰都柏林",
+    venueDateZh: "2027 年 4 月 25 日至 5 月 1 日",
+    acceptance: {
+      kind: "overall",
+      // Derived from the owner's notices: 119 direct + 277 after major revision.
+      accepted: 119 + 277,
+      submissions: 2375,
     },
   },
 ];
@@ -467,6 +530,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                       {publication.authors.map((author, index) => (
                         <span key={author}>
                           {author === "Kun Liu" ? <strong>{author}</strong> : author}
+                          {publication.equalContributionAuthors?.includes(author) && <sup>†</sup>}
                           {index < publication.authors.length - 2
                             ? ", "
                             : index === publication.authors.length - 2
@@ -476,15 +540,20 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                       ))}
                     </p>
                   )}
+                  {publication.equalContributionAuthors && (
+                    <p className="author-note">{t("† Equal contribution.", "† 共同第一作者。")}</p>
+                  )}
                   <p className="venue">
                     {publication.toAppear ? t("To appear in ", "即将发表于 ") : t("In ", "发表于 ")}<em lang="en">{publication.venue}</em>, {t(publication.venueLocation, publication.venueLocationZh)}, {t(publication.venueDate, publication.venueDateZh)}
                     {publication.acceptance && (
                       <span className="acceptance-statistics">
-                        {t(" (Direct acceptance rate ", "（直接录用率 ")}
+                        {publication.acceptance.kind === "overall"
+                          ? t(" (Overall acceptance rate ", "（总体录用率 ")
+                          : t(" (Direct acceptance rate ", "（直接录用率 ")}
                         <strong>
-                          {(publication.acceptance.directAcceptances / publication.acceptance.submissions * 100).toFixed(1)}%
+                          {(publication.acceptance.accepted / publication.acceptance.submissions * 100).toFixed(1)}%
                         </strong>
-                        {"="}{publication.acceptance.directAcceptances}/{publication.acceptance.submissions}
+                        {"="}{publication.acceptance.accepted}/{publication.acceptance.submissions}
                         {publication.acceptance.cycle && <> ({publication.acceptance.cycle})</>}
                         {t(")", "）")}
                       </span>

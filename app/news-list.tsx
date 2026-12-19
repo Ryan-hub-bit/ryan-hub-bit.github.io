@@ -22,7 +22,7 @@ type NewsItem = {
   image?: PreviewImage;
 };
 
-const VISIBLE_ITEMS = 4;
+const VISIBLE_ITEMS = 5;
 
 function linkedText(text: string, links: NewsItem["inlineLinks"]) {
   if (!links?.length) return text;
