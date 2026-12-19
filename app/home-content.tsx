@@ -540,9 +540,6 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                       ))}
                     </p>
                   )}
-                  {publication.equalContributionAuthors && (
-                    <p className="author-note">{t("† Equal contribution.", "† 共同第一作者。")}</p>
-                  )}
                   <p className="venue">
                     {publication.toAppear ? t("To appear in ", "即将发表于 ") : t("In ", "发表于 ")}<em lang="en">{publication.venue}</em>, {t(publication.venueLocation, publication.venueLocationZh)}, {t(publication.venueDate, publication.venueDateZh)}
                     {publication.acceptance && (
@@ -559,6 +556,9 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                       </span>
                     )}{t(".", "。")}
                   </p>
+                  {publication.equalContributionAuthors && (
+                    <p className="author-note">{t("† Equal contribution.", "† 共同第一作者。")}</p>
+                  )}
                 </div>
               </article>
             ))}
