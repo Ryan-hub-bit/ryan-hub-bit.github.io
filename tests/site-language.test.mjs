@@ -245,7 +245,7 @@ test("lists program committees first and workshop reviewing separately in both l
 test("keeps publication order, authors, equal contributions, and numeric evidence consistent in both languages", () => {
   const plain = (markup) => markup.replace(/<!--[\s\S]*?-->|<[^>]+>/g, "").trim();
   const titles = (html) => [...html.matchAll(/<h3 lang="en">([\s\S]*?)<\/h3>/g)].map((match) => match[1]);
-  const authors = (html) => [...html.matchAll(/<p class="authors" lang="en">([\s\S]*?)<\/p>/g)].map((match) => match[1]);
+  const authors = (html) => [...html.matchAll(/<p class="authors" lang="en">([\s\S]*?)<\/p>/g)].map((match) => match[1].replace(/<span class="author-note">[\s\S]*?<\/span>/g, ""));
   assert.equal(titles(en).length, 6);
   assert.deepEqual(titles(zh), titles(en));
   assert.deepEqual(titles(en).map((heading) => plain(
@@ -282,12 +282,12 @@ test("keeps publication order, authors, equal contributions, and numeric evidenc
     const notes = [...section.matchAll(/<span\b[^>]*class="author-note"[^>]*>([\s\S]*?)<\/span>/g)]
       .map(([, content]) => plain(content));
     assert.deepEqual(notes, [note]);
-    const neuCallVenue = articles[1].match(/<p\b[^>]*class="venue"[^>]*>([\s\S]*?)<\/p>/)?.[1];
-    assert.ok(neuCallVenue);
-    assert.ok(neuCallVenue.includes(`<span class="author-note">${note}</span>`));
-    const beforeNote = neuCallVenue.split('<span class="author-note">')[0];
-    assert.ok(plain(beforeNote).includes("16.7%"));
-    assert.ok(plain(neuCallVenue).endsWith(note));
+    const neuCallAuthors = articles[1].match(/<p\b[^>]*class="authors"[^>]*>([\s\S]*?)<\/p>/)?.[1];
+    assert.ok(neuCallAuthors);
+    assert.ok(neuCallAuthors.includes(`<span class="author-note">${note}</span>`));
+    const beforeNote = neuCallAuthors.split('<span class="author-note">')[0];
+    assert.ok(plain(beforeNote).includes("Jiang Ming"));
+    assert.ok(plain(neuCallAuthors).endsWith(note));
     assert.ok(text(html).includes("5.0%"));
     assert.equal([...text(html).matchAll(/16\.7%/g)].length, 2);
     assert.ok(text(html).includes("8.4%"));
@@ -298,8 +298,8 @@ test("keeps publication order, authors, equal contributions, and numeric evidenc
 
 test("uses published wording for CCS 2026 and forthcoming wording for ICSE 2027 in both languages", () => {
   for (const [html, ccsPrefix, icsePrefix, directLabel, acceptanceLabel, icseLocation, icseDate] of [
-    [en, "In ", "To appear in ", "Direct acceptance rate", "Acceptance rate", "Dublin, Ireland", "April 25–May 1, 2027"],
-    [zh, "发表于 ", "即将发表于 ", "直接录用率", "录用率", "爱尔兰都柏林", "2027 年 4 月 25 日至 5 月 1 日"],
+    [en, "In ", "To appear in ", "Acceptance rate:", "Acceptance rate:", "Dublin, Ireland", "April 25–May 1, 2027"],
+    [zh, "发表于 ", "即将发表于 ", "录用率：", "录用率：", "爱尔兰都柏林", "2027 年 4 月 25 日至 5 月 1 日"],
   ]) {
     const section = main(html).match(/<section\b[^>]*id="publications"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(section);
@@ -319,7 +319,7 @@ test("uses published wording for CCS 2026 and forthcoming wording for ICSE 2027 
       const prefix = venue.split(/<em\b/)[0].replace(/<!--[\s\S]*?-->/g, "");
       assert.equal(prefix, expectedPrefix, title + " venue prefix");
       const venueText = venue.replace(/<!--[\s\S]*?-->|<[^>]+>/g, "");
-      assert.ok(venueText.includes(`${rateLabel} ${rate}`), title + " acceptance rate");
+      assert.ok(venueText.includes(`${rateLabel}${html === en ? " " : ""}${rate}`), title + " acceptance rate");
       if (expectedPrefix === icsePrefix) {
         assert.ok(venueText.includes("Proceedings of the 49th IEEE/ACM International Conference on Software Engineering"));
         assert.ok(!venueText.includes(icseLocation));

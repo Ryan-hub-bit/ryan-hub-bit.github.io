@@ -37,7 +37,8 @@ for (const [locale, homeFile, fullFile, route, homeRoute, otherRoute, locations,
     for (const [index, evidence] of ["5.0%=119/2375", "16.7%=396/2375", "16.7%=396/2375", "8.4%=183/2188 (Cycle B)"].entries()) {
       assert.ok(fullVenues[index].includes(evidence));
     }
-    assert.ok(fullVenues[1].includes(locale === "English" ? "† Equal contribution." : "† 共同第一作者。"));
+    assert.ok(plain(contents(detailed, authors)[1]).endsWith(locale === "English" ? "† Equal contribution." : "† 共同第一作者。"));
+    assert.ok(fullVenues.every((venue) => venue.includes(locale === "English" ? "Acceptance rate: " : "录用率：")));
     assert.equal(contents(detailed, /class="artifact-badge">([\s\S]*?)<\/span>/g).length, 1);
   });
 }

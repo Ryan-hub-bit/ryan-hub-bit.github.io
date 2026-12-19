@@ -145,15 +145,16 @@ export default function PublicationList({ language = "en", detailed = false }: {
                         : ""}
                   </span>
                 ))}
+                {publication.equalContributionAuthors && (
+                  <> <span className="author-note">{t("† Equal contribution.", "† 共同第一作者。")}</span></>
+                )}
               </p>
             )}
             <p className="venue">
               {publication.toAppear ? t("To appear in ", "即将发表于 ") : t("In ", "发表于 ")}<em lang="en">{publication.venue}</em>{detailed && <>, {t(publication.venueLocation, publication.venueLocationZh)}, {t(publication.venueDate, publication.venueDateZh)}</>}
               {publication.acceptance && (
                 <span className="acceptance-statistics">
-                  {publication.acceptance.kind === "overall"
-                    ? t(" (Acceptance rate ", "（录用率 ")
-                    : t(" (Direct acceptance rate ", "（直接录用率 ")}
+                  {t(" (Acceptance rate: ", "（录用率：")}
                   <strong>
                     {(publication.acceptance.accepted / publication.acceptance.submissions * 100).toFixed(1)}%
                   </strong>
@@ -164,9 +165,6 @@ export default function PublicationList({ language = "en", detailed = false }: {
                   {t(")", "）")}
                 </span>
               )}{t(".", "。")}
-              {publication.equalContributionAuthors && (
-                <> <span className="author-note">{t("† Equal contribution.", "† 共同第一作者。")}</span></>
-              )}
             </p>
           </div>
         </article>
