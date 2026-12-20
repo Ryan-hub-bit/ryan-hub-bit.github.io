@@ -43,6 +43,8 @@ test("exports matching bilingual footer dates without depending on the test-run 
   for (const [path, language] of [
     ["../out/index.html", "en"],
     ["../out/zh/index.html", "zh"],
+    ["../out/publications/index.html", "en"],
+    ["../out/zh/publications/index.html", "zh"],
   ]) {
     const html = await readFile(new URL(path, import.meta.url), "utf8");
     const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
@@ -57,5 +59,5 @@ test("exports matching bilingual footer dates without depending on the test-run 
     assert.equal(content.replace(/<!--.*?-->|<[^>]+>/g, ""), expected[language]);
     exportedMonths.push(dateTime);
   }
-  assert.equal(exportedMonths[0], exportedMonths[1]);
+  assert.ok(exportedMonths.every((month) => month === exportedMonths[0]));
 });

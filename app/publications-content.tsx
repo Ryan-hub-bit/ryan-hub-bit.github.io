@@ -1,9 +1,11 @@
 import { ArrowLeft } from "lucide-react";
 import PublicationList from "./publication-list";
 import ThemeToggle from "./theme-toggle";
+import { formatLastUpdated } from "./site-updated.mjs";
 
 export default function PublicationsContent({ language = "en" }: { language?: "en" | "zh" }) {
   const isChinese = language === "zh";
+  const lastUpdated = formatLastUpdated();
   const basePath = process.env.BASE_PATH || "";
   const home = `${basePath}${isChinese ? "/zh/" : "/"}#publications`;
   return (
@@ -19,6 +21,9 @@ export default function PublicationsContent({ language = "en" }: { language?: "e
         <h1 id="publications-title">{isChinese ? "学术论文 · 完整列表" : "Publications · Full list"}</h1>
         <PublicationList language={language} detailed />
       </section>
+      <footer>
+        <p><time dateTime={lastUpdated.dateTime}>{isChinese ? lastUpdated.zh : lastUpdated.en}</time></p>
+      </footer>
     </main>
   );
 }
