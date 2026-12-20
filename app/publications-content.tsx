@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import PublicationList from "./publication-list";
 import ThemeToggle from "./theme-toggle";
 
@@ -8,7 +9,10 @@ export default function PublicationsContent({ language = "en" }: { language?: "e
   return (
     <main className="page-shell publications-page" lang={isChinese ? "zh-CN" : "en"}>
       <nav className="publications-navigation" aria-label={isChinese ? "页面导航" : "Page navigation"}>
-        <a className="news-toggle" href={home}>{isChinese ? "返回主页" : "Home"}</a>
+        <a className="news-toggle" href={home}>
+          <ArrowLeft aria-hidden="true" />
+          {isChinese ? "返回" : "Back"}
+        </a>
         <ThemeToggle language={language} />
       </nav>
       <section id="publications" aria-labelledby="publications-title">
