@@ -64,10 +64,11 @@ test("translates every main content section, including the newest remote updates
   for (const heading of ["关于我", "研究方向", "最新动态", "精选论文", "海报展示", "近期报告", "获奖情况", "教学经历", "学术服务"]) {
     assert.match(zh, new RegExp(`<h2[^>]*>${heading}</h2>`));
   }
-  for (const phrase of ["博士学习的最后一年", "自主 AI 智能体", "第一名"]) {
+  for (const phrase of ["博士候选人", "博士学习的最后一年", "自主 AI 智能体", "第一名"]) {
     assert.ok(text(zh).includes(phrase), phrase);
   }
-  assert.ok(text(en).includes("I am a final-year Ph.D. student"));
+  assert.ok(text(en).includes("Ph.D. Candidate"));
+  assert.ok(text(en).includes("I am a final-year Ph.D. candidate"));
   assert.ok(text(en).includes("I won 1st place"));
   assert.match(main(en), /<h2\b[^>]*>Recent Talks<\/h2>/);
   assert.ok(text(en).includes("Teaching"));

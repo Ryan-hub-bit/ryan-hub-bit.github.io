@@ -261,7 +261,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
             Kun Liu{" "}
             <span className="chinese-name" lang="zh-Hans">刘坤</span>
           </h1>
-          <p className="position">{t("Ph.D. Student", "博士研究生")}</p>
+          <p className="position">{t("Ph.D. Candidate", "博士候选人")}</p>
           <p className="profile-email email-address">kliu14 [AT] tulane.edu</p>
           <p className="affiliation">{t("Department of Computer Science", "计算机科学系")}</p>
           <p className="affiliation">{t("Tulane University", "杜兰大学")}</p>
@@ -321,41 +321,43 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
               <p>
                 我是<a href="https://tulane.edu/" target="_blank" rel="noreferrer">杜兰大学</a>
                 <a href="https://sse.tulane.edu/cs" target="_blank" rel="noreferrer">计算机科学</a>
-                专业的博士生，目前处于博士学习的最后一年，导师是
-                <a href="https://cs.tulane.edu/~jming/" target="_blank" rel="noreferrer"> Jiang Ming 博士</a>。我也与<a href="https://allanding.github.io/" target="_blank" rel="noreferrer"> Zhengming Ding 博士</a>
-                在研究的人工智能方面开展紧密合作。我的研究处于人工智能、软件安全与软件工程的交叉领域。我将人工智能技术与程序分析相结合，以提升二进制代码分析的准确性与可靠性。更广泛地说，我致力于开发面向软件安全与逆向工程的自主 AI 智能体。
+                专业的博士候选人，目前处于博士学习的最后一年，导师是
+                <a href="https://cs.tulane.edu/~jming/" target="_blank" rel="noreferrer"> Jiang Ming 博士</a>。
+                我也与<a href="https://allanding.github.io/" target="_blank" rel="noreferrer"> Zhengming Ding 博士</a>
+                在人工智能方向开展紧密合作。
+              </p>
+              <p>
+                我的研究位于<em>人工智能</em>、<em>软件安全</em>和<em>软件工程</em>的交叉领域。我将人工智能技术与程序分析相结合，提升二进制代码分析的准确性和可靠性。更广泛地说，我还关注面向软件安全和逆向工程的自主 AI 智能体的开发。
               </p>
               <p>
                 加入杜兰大学之前，我曾在<a href="https://www.tencent.com/" target="_blank" rel="noreferrer">腾讯</a>
                 短暂工作。我在<a href="https://isi.jhu.edu/" target="_blank" rel="noreferrer">约翰斯·霍普金斯大学</a>
                 获得硕士学位，在<a href="https://en.bjtu.edu.cn/" target="_blank" rel="noreferrer">北京交通大学</a>
-                获得学士学位。欢迎科研合作、学术交流及同行评审邀请，欢迎通过邮件联系我！
+                获得学士学位。
               </p>
+              <p>欢迎科研合作、学术交流及同行评审邀请。请随时通过邮件联系我！</p>
             </>
           ) : (
             <>
               <p>
-                I am a final-year Ph.D. student in{" "}
-                <a href="https://sse.tulane.edu/cs" target="_blank" rel="noreferrer">Computer Science</a> at{" "}
-                <a href="https://tulane.edu/" target="_blank" rel="noreferrer">Tulane University</a>, advised by{" "}
-                <a href="https://cs.tulane.edu/~jming/" target="_blank" rel="noreferrer">Dr. Jiang Ming</a>. I also work
-                closely with{" "}
-                <a href="https://allanding.github.io/" target="_blank" rel="noreferrer">Dr. Zhengming Ding</a> on the AI
-                aspects of my research. My research lies at the intersection of artificial intelligence, software
-                security, and software engineering. I combine AI techniques with program analysis to improve the
-                accuracy and reliability of binary code analysis. More broadly, I am interested in developing
-                autonomous AI agents for software security and reverse engineering.
+                I am a final-year Ph.D. candidate in{" "}
+                <a href="https://sse.tulane.edu/cs" target="_blank" rel="noreferrer">Computer Science</a>{" "}
+                at <a href="https://tulane.edu/" target="_blank" rel="noreferrer">Tulane University</a>, advised by{" "}
+                <a href="https://cs.tulane.edu/~jming/" target="_blank" rel="noreferrer">Dr. Jiang Ming</a>.
+                I also work closely with <a href="https://allanding.github.io/" target="_blank" rel="noreferrer">Dr. Zhengming Ding</a>{" "}
+                on the AI aspects of my research.
               </p>
               <p>
-                Prior to joining Tulane, I briefly worked at{" "}
-                <a href="https://www.tencent.com/" target="_blank" rel="noreferrer">Tencent</a>. I received my
-                master&apos;s degree from{" "}
-                <a href="https://isi.jhu.edu/" target="_blank" rel="noreferrer">Johns Hopkins University</a>{" "}and my
-                bachelor&apos;s degree from{" "}
-                <a href="https://en.bjtu.edu.cn/" target="_blank" rel="noreferrer">Beijing Jiaotong University</a>. I
-                welcome research collaborations, discussions, and peer-review invitations. Please feel free to drop me
-                an email!
+                My research lies at the intersection of <em>artificial intelligence</em>, <em>software security</em>, and{" "}
+                <em>software engineering</em>. I combine AI techniques with program analysis to improve the accuracy and reliability of binary code analysis.
+                More broadly, I am interested in developing autonomous AI agents for software security and reverse engineering.
               </p>
+              <p>
+                Prior to joining Tulane, I briefly worked at <a href="https://www.tencent.com/" target="_blank" rel="noreferrer">Tencent</a>.
+                I received my master&apos;s degree from <a href="https://isi.jhu.edu/" target="_blank" rel="noreferrer">Johns Hopkins University</a>{" "}
+                and my bachelor&apos;s degree from <a href="https://en.bjtu.edu.cn/" target="_blank" rel="noreferrer">Beijing Jiaotong University</a>.
+              </p>
+              <p>I welcome research collaborations, discussions, and peer-review invitations. Please feel free to drop me an email!</p>
             </>
           )}
           <div className="research-interests">
