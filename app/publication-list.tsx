@@ -167,7 +167,9 @@ export default function PublicationList({ language = "en", detailed = false }: {
               {publication.toAppear ? t("To appear in ", "即将发表于 ") : t("In ", "发表于 ")}<em lang="en">{publication.venue}</em>{detailed && <>{publication.venueLocation && <>, {t(publication.venueLocation, publication.venueLocationZh)}</>}, {t(publication.venueDate, publication.venueDateZh)}</>}
               {publication.acceptance && (
                 <span className="acceptance-statistics">
-                  {t(" (Acceptance rate: ", "（录用率：")}
+                  {publication.acceptance.kind === "direct"
+                    ? t(" (Direct acceptance rate: ", "（直接录用率：")
+                    : t(" (Acceptance rate: ", "（录用率：")}
                   <strong>
                     {(publication.acceptance.accepted / publication.acceptance.submissions * 100).toFixed(1)}%
                   </strong>

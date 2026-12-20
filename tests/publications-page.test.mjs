@@ -39,7 +39,14 @@ for (const [locale, homeFile, fullFile, route, homeRoute, otherRoute, locations,
       assert.ok(fullVenues[index].includes(evidence));
     }
     assert.ok(plain(contents(detailed, authors)[1]).endsWith(locale === "English" ? "† Equal contribution." : "† 共同第一作者。"));
-    assert.ok(fullVenues.slice(0, 4).every((venue) => venue.includes(locale === "English" ? "Acceptance rate: " : "录用率：")));
+    for (const [index, venue] of fullVenues.slice(0, 4).entries()) {
+      const direct = index === 0 || index === 3;
+      const label = locale === "English"
+        ? (direct ? "Direct acceptance rate: " : "Acceptance rate: ")
+        : (direct ? "直接录用率：" : "录用率：");
+      assert.ok(venue.includes(label));
+      assert.ok(compactVenues[index].includes(label));
+    }
     const apsecTitle = "Reassessing Function-Name Recovery in Stripped Binaries: Preprocessing, Metrics, and Reproducibility";
     assert.ok(!compact.includes(apsecTitle));
     assert.ok(detailed.includes(apsecTitle));

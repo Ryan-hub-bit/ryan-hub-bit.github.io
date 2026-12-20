@@ -298,8 +298,8 @@ test("keeps publication order, authors, equal contributions, and numeric evidenc
 
 test("uses published wording for CCS 2026 and forthcoming wording for ICSE 2027 in both languages", () => {
   for (const [html, ccsPrefix, icsePrefix, directLabel, acceptanceLabel, icseLocation, icseDate] of [
-    [en, "In ", "To appear in ", "Acceptance rate:", "Acceptance rate:", "Dublin, Ireland", "April 25–May 1, 2027"],
-    [zh, "发表于 ", "即将发表于 ", "录用率：", "录用率：", "爱尔兰都柏林", "2027 年 4 月 25 日至 5 月 1 日"],
+    [en, "In ", "To appear in ", "Direct acceptance rate:", "Acceptance rate:", "Dublin, Ireland", "April 25–May 1, 2027"],
+    [zh, "发表于 ", "即将发表于 ", "直接录用率：", "录用率：", "爱尔兰都柏林", "2027 年 4 月 25 日至 5 月 1 日"],
   ]) {
     const section = main(html).match(/<section\b[^>]*id="publications"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(section);
