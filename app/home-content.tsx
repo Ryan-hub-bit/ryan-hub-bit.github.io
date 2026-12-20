@@ -108,7 +108,7 @@ const news = [
 
 const posters = [
   {
-    venueLabel: "USENIX Security'26",
+    venueLabel: "USENIX Sec '26",
     title:
       "Addresses Are Not Tokens: Grounding Numeric Operands in Learned Binary Analysis",
     author: "Kun Liu",
@@ -119,7 +119,7 @@ const posters = [
     url: "https://www.usenix.org/conference/usenixsecurity26/poster-session",
   },
   {
-    venueLabel: "PLDI'26 SRC",
+    venueLabel: "PLDI '26 SRC",
     title:
       "Towards Taming Indirect Control Flow in Binaries with Multi-Task Graph Learning",
     author: "Kun Liu",

@@ -1,6 +1,6 @@
 const publications = [
   {
-    venueLabel: "ICSE'27",
+    venueLabel: "ICSE '27",
     toAppear: true,
     title:
       "Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models",
@@ -28,7 +28,7 @@ const publications = [
     },
   },
   {
-    venueLabel: "ICSE'27",
+    venueLabel: "ICSE '27",
     toAppear: true,
     title: "NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement",
     authors: [
@@ -53,7 +53,7 @@ const publications = [
     },
   },
   {
-    venueLabel: "ICSE'27",
+    venueLabel: "ICSE '27",
     toAppear: true,
     title: "Towards Faithful Parameter Analysis for Detecting Misuses of Java Cryptographic APIs",
     authors: [
@@ -79,7 +79,7 @@ const publications = [
     },
   },
   {
-    venueLabel: "CCS'26",
+    venueLabel: "CCS '26",
     toAppear: false,
     title:
       "Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning",
@@ -112,7 +112,7 @@ const publications = [
   },
   {
     fullListOnly: true,
-    venueLabel: "APSEC'26",
+    venueLabel: "APSEC '26",
     toAppear: true,
     title: "Reassessing Function-Name Recovery in Stripped Binaries: Preprocessing, Metrics, and Reproducibility",
     authors: ["Cristian Garces", "Keith Mitchell", "Kun Liu", "Chenke Luo", "Haotian Zhang", "Jiang Ming"],
