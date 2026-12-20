@@ -26,8 +26,8 @@ const news = [
     zh: { text: "两篇论文经大修后被 ICSE 2027 录用。" },
   },
   {
-    date: "Dec. 2026",
-    dateTime: "2026-12",
+    date: "Nov. 2026",
+    dateTime: "2026-11",
     text: "Invited as PC/reviewer (ASE, ISSTA, USENIX Security (AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
     inlineLinks: [
       { text: "ASE", url: "https://conf.researchr.org/track/ase-2027/ase-2027-research-track" },

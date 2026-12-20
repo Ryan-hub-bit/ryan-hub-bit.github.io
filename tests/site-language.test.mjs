@@ -373,7 +373,7 @@ test("shows five current news entries and keeps the two older posters in the loc
     });
     assert.deepEqual(contents.map(plain), expectedNewsText);
     assert.deepEqual(entries.map((entry) => attributes(entry.match(/<time\b[^>]*>/)?.[0] ?? "").dateTime), [
-      "2026-12", "2026-12", "2026-10", "2026-10", "2026-07", "2026-07", "2026-04",
+      "2026-12", "2026-11", "2026-10", "2026-10", "2026-07", "2026-07", "2026-04",
     ]);
     const latestEntry = entries[0];
     assert.match(latestEntry, /<time\b[^>]*dateTime="2026-12"/);
