@@ -4,13 +4,22 @@ A minimal, responsive academic homepage built with Next.js and configured for au
 
 ## Edit your information
 
-Most content is in `app/page.tsx`. Replace the placeholder name, biography, research interests, publications, experience, service, email, and external links. See `CONTENT_GUIDE.md` for a short checklist.
+Most content is in `app/home-content.tsx` (shared by the English and Chinese pages) and `app/publication-list.tsx`. See `CONTENT_GUIDE.md` for details.
 
 ## Local preview
 
+This project uses [pnpm](https://pnpm.io/) (the same as the deploy workflow).
+
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
+```
+
+To check a production build:
+
+```bash
+pnpm build
+pnpm test
 ```
 
 Open `http://localhost:3000`.

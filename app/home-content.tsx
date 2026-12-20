@@ -176,7 +176,11 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
     ...item,
     ...(isChinese ? zh : {}),
     image: item.image
-      ? { ...item.image, alt: isChinese ? (imageAltZh ?? item.image.alt) : item.image.alt }
+      ? {
+          ...item.image,
+          src: `${basePath}${item.image.src}`,
+          alt: isChinese ? (imageAltZh ?? item.image.alt) : item.image.alt,
+        }
       : undefined,
     date: isChinese
       ? `${item.dateTime.slice(0, 4)}年${Number(item.dateTime.slice(5))}月`
@@ -237,7 +241,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
           <div className="nav-actions">
             <a
               className="language-switch"
-              href={isChinese ? "/" : "/zh/"}
+              href={`${basePath}${isChinese ? "/" : "/zh/"}`}
               hrefLang={isChinese ? "en" : "zh-CN"}
               lang={isChinese ? "en" : "zh-CN"}
               aria-label={t("切换到中文", "Switch to English")}
@@ -301,7 +305,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
         <div className="portrait">
           <img
             className="portrait-image"
-            src="/profile.png"
+            src={`${basePath}/profile.png`}
             alt={t("Portrait of Kun Liu", "刘坤的个人照片")}
             width="200"
             height="200"
@@ -347,7 +351,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
               Dr. Zhengming Ding
             </a>{" "}
             on the AI aspects of my research. My research focuses on{" "}
-            AI-driven and agentic system at the
+            AI-driven and agentic systems at the
             intersection of <em>software security</em>, <em>program analysis</em>, and{" "}
             <em>software engineering</em>.
             Prior to joining Tulane, I briefly worked at{" "}

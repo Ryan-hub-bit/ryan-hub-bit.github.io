@@ -8,10 +8,7 @@ The default theme follows the visitor’s device clock: light from 07:00 to 18:5
 
 News images are stored in `public/news/`. Each news item's `image` contains its path, English description, and original pixel dimensions; `imageAltZh` supplies the Chinese description. Keep the inline preview small and image-only, without a separate zoom icon or visible text label. Place the thumbnail first inside `news-entry-content`, before the news sentence, while leaving the date in its separate leading column. The whole thumbnail is a button with a descriptive localized accessible label and clear hover and keyboard-focus styles. It opens a full-image dialog that fits the image to the window by default, with an actual-size toggle and a link to the original. The five newest news items are initially shown; the two older poster updates appear when More news is expanded. Images in this folder are publicly downloadable, so review screenshots for private information before adding them.
 
-- `Ryan [Full Name]`: full name
-- `your.email@university.edu`: email address
-- `[your current position]`: current role
-- `[University or Institution]`: current affiliation
+- The profile header: name, position, email and affiliation
 - The introductory paragraphs: biography and research interests
 - `news`: recent academic updates
 - `publications`: publication entries
