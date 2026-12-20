@@ -112,7 +112,6 @@ const posters = [
     title:
       "Addresses Are Not Tokens: Grounding Numeric Operands in Learned Binary Analysis",
     author: "Kun Liu",
-    affiliation: "Tulane University",
     venue: "USENIX Security 2026 Poster Session",
     venueDate: "August 2026",
     venueZh: "USENIX Security 2026 海报展示",
@@ -124,7 +123,6 @@ const posters = [
     title:
       "Towards Taming Indirect Control Flow in Binaries with Multi-Task Graph Learning",
     author: "Kun Liu",
-    affiliation: "Tulane University",
     venue: "PLDI Student Research Competition",
     venueDate: "June 2026",
     venueZh: "PLDI 学生科研竞赛",
@@ -417,11 +415,8 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                       {poster.title}
                     </a>
                   </h3>
-                  <p className="authors">
-                    <strong lang="en">{poster.author}</strong>, <em>{t(poster.affiliation, "杜兰大学")}</em>
-                  </p>
-                  <p className="venue">
-                    <em>{t(poster.venue, poster.venueZh)}</em>, {t(poster.venueDate, poster.venueDateZh)}
+                  <p className="authors venue">
+                    <strong lang="en">{poster.author}</strong>, <em>{t(poster.venue, poster.venueZh)}</em>, {t(poster.venueDate, poster.venueDateZh)}
                   </p>
                 </div>
               </article>
