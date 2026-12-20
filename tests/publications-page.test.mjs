@@ -17,7 +17,11 @@ for (const [locale, homeFile, fullFile, route, homeRoute, otherRoute, locations,
     const detailed = section(full);
     assert.ok(home.includes(`class="full-list-button" href="${route}"`));
     assert.ok(full.includes(`href="${homeRoute}#publications"`));
-    assert.ok(full.includes(`href="${otherRoute}"`));
+    const navigation = full.match(/<nav\b[^>]*class="publications-navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(navigation);
+    assert.ok(navigation.includes(`class="news-toggle" href="${homeRoute}#publications"`));
+    assert.ok(!navigation.includes(`href="${otherRoute}"`));
+    assert.doesNotMatch(navigation, /←|中文/);
     assert.ok(full.includes(`rel="canonical" href="https://ryan-hub-bit.github.io${route}"`));
     const titles = /<h3\b[^>]*>([\s\S]*?)<\/h3>/g;
     const authors = /<p class="authors"[^>]*>([\s\S]*?)<\/p>/g;

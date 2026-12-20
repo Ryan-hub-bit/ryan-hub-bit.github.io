@@ -599,7 +599,7 @@ body:has(.image-dialog[open]) { overflow: hidden; }
 .full-list-button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 .publications-page { font-size: 14px; }
 .publications-page h1 { margin: 24px 0 12px; color: var(--heading); font-size: 24px; font-weight: 400; }
-.publications-navigation, .publications-controls { display: flex; align-items: center; gap: 16px; }
+.publications-navigation { display: flex; align-items: center; gap: 16px; }
 .publications-navigation { justify-content: space-between; }
 
 .publication {
