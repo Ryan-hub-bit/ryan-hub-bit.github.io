@@ -584,19 +584,12 @@ body:has(.image-dialog[open]) { overflow: hidden; }
 .author-note { margin-inline-start: 0.5em; }
 
 .section-heading > .full-list-button {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 0;
-  border: 0;
-  background: transparent;
-  color: var(--link);
   font: inherit;
+  margin-top: 0;
   white-space: nowrap;
 }
 
-.full-list-button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .section-heading.publications-heading { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; }
-.full-list-button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 .publications-page { font-size: 14px; }
 .publications-page h1 { margin: 24px 0 12px; color: var(--heading); font-size: 24px; font-weight: 400; }
 .publications-navigation { display: flex; align-items: center; gap: 16px; }
