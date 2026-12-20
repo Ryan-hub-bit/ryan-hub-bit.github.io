@@ -38,7 +38,7 @@ test("uses consistent borderless publication and poster spacing", async () => {
     "margin-top": "var(--section-spacing)",
   });
   assert.deepEqual(declarations(/\.publication-list\s*\{([^}]+)\}/, "publication list"), {
-    "--publication-line-gap": "3.2px",
+    "--publication-line-gap": "2.56px",
     "margin-top": "0",
   });
   assert.deepEqual(
