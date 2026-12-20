@@ -392,7 +392,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
 
         <section className="content-section" id="publications">
           <div className="section-heading publications-heading">
-            <h2>{t("Publications", "学术论文")}</h2>
+            <h2>{t("Selected Publications", "精选论文")}</h2>
             <a className="full-list-button" href={`${basePath}${isChinese ? "/zh/publications/" : "/publications/"}`}>{t("Full List", "完整列表")}</a>
           </div>
 
@@ -570,7 +570,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
             </li>
             <li>
               <a href={primaryNewsUrl} target="_blank" rel="noreferrer" lang="en">
-                Primary News
+                Primary News — “Virtual routing hubs map hidden execution routes across stripped software”
               </a>
               {t(", ", "，")}<time dateTime="2026-11">{t("Nov. 2026", "2026 年 11 月")}</time>
             </li>

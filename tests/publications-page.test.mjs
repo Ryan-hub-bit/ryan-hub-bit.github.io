@@ -21,9 +21,10 @@ for (const [locale, homeFile, fullFile, route, homeRoute, otherRoute, locations,
     assert.ok(full.includes(`rel="canonical" href="https://ryan-hub-bit.github.io${route}"`));
     const titles = /<h3\b[^>]*>([\s\S]*?)<\/h3>/g;
     const authors = /<p class="authors"[^>]*>([\s\S]*?)<\/p>/g;
-    assert.equal(contents(detailed, titles).length, 4);
-    assert.deepEqual(contents(detailed, titles), contents(compact, titles));
-    assert.deepEqual(contents(detailed, authors), contents(compact, authors));
+    assert.equal(contents(detailed, titles).length, 5);
+    assert.ok(compact.includes(locale === "English" ? "Selected Publications" : "精选论文"));
+    assert.deepEqual(contents(detailed, titles).slice(0, 4), contents(compact, titles));
+    assert.deepEqual(contents(detailed, authors).slice(0, 4), contents(compact, authors));
     const compactVenues = contents(compact, /<p class="venue"[^>]*>([\s\S]*?)<\/p>/g).map(plain);
     const fullVenues = contents(detailed, /<p class="venue"[^>]*>([\s\S]*?)<\/p>/g).map(plain);
     for (const value of [...locations, ...dates]) {
@@ -32,13 +33,22 @@ for (const [locale, homeFile, fullFile, route, homeRoute, otherRoute, locations,
     }
     for (const [index, rate] of ["5.0%", "16.7%", "16.7%", "8.4%"].entries()) {
       assert.ok(compactVenues[index].includes(rate));
-      assert.doesNotMatch(compactVenues[index], /\d+\/\d+|Cycle B/);
+      assert.ok(compactVenues[index].includes(["119/2375", "396/2375", "396/2375", "183/2188"][index]));
     }
     for (const [index, evidence] of ["5.0%=119/2375", "16.7%=396/2375", "16.7%=396/2375", "8.4%=183/2188 (Cycle B)"].entries()) {
       assert.ok(fullVenues[index].includes(evidence));
     }
     assert.ok(plain(contents(detailed, authors)[1]).endsWith(locale === "English" ? "† Equal contribution." : "† 共同第一作者。"));
-    assert.ok(fullVenues.every((venue) => venue.includes(locale === "English" ? "Acceptance rate: " : "录用率：")));
+    assert.ok(fullVenues.slice(0, 4).every((venue) => venue.includes(locale === "English" ? "Acceptance rate: " : "录用率：")));
+    const apsecTitle = "Reassessing Function-Name Recovery in Stripped Binaries: Preprocessing, Metrics, and Reproducibility";
+    assert.ok(!compact.includes(apsecTitle));
+    assert.ok(detailed.includes(apsecTitle));
+    assert.ok(detailed.includes('href="https://criscgarces.github.io/publication/2026-reassessing-function-name-recovery"'));
+    assert.equal(plain(contents(detailed, authors)[4]), "Cristian Garces, Keith Mitchell, Kun Liu, Chenke Luo, Haotian Zhang, and Jiang Ming");
+    assert.ok(fullVenues[4].includes("Proceedings of the 33rd Asia-Pacific Software Engineering Conference (APSEC)"));
+    assert.ok(fullVenues[4].includes("2026"));
+    assert.ok(!fullVenues[4].includes("Acceptance rate"));
+    assert.ok(home.includes("Primary News — “Virtual routing hubs map hidden execution routes across stripped software”"));
     assert.equal(contents(detailed, /class="artifact-badge">([\s\S]*?)<\/span>/g).length, 1);
   });
 }

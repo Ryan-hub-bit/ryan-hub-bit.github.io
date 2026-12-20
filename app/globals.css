@@ -581,6 +581,7 @@ body:has(.image-dialog[open]) { overflow: hidden; }
 }
 
 .publication-list { margin-top: 0; }
+.author-note { margin-inline-start: 0.5em; }
 
 .full-list-button {
   display: inline-flex;

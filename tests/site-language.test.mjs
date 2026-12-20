@@ -61,7 +61,7 @@ test("exports the CV PDF without changing its contents", async () => {
 });
 
 test("translates every main content section, including the newest remote updates", () => {
-  for (const heading of ["关于我", "近期研究方向", "最新动态", "学术论文", "海报展示", "近期报告", "获奖情况", "教学经历", "学术服务"]) {
+  for (const heading of ["关于我", "近期研究方向", "最新动态", "精选论文", "海报展示", "近期报告", "获奖情况", "教学经历", "学术服务"]) {
     assert.match(zh, new RegExp(`<h2[^>]*>${heading}</h2>`));
   }
   for (const phrase of ["博士学习的最后一年", "智能体系统", "第一名"]) {
@@ -288,9 +288,9 @@ test("keeps publication order, authors, equal contributions, and numeric evidenc
     const beforeNote = neuCallAuthors.split('<span class="author-note">')[0];
     assert.ok(plain(beforeNote).includes("Jiang Ming"));
     assert.ok(plain(neuCallAuthors).endsWith(note));
-    assert.ok(text(html).includes("5.0%"));
+    assert.ok(text(html).includes("5.0%=119/2375"));
     assert.equal([...text(html).matchAll(/16\.7%/g)].length, 2);
-    assert.ok(text(html).includes("8.4%"));
+    assert.ok(text(html).includes("8.4%=183/2188 (Cycle B)"));
     assert.ok(text(html).includes("kliu14 [AT] tulane.edu"));
     assert.ok(!main(html).includes("mailto:"));
   }

@@ -110,19 +110,32 @@ const publications = [
       submissions: 2188,
     },
   },
+  {
+    fullListOnly: true,
+    venueLabel: "APSEC'26",
+    toAppear: true,
+    title: "Reassessing Function-Name Recovery in Stripped Binaries: Preprocessing, Metrics, and Reproducibility",
+    url: "https://criscgarces.github.io/publication/2026-reassessing-function-name-recovery",
+    authors: ["Cristian Garces", "Keith Mitchell", "Kun Liu", "Chenke Luo", "Haotian Zhang", "Jiang Ming"],
+    venue: "Proceedings of the 33rd Asia-Pacific Software Engineering Conference (APSEC)",
+    venueLocation: "",
+    venueLocationZh: "",
+    venueDate: "2026",
+    venueDateZh: "2026 年",
+  },
 ];
 
 export default function PublicationList({ language = "en", detailed = false }: { language?: "en" | "zh"; detailed?: boolean }) {
   const t = (english: string, chinese: string) => language === "zh" ? chinese : english;
   return (
     <div className="publication-list">
-      {publications.map((publication) => (
+      {publications.filter((publication) => detailed || !publication.fullListOnly).map((publication) => (
         <article className="publication" key={publication.title}>
           <div className="paper-details">
             <h3 lang="en">
               <span className="publication-venue-label">{publication.venueLabel}</span>
               {" "}
-              {publication.title}
+              {publication.url ? <a href={publication.url} target="_blank" rel="noreferrer">{publication.title}</a> : publication.title}
               {publication.artifact && (
                 <>
                   {" "}
@@ -151,17 +164,15 @@ export default function PublicationList({ language = "en", detailed = false }: {
               </p>
             )}
             <p className="venue">
-              {publication.toAppear ? t("To appear in ", "即将发表于 ") : t("In ", "发表于 ")}<em lang="en">{publication.venue}</em>{detailed && <>, {t(publication.venueLocation, publication.venueLocationZh)}, {t(publication.venueDate, publication.venueDateZh)}</>}
+              {publication.toAppear ? t("To appear in ", "即将发表于 ") : t("In ", "发表于 ")}<em lang="en">{publication.venue}</em>{detailed && <>{publication.venueLocation && <>, {t(publication.venueLocation, publication.venueLocationZh)}</>}, {t(publication.venueDate, publication.venueDateZh)}</>}
               {publication.acceptance && (
                 <span className="acceptance-statistics">
                   {t(" (Acceptance rate: ", "（录用率：")}
                   <strong>
                     {(publication.acceptance.accepted / publication.acceptance.submissions * 100).toFixed(1)}%
                   </strong>
-                  {detailed && <>
-                    {"="}{publication.acceptance.accepted}/{publication.acceptance.submissions}
-                    {publication.acceptance.cycle && <> ({publication.acceptance.cycle})</>}
-                  </>}
+                  {"="}{publication.acceptance.accepted}/{publication.acceptance.submissions}
+                  {publication.acceptance.cycle && <> ({publication.acceptance.cycle})</>}
                   {t(")", "）")}
                 </span>
               )}{t(".", "。")}
