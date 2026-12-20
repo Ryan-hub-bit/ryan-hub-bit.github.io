@@ -214,7 +214,7 @@ strong { color: var(--strong); font-weight: 600; }
   --heading-font: "Source Sans Pro", "Source Sans 3", Calibri, Candara, Arial, "Microsoft YaHei", "PingFang SC", sans-serif;
   font-family: var(--body-font);
 }
-.page-shell[lang="zh-CN"] .introduction > p { line-height: 1.75; text-align: left; }
+.page-shell[lang="zh-CN"] .introduction > p { line-height: 1.75; }
 .page-shell[lang="zh-CN"] .news-feed { line-height: 1.65; }
 
 @media (min-width: 591px) {
@@ -419,15 +419,18 @@ a.social-link:focus-visible {
   line-height: 1.45;
 }
 .introduction > p {
-  margin-bottom: 0;
-  text-align: left;
+  margin-bottom: 6px;
+  text-align: justify;
+  text-align-last: left;
 }
 .email-address { white-space: nowrap; }
 .contact-invitation { white-space: nowrap; }
 
-.research-interests { margin-top: calc(var(--section-spacing) / 4); }
+.research-interests { margin-top: calc(var(--section-spacing) * 3 / 4); }
 .research-interests h2 {
-  font-size: 1rem;
+  margin-bottom: 4px;
+  font-size: 1.12rem;
+  font-weight: 600;
 }
 .research-interests ul {
   display: grid;
@@ -632,8 +635,8 @@ body:has(.image-dialog[open]) { overflow: hidden; }
   margin: 0 0 var(--publication-line-gap);
   color: var(--title);
   font-family: var(--body-font);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 400;
   line-height: 1.4;
   text-wrap: pretty;
 }
