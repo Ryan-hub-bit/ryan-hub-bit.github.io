@@ -623,7 +623,12 @@ body:has(.image-dialog[open]) { overflow: hidden; }
   border-bottom: 0;
 }
 
-#publications .publication:not(:last-child),
+#publications .publication:not(:last-child) {
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 0;
+}
+
 #posters .publication:not(:last-child) {
   margin-bottom: 12px;
   padding-bottom: 10px;

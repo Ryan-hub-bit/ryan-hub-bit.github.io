@@ -27,8 +27,12 @@ test("tightens only internal publication and poster gaps while preserving sectio
   };
 
   assert.deepEqual(declarations(
-    /#publications\s+\.publication:not\(:last-child\),\s*#posters\s+\.publication:not\(:last-child\)\s*\{([^}]+)\}/,
-    "scoped non-last publication/poster",
+    /#publications\s+\.publication:not\(:last-child\)\s*\{([^}]+)\}/,
+    "scoped non-last publication",
+  ), { "margin-bottom": "10px", "padding-bottom": "6px", "border-bottom": "0" });
+  assert.deepEqual(declarations(
+    /#posters\s+\.publication:not\(:last-child\)\s*\{([^}]+)\}/,
+    "scoped non-last poster",
   ), { "margin-bottom": "12px", "padding-bottom": "10px" });
   assert.deepEqual(declarations(/(?:^|\n)\.publication\s*\{([^}]+)\}/, "base publication"), {
     "margin-bottom": "24px",
