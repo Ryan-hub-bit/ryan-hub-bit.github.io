@@ -27,7 +27,7 @@ test("uses consistent borderless publication and poster spacing", async () => {
   };
 
   assert.deepEqual(declarations(/(?:^|\n)\.publication\s*\{([^}]+)\}/, "base publication"), {
-    "margin-bottom": "calc(2 * var(--publication-line-gap))",
+    "margin-bottom": "calc(3 * var(--publication-line-gap))",
     "padding-bottom": "0",
     "border-bottom": "0",
   });
