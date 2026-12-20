@@ -439,6 +439,7 @@ a.social-link:focus-visible {
 .research-interests li + li { margin-top: 0; }
 
 .content-section { margin-top: var(--section-spacing); }
+#posters.content-section { margin-top: calc(var(--section-spacing) * 2 / 3); }
 
 h2 {
   margin: 0 0 3px;
