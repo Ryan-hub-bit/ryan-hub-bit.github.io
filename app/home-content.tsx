@@ -28,11 +28,11 @@ const news = [
   {
     date: "Nov. 2026",
     dateTime: "2026-11",
-    text: "Invited as PC/reviewer (ASE, ISSTA, USENIX Security (AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
+    text: "Invited as PC/reviewer (ASE, ISSTA, USENIX Sec(AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
     inlineLinks: [
       { text: "ASE", url: "https://conf.researchr.org/track/ase-2027/ase-2027-research-track" },
       { text: "ISSTA", url: "https://conf.researchr.org/track/issta-2027/issta-2027-research-papers" },
-      { text: "USENIX Security (AE)", url: "https://www.usenix.org/conference/usenixsecurity27/call-for-artifacts" },
+      { text: "USENIX Sec(AE)", url: "https://www.usenix.org/conference/usenixsecurity27/call-for-artifacts" },
       { text: "NDSS (Poster)", url: "https://www.ndss-symposium.org/ndss2027/submissions/call-for-posters/" },
       { text: "USENIX WOOT", url: "https://www.usenix.org/conference/woot27" },
       { text: "AAAI AgenticSE", url: "https://agenticse-aaai.github.io/" },
@@ -40,7 +40,7 @@ const news = [
     image: { src: "/news/WOOT2027-PC.png", alt: "USENIX WOOT 2027 program committee confirmation email", width: 1290, height: 1515 },
     imageAltZh: "USENIX WOOT 2027 程序委员会确认邮件",
     zh: {
-      text: "受邀担任 PC／审稿人（ASE、ISSTA、USENIX Security (AE)、NDSS (Poster)、USENIX WOOT 及 AAAI AgenticSE），2027。",
+      text: "受邀担任 PC／审稿人（ASE、ISSTA、USENIX Sec(AE)、NDSS (Poster)、USENIX WOOT 及 AAAI AgenticSE），2027。",
     },
   },
   {

@@ -342,7 +342,7 @@ test("shows five current news entries and keeps the two older posters in the loc
   for (const [html, label, expectedNewsText, pldiLabel] of [
     [en, "More news", [
       "Two papers were accepted to ICSE 2027 after major revision.",
-      "Invited as PC/reviewer (ASE, ISSTA, USENIX Security (AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
+      "Invited as PC/reviewer (ASE, ISSTA, USENIX Sec(AE), NDSS (Poster), USENIX WOOT & AAAI AgenticSE), 2027.",
       "I won 1st place in the Ph.D. Student Research Competition at RSTCON 2026. Featured by Tulane SSE.",
       "One paper was directly accepted to ICSE 2027.",
       "One paper was directly accepted to ACM CCS 2026 (Cycle B). Featured in Primary News.",
@@ -351,7 +351,7 @@ test("shows five current news entries and keeps the two older posters in the loc
     ], "PLDI Student Research Competition (SRC)"],
     [zh, "更多动态", [
       "两篇论文经大修后被 ICSE 2027 录用。",
-      "受邀担任 PC／审稿人（ASE、ISSTA、USENIX Security (AE)、NDSS (Poster)、USENIX WOOT 及 AAAI AgenticSE），2027。",
+      "受邀担任 PC／审稿人（ASE、ISSTA、USENIX Sec(AE)、NDSS (Poster)、USENIX WOOT 及 AAAI AgenticSE），2027。",
       "我在博士生科研竞赛中获得第一名，赛事：RSTCON 2026。相关报道：Tulane SSE。",
       "一篇论文被 ICSE 2027 直接录用。",
       "一篇论文被 ACM CCS 2026（Cycle B）直接录用。相关报道：Primary News。",
@@ -397,7 +397,7 @@ test("shows five current news entries and keeps the two older posters in the loc
     assert.deepEqual(entryLinks[1], [
       ["ASE", "https://conf.researchr.org/track/ase-2027/ase-2027-research-track", "_blank", "noreferrer"],
       ["ISSTA", "https://conf.researchr.org/track/issta-2027/issta-2027-research-papers", "_blank", "noreferrer"],
-      ["USENIX Security (AE)", "https://www.usenix.org/conference/usenixsecurity27/call-for-artifacts", "_blank", "noreferrer"],
+      ["USENIX Sec(AE)", "https://www.usenix.org/conference/usenixsecurity27/call-for-artifacts", "_blank", "noreferrer"],
       ["NDSS (Poster)", "https://www.ndss-symposium.org/ndss2027/submissions/call-for-posters/", "_blank", "noreferrer"],
       ["USENIX WOOT", "https://www.usenix.org/conference/woot27", "_blank", "noreferrer"],
       ["AAAI AgenticSE", "https://agenticse-aaai.github.io/", "_blank", "noreferrer"],
