@@ -429,7 +429,6 @@ a.social-link:focus-visible {
 .research-interests { margin-top: calc(var(--section-spacing) / 2); }
 .research-interests h2 {
   font-size: 1rem;
-  font-weight: 600;
 }
 .research-interests ul {
   display: grid;
