@@ -82,7 +82,7 @@ body {
 a { color: var(--link); text-decoration: none; }
 a:hover, a:focus, a:active { text-decoration: underline; }
 h1, h2, h3, h4, h5, h6 { font-family: var(--heading-font); }
-strong { color: var(--strong); font-weight: 600; }
+strong { color: var(--ink); font-weight: 700; }
 
 .page-shell {
   width: min(1000px, calc(100% - 48px));
@@ -459,13 +459,6 @@ h2 {
   line-height: 1.45;
 }
 
-.research-interests strong,
-.news-feed strong,
-.compact-entry-list strong {
-  color: var(--title);
-  font-weight: 700;
-}
-
 .news-list {
   margin: 0;
   padding: 0;
@@ -715,11 +708,6 @@ body:has(.image-dialog[open]) { overflow: hidden; }
 }
 
 .paper-details p:last-child { margin-bottom: 0; }
-
-.authors strong {
-  color: inherit;
-  font-weight: 700;
-}
 
 .paper-details .venue {
   color: var(--venue);
