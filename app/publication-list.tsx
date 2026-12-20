@@ -115,7 +115,6 @@ const publications = [
     venueLabel: "APSEC'26",
     toAppear: true,
     title: "Reassessing Function-Name Recovery in Stripped Binaries: Preprocessing, Metrics, and Reproducibility",
-    url: "https://criscgarces.github.io/publication/2026-reassessing-function-name-recovery",
     authors: ["Cristian Garces", "Keith Mitchell", "Kun Liu", "Chenke Luo", "Haotian Zhang", "Jiang Ming"],
     venue: "Proceedings of the 33rd Asia-Pacific Software Engineering Conference (APSEC)",
     venueLocation: "",
@@ -135,7 +134,7 @@ export default function PublicationList({ language = "en", detailed = false }: {
             <h3 lang="en">
               <span className="publication-venue-label">{publication.venueLabel}</span>
               {" "}
-              {publication.url ? <a href={publication.url} target="_blank" rel="noreferrer">{publication.title}</a> : publication.title}
+              {publication.title}
               {publication.artifact && (
                 <>
                   {" "}

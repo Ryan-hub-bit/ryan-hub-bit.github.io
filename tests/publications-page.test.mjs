@@ -56,7 +56,7 @@ for (const [locale, homeFile, fullFile, route, homeRoute, otherRoute, locations,
     const apsecTitle = "Reassessing Function-Name Recovery in Stripped Binaries: Preprocessing, Metrics, and Reproducibility";
     assert.ok(!compact.includes(apsecTitle));
     assert.ok(detailed.includes(apsecTitle));
-    assert.ok(detailed.includes('href="https://criscgarces.github.io/publication/2026-reassessing-function-name-recovery"'));
+    assert.doesNotMatch(contents(detailed, titles)[4], /<a\b/);
     assert.equal(plain(contents(detailed, authors)[4]), "Cristian Garces, Keith Mitchell, Kun Liu, Chenke Luo, Haotian Zhang, and Jiang Ming");
     assert.ok(fullVenues[4].includes("Proceedings of the 33rd Asia-Pacific Software Engineering Conference (APSEC)"));
     assert.ok(fullVenues[4].includes("2026"));
