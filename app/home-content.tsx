@@ -321,8 +321,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                 <a href="https://cs.tulane.edu/~jming/" target="_blank" rel="noreferrer"> Jiang Ming 博士</a>。
                 我也与<a href="https://allanding.github.io/" target="_blank" rel="noreferrer"> Zhengming Ding 博士</a>
                 在人工智能方向开展紧密合作。我的研究聚焦于<em>软件安全</em>、<em>程序分析</em>与<em>软件工程</em>{" "}
-                的交叉领域，探索<span className="research-underline">人工智能驱动的方法</span>与
-                <span className="research-underline">智能体系统</span>。
+                的交叉领域，探索人工智能驱动的方法与智能体系统。
                 加入杜兰大学之前，我曾在<a href="https://www.tencent.com/" target="_blank" rel="noreferrer">腾讯</a>
                 短暂工作。我在<a href="https://isi.jhu.edu/" target="_blank" rel="noreferrer">约翰斯·霍普金斯大学</a>
                 获得硕士学位，在<a href="https://en.bjtu.edu.cn/" target="_blank" rel="noreferrer">北京交通大学</a>
@@ -348,8 +347,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
               Dr. Zhengming Ding
             </a>{" "}
             on the AI aspects of my research. My research focuses on{" "}
-            <span className="research-underline">AI-driven</span> and{" "}
-            <span className="research-underline">agentic system</span> at the
+            AI-driven and agentic system at the
             intersection of <em>software security</em>, <em>program analysis</em>, and{" "}
             <em>software engineering</em>.
             Prior to joining Tulane, I briefly worked at{" "}

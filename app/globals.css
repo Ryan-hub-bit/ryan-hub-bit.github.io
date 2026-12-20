@@ -423,11 +423,6 @@ a.social-link:focus-visible {
   text-align: justify;
   text-align-last: left;
 }
-.research-underline {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
 .email-address { white-space: nowrap; }
 .contact-invitation { white-space: nowrap; }
 
