@@ -176,7 +176,11 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
     ...item,
     ...(isChinese ? zh : {}),
     image: item.image
-      ? { ...item.image, alt: isChinese ? (imageAltZh ?? item.image.alt) : item.image.alt }
+      ? {
+          ...item.image,
+          src: `${basePath}${item.image.src}`,
+          alt: isChinese ? (imageAltZh ?? item.image.alt) : item.image.alt,
+        }
       : undefined,
     date: isChinese
       ? `${item.dateTime.slice(0, 4)}年${Number(item.dateTime.slice(5))}月`
@@ -237,7 +241,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
           <div className="nav-actions">
             <a
               className="language-switch"
-              href={isChinese ? "/" : "/zh/"}
+              href={`${basePath}${isChinese ? "/" : "/zh/"}`}
               hrefLang={isChinese ? "en" : "zh-CN"}
               lang={isChinese ? "en" : "zh-CN"}
               aria-label={t("切换到中文", "Switch to English")}
@@ -301,7 +305,7 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
         <div className="portrait">
           <img
             className="portrait-image"
-            src="/profile.png"
+            src={`${basePath}/profile.png`}
             alt={t("Portrait of Kun Liu", "刘坤的个人照片")}
             width="200"
             height="200"
@@ -312,70 +316,56 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
       <div className="content-column">
         <section className="introduction" id="about" aria-labelledby="about-heading">
           <h2 id="about-heading">{t("About Me", "关于我")}</h2>
-          <p>
-            {isChinese ? (
-              <>
+          {isChinese ? (
+            <>
+              <p>
                 我是<a href="https://tulane.edu/" target="_blank" rel="noreferrer">杜兰大学</a>
                 <a href="https://sse.tulane.edu/cs" target="_blank" rel="noreferrer">计算机科学</a>
                 专业的博士生，目前处于博士学习的最后一年，导师是
-                <a href="https://cs.tulane.edu/~jming/" target="_blank" rel="noreferrer"> Jiang Ming 博士</a>。
-                我也与<a href="https://allanding.github.io/" target="_blank" rel="noreferrer"> Zhengming Ding 博士</a>
-                在人工智能方向开展紧密合作。我的研究聚焦于<em>软件安全</em>、<em>程序分析</em>与<em>软件工程</em>{" "}
-                的交叉领域，探索人工智能驱动的方法与智能体系统。
+                <a href="https://cs.tulane.edu/~jming/" target="_blank" rel="noreferrer"> Jiang Ming 博士</a>。我也与<a href="https://allanding.github.io/" target="_blank" rel="noreferrer"> Zhengming Ding 博士</a>
+                在研究的人工智能方面开展紧密合作。我的研究处于人工智能、软件安全与软件工程的交叉领域。我将人工智能技术与程序分析相结合，以提升二进制代码分析的准确性与可靠性。更广泛地说，我致力于开发面向软件安全与逆向工程的自主 AI 智能体。
+              </p>
+              <p>
                 加入杜兰大学之前，我曾在<a href="https://www.tencent.com/" target="_blank" rel="noreferrer">腾讯</a>
                 短暂工作。我在<a href="https://isi.jhu.edu/" target="_blank" rel="noreferrer">约翰斯·霍普金斯大学</a>
                 获得硕士学位，在<a href="https://en.bjtu.edu.cn/" target="_blank" rel="noreferrer">北京交通大学</a>
-                获得学士学位。欢迎科研合作、学术交流及同行评审邀请；
-                <span className="contact-invitation">欢迎通过邮件联系我。</span>
-              </>
-            ) : (
-              <>
-            I am a final-year Ph.D. student in{" "}
-            <a href="https://sse.tulane.edu/cs" target="_blank" rel="noreferrer">
-              Computer Science
-            </a>{" "}
-            at{" "}
-            <a href="https://tulane.edu/" target="_blank" rel="noreferrer">
-              Tulane University
-            </a>
-            , advised by{" "}
-            <a href="https://cs.tulane.edu/~jming/" target="_blank" rel="noreferrer">
-              Dr. Jiang Ming
-            </a>
-            . I also work closely with{" "}
-            <a href="https://allanding.github.io/" target="_blank" rel="noreferrer">
-              Dr. Zhengming Ding
-            </a>{" "}
-            on the AI aspects of my research. My research focuses on{" "}
-            AI-driven and agentic system at the
-            intersection of <em>software security</em>, <em>program analysis</em>, and{" "}
-            <em>software engineering</em>.
-            Prior to joining Tulane, I briefly worked at{" "}
-            <a href="https://www.tencent.com/" target="_blank" rel="noreferrer">
-              Tencent
-            </a>
-            . I received my master&apos;s degree from{" "}
-            <a href="https://isi.jhu.edu/" target="_blank" rel="noreferrer">
-              Johns Hopkins University
-            </a>{" "}
-            and my bachelor&apos;s degree from{" "}
-            <a href="https://en.bjtu.edu.cn/" target="_blank" rel="noreferrer">
-              Beijing Jiaotong University
-            </a>
-            . I welcome research collaborations, discussions, and peer-review
-            invitations from anyone;{" "}
-            <span className="contact-invitation">please drop me an email.</span>
-              </>
-            )}
-          </p>
+                获得学士学位。欢迎科研合作、学术交流及同行评审邀请，欢迎通过邮件联系我！
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                I am a final-year Ph.D. student in{" "}
+                <a href="https://sse.tulane.edu/cs" target="_blank" rel="noreferrer">Computer Science</a> at{" "}
+                <a href="https://tulane.edu/" target="_blank" rel="noreferrer">Tulane University</a>, advised by{" "}
+                <a href="https://cs.tulane.edu/~jming/" target="_blank" rel="noreferrer">Dr. Jiang Ming</a>. I also work
+                closely with{" "}
+                <a href="https://allanding.github.io/" target="_blank" rel="noreferrer">Dr. Zhengming Ding</a> on the AI
+                aspects of my research. My research lies at the intersection of artificial intelligence, software
+                security, and software engineering. I combine AI techniques with program analysis to improve the
+                accuracy and reliability of binary code analysis. More broadly, I am interested in developing
+                autonomous AI agents for software security and reverse engineering.
+              </p>
+              <p>
+                Prior to joining Tulane, I briefly worked at{" "}
+                <a href="https://www.tencent.com/" target="_blank" rel="noreferrer">Tencent</a>. I received my
+                master&apos;s degree from{" "}
+                <a href="https://isi.jhu.edu/" target="_blank" rel="noreferrer">Johns Hopkins University</a>{" "}and my
+                bachelor&apos;s degree from{" "}
+                <a href="https://en.bjtu.edu.cn/" target="_blank" rel="noreferrer">Beijing Jiaotong University</a>. I
+                welcome research collaborations, discussions, and peer-review invitations. Please feel free to drop me
+                an email!
+              </p>
+            </>
+          )}
           <div className="research-interests">
-            <h2>{t("Recent Research Interests", "近期研究方向")}</h2>
+            <h2>{t("Research Interests", "研究方向")}</h2>
             <ul>
               <li>
-                {isChinese ? <><strong>人工智能驱动的程序分析</strong>，面向软件安全与二进制分析。</> : <><strong>AI-driven program analysis</strong> for software security and binary analysis.</>}
+                {isChinese ? <><strong>人工智能驱动的程序分析</strong>，面向软件安全与二进制逆向工程。</> : <><strong>AI-driven Program Analysis</strong> for software security and binary reverse engineering.</>}
               </li>
               <li>
-                {isChinese ? <><strong>智能体式 AI 系统</strong>，面向软件工程与安全自动化。</> : <><strong>Agentic AI systems</strong> for software engineering and security automation.</>}
+                {isChinese ? <><strong>智能体式 AI 系统</strong>，面向软件工程与安全自动化。</> : <><strong>Agentic AI Systems</strong> for software engineering and security automation.</>}
               </li>
             </ul>
           </div>
