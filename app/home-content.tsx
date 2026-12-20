@@ -326,8 +326,6 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                 我也与<a href="https://allanding.github.io/" target="_blank" rel="noreferrer"> Zhengming Ding 博士</a>
                 在人工智能方向开展紧密合作。
                 我的研究位于<em>人工智能</em>、<em>软件安全</em>和<em>软件工程</em>的交叉领域。我将人工智能技术与程序分析相结合，提升二进制代码分析的准确性和可靠性。更广泛地说，我还关注面向软件安全和逆向工程的自主 AI 智能体的开发。
-              </p>
-              <p>
                 加入杜兰大学之前，我曾在<a href="https://www.tencent.com/" target="_blank" rel="noreferrer">腾讯</a>
                 短暂工作。我在<a href="https://isi.jhu.edu/" target="_blank" rel="noreferrer">约翰斯·霍普金斯大学</a>
                 获得硕士学位，在<a href="https://en.bjtu.edu.cn/" target="_blank" rel="noreferrer">北京交通大学</a>
@@ -347,8 +345,6 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
                 My research lies at the intersection of <em>artificial intelligence</em>, <em>software security</em>, and{" "}
                 <em>software engineering</em>. I combine AI techniques with program analysis to improve the accuracy and reliability of binary code analysis.
                 More broadly, I am interested in developing autonomous AI agents for software security and reverse engineering.
-              </p>
-              <p>
                 Prior to joining Tulane, I briefly worked at <a href="https://www.tencent.com/" target="_blank" rel="noreferrer">Tencent</a>.
                 I received my master&apos;s degree from <a href="https://isi.jhu.edu/" target="_blank" rel="noreferrer">Johns Hopkins University</a>{" "}
                 and my bachelor&apos;s degree from <a href="https://en.bjtu.edu.cn/" target="_blank" rel="noreferrer">Beijing Jiaotong University</a>.

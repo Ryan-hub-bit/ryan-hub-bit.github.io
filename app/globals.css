@@ -426,9 +426,10 @@ a.social-link:focus-visible {
 .introduction > p + p { margin-top: 6px; }
 .email-address { white-space: nowrap; }
 
-.research-interests { margin-top: calc(var(--section-spacing) / 4); }
+.research-interests { margin-top: calc(var(--section-spacing) / 2); }
 .research-interests h2 {
   font-size: 1rem;
+  font-weight: 600;
 }
 .research-interests ul {
   display: grid;
