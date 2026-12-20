@@ -16,7 +16,7 @@ const artifactBadges = (html) => [...html.matchAll(/(<span\b[^>]*>)([\s\S]*?)<\/
   .map((match) => ({ attributes: attributes(match[1]), openingTag: match[1], content: match[2], text: visibleText(match[2]), index: match.index }))
   .filter((badge) => badge.attributes.class?.split(/\s+/).includes("artifact-badge"));
 
-test("tightens only internal publication and poster gaps while preserving section and last-entry spacing", async () => {
+test("uses consistent borderless publication and poster spacing", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const declarations = (pattern, label) => {
     const body = css.match(pattern)?.[1];
@@ -26,18 +26,10 @@ test("tightens only internal publication and poster gaps while preserving sectio
     );
   };
 
-  assert.deepEqual(declarations(
-    /#publications\s+\.publication:not\(:last-child\)\s*\{([^}]+)\}/,
-    "scoped non-last publication",
-  ), { "margin-bottom": "10px", "padding-bottom": "6px", "border-bottom": "0" });
-  assert.deepEqual(declarations(
-    /#posters\s+\.publication:not\(:last-child\)\s*\{([^}]+)\}/,
-    "scoped non-last poster",
-  ), { "margin-bottom": "12px", "padding-bottom": "10px" });
   assert.deepEqual(declarations(/(?:^|\n)\.publication\s*\{([^}]+)\}/, "base publication"), {
-    "margin-bottom": "24px",
-    "padding-bottom": "20px",
-    "border-bottom": "1px solid var(--publication-border)",
+    "margin-bottom": "calc(2 * var(--publication-line-gap))",
+    "padding-bottom": "0",
+    "border-bottom": "0",
   });
   assert.deepEqual(declarations(/\.publication:last-child\s*\{([^}]+)\}/, "last publication"), {
     "margin-bottom": "var(--section-spacing)",
@@ -46,6 +38,7 @@ test("tightens only internal publication and poster gaps while preserving sectio
     "margin-top": "var(--section-spacing)",
   });
   assert.deepEqual(declarations(/\.publication-list\s*\{([^}]+)\}/, "publication list"), {
+    "--publication-line-gap": "4px",
     "margin-top": "0",
   });
   assert.deepEqual(
