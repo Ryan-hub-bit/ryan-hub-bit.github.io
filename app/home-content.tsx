@@ -391,12 +391,14 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
         </section>
 
         <section className="content-section" id="publications">
-          <div className="section-heading publications-heading">
+          <div className="section-heading">
             <h2>{t("Selected Publications", "精选论文")}</h2>
-            <a className="full-list-button news-toggle" href={`${basePath}${isChinese ? "/zh/publications/" : "/publications/"}`}>{t("Full List", "完整列表")}</a>
           </div>
 
           <PublicationList language={language} />
+          <div className="full-list-navigation">
+            <a className="full-list-button news-toggle" href={`${basePath}${isChinese ? "/zh/publications/" : "/publications/"}`}>{t("Full List", "完整列表")}</a>
+          </div>
         </section>
 
         <section className="content-section" id="posters" aria-labelledby="posters-heading">

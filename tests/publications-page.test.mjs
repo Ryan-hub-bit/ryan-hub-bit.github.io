@@ -15,7 +15,9 @@ for (const [locale, homeFile, fullFile, route, homeRoute, otherRoute, locations,
     const [home, full] = await Promise.all([read(homeFile), read(fullFile)]);
     const compact = section(home);
     const detailed = section(full);
-    assert.ok(home.includes(`class="full-list-button news-toggle" href="${route}"`));
+    const fullListNavigation = `<div class="full-list-navigation"><a class="full-list-button news-toggle" href="${route}"`;
+    assert.ok(compact.includes(fullListNavigation));
+    assert.ok(compact.indexOf(fullListNavigation) > compact.lastIndexOf("</article>"));
     assert.ok(full.includes(`href="${homeRoute}#publications"`));
     const navigation = full.match(/<nav\b[^>]*class="publications-navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(navigation);

@@ -583,13 +583,11 @@ body:has(.image-dialog[open]) { overflow: hidden; }
 .publication-list { margin-top: 0; }
 .author-note { margin-inline-start: 0.5em; }
 
-.section-heading > .full-list-button {
-  font: inherit;
-  margin-top: 0;
-  white-space: nowrap;
+.full-list-navigation {
+  display: flex;
+  justify-content: center;
 }
 
-.section-heading.publications-heading { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; }
 .publications-page { font-size: 14px; }
 .publications-page h1 { margin: 24px 0 12px; color: var(--heading); font-size: 24px; font-weight: 400; }
 .publications-navigation { display: flex; align-items: center; gap: 16px; }
