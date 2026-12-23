@@ -58,7 +58,7 @@ test("each project page tells its idea as a self-playing animation that readers 
   assert.match(player, /prefers-reduced-motion/);
   assert.match(player, />Back<\/button>/);
   assert.match(player, />Next<\/button>/);
-  for (const [slug, steps] of [["neucall", ["Build the graph", "Add data nodes", "Add positions"]], ["icflownet", ["Add the code hub", "Add the data hub", "Share one model"]], ["numanchor", ["Add the role", "Add the position"]]]) {
+  for (const [slug, steps] of [["neucall", ["Build the graph", "Add data nodes", "Add positions"]], ["icflownet", ["Add the code hub", "Add the data hub", "Share one model"]], ["numanchor", ["Find their homes", "The anchor holds"]]]) {
     const page = await readFile(out(`${slug}/index.html`), "utf8");
     assert.ok(page.includes("makePlayer("), slug);
     for (const step of steps) assert.ok(page.includes(`name: "${step}"`), `${slug}: ${step}`);
