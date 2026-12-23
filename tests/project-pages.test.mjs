@@ -52,10 +52,12 @@ test("ICFlowNet shows its media coverage and award between the project page link
   assert.match(page, /<a class="icf-card icf-award"[^>]*href="\/news\/RSTCON\.jpg"/);
 });
 
-test("each project page tells its idea as a self-playing animation that readers can pause", async () => {
+test("each project page tells its idea as a self-playing animation that readers can pause or step through", async () => {
   const player = await readFile(out("project-pages/page.js"), "utf8");
-  assert.match(player, /playing \? "Pause" : "Play"/);
+  assert.match(player, /auto \? "Pause" : "Play"/);
   assert.match(player, /prefers-reduced-motion/);
+  assert.match(player, />Back<\/button>/);
+  assert.match(player, />Next<\/button>/);
   for (const [slug, steps] of [["neucall", ["Build the graph", "Add data nodes", "Add positions"]], ["icflownet", ["Add the code hub", "Add the data hub", "Share one model"]], ["numanchor", ["Add the role", "Add the position"]]]) {
     const page = await readFile(out(`${slug}/index.html`), "utf8");
     assert.ok(page.includes("makePlayer("), slug);

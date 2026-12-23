@@ -26,6 +26,8 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
 .intro :focus-visible { outline-color: var(--pin); }
 .intro { --p-bg: #10183a; --p-ink: #fff; --p-body: #e1e8ff; --p-soft: #5b7cf0; --p-mark: #ffd84d; }
 .intro .player-foot { grid-template-columns: minmax(0, 1fr); }
+.intro .player-bar { flex-direction: column; align-items: stretch; }
+.intro .chapters { flex: none; }
 .hundred { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 6px; }
 .hundred i { aspect-ratio: 1.35; border-radius: 4px; background: var(--c); }
 .hundred i.text { background: #fff; border: 1.5px solid #ccd4ea; }
