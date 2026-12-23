@@ -12,7 +12,7 @@ News images are stored in `public/news/`. Each news item's `image` contains its 
 - The introductory paragraphs: biography and research interests
 - `news`: recent academic updates
 - `publications`: publication entries
-- `project` inside a publication: the Paper/Code links, shown under the title before any artifact badge. Its `slug` names the project page in `public/<slug>/` Optional `mediaUrl` and `awardUrl` add the Media Coverage and 🏆 Research Award links after Project Page; the ICFlowNet award link shows the certificate photo until RSTCON lists its winners.
+- `project` inside a publication: the Paper/Code links, shown under the title before any artifact badge. Its `slug` names the project page in `public/<slug>/` Optional `mediaUrl` and `awardPhoto` add the Media Coverage and 🏆 Research Award links after Project Page; the ICFlowNet award link opens the certificate photo in a small window until RSTCON lists its winners.
 - The Academic Service section: poster committees, external reviews, and journal reviewing, with one list item per venue
 
 ## Portrait and CV
