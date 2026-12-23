@@ -85,8 +85,8 @@ for (const [locale, file] of [["English", "index.html"], ["Chinese", "zh/index.h
 
     assert.ok(visibleText(heading[2]).endsWith(CCS_TITLE), "The CCS title must remain unchanged");
     const headingEnd = heading.index + heading[0].length;
-    assert.match(ccs.slice(headingEnd, badge.index), /^<div class="paper-links">$/, "The badge must open the line below the title");
-    assert.ok(badge.index < ccs.indexOf("<a "), "The links must follow the badge");
+    assert.ok(ccs.slice(headingEnd).startsWith('<div class="paper-links"><a '), "The links must open the line below the title");
+    assert.ok(badge.index > ccs.lastIndexOf("</a>"), "The badge must follow the links");
     const authors = ccs.match(/<p\b[^>]*class="authors"[^>]*>/);
     assert.ok(authors, "Missing CCS authors");
     assert.ok(authors.index > badge.index, "The title and artifact badge must precede the authors");

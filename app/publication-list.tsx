@@ -34,7 +34,7 @@ const publications: Publication[] = [
     project: {
       slug: "numanchor",
       links: [
-        { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/abs/2610.29027" },
+        { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/pdf/2610.29027" },
         { kind: "code", label: "Code", labelZh: "代码", url: "https://github.com/Ryan-hub-bit/numAnchor27" },
         { kind: "data", label: "Data", labelZh: "数据", url: "https://zenodo.org/records/19748674" },
       ],
@@ -128,7 +128,7 @@ const publications: Publication[] = [
     project: {
       slug: "icflownet",
       links: [
-        { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/abs/2609.03280" },
+        { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/pdf/2609.03280" },
         { kind: "code", label: "Code", labelZh: "代码", url: "https://github.com/Ryan-hub-bit/icflownet_artifact" },
       ],
     },
@@ -188,7 +188,6 @@ export default function PublicationList({ language = "en", detailed = false }: {
             </h3>
             {(publication.artifact || publication.project) && (
               <div className="paper-links">
-                {publication.artifact && <span lang="en" className="artifact-badge">{publication.artifact.label}</span>}
                 {publication.project?.links.map(({ kind, label, labelZh, url }) => {
                   const Icon = linkIcons[kind];
                   return (
@@ -204,6 +203,7 @@ export default function PublicationList({ language = "en", detailed = false }: {
                     {t("Project Page", "项目主页")}
                   </a>
                 )}
+                {publication.artifact && <span lang="en" className="artifact-badge">{publication.artifact.label}</span>}
               </div>
             )}
             {publication.authors.length > 0 && (
