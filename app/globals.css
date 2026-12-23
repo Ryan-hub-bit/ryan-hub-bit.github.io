@@ -35,6 +35,7 @@
   --image-viewport: #f1f4f2;
   --portrait-background: #e5eeea;
   --portrait-border: #dde4e7;
+  --badge-background: #f4ead2;
   --section-spacing: 16px;
 }
 
@@ -60,6 +61,7 @@
   --image-viewport: #101719;
   --portrait-background: #253b32;
   --portrait-border: #465c53;
+  --badge-background: #403823;
 }
 
 * { box-sizing: border-box; }
@@ -719,6 +721,7 @@ body:has(.image-dialog[open]) { overflow: hidden; }
 #publications .paper-details .paper-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-bottom: 4px; }
 .paper-links a,
 .paper-links .artifact-badge { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; color: var(--link); }
+.paper-links .artifact-badge { padding: 0 8px; border-radius: 4px; background: var(--badge-background); }
 .paper-links a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 .paper-links svg { width: 14px; height: 14px; }
 
