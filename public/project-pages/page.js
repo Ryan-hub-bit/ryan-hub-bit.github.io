@@ -1,35 +1,45 @@
-// Shared helpers for the project pages.
+// Helpers shared by the project pages.
 const byId = (id) => document.getElementById(id);
 
-// Build a row of buttons; onPick receives the index of the chosen one.
-function makeTabs(id, labels, onPick, initial = 0) {
-  const box = byId(id);
+// Turn a group of buttons into a switch. onPick receives the chosen index.
+function makeSwitch(id, onPick, initial = 0) {
+  const buttons = [...byId(id).querySelectorAll("button")];
   const pick = (index) => {
-    [...box.children].forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
     onPick(index);
   };
-  labels.forEach((label, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = label;
-    button.addEventListener("click", () => pick(index));
-    box.append(button);
-  });
+  buttons.forEach((button, index) => button.addEventListener("click", () => pick(index)));
   pick(initial);
 }
 
-// rows: [label, value, isBest]. Bars always start at zero.
-function drawBars(id, rows, { max = 100, digits = 1, unit = "" } = {}) {
-  byId(id).innerHTML = rows.map(([label, value, best]) => `
-    <div class="bar-row${best ? " best" : ""}">
-      <span>${label}</span>
-      <span class="track"><span class="fill" style="width:${(value / max) * 100}%"></span></span>
-      <b>${value.toFixed(digits)}${unit}</b>
-    </div>`).join("");
+// Draw an SVG at the element's real width, so text keeps its size on every screen.
+function drawToFit(id, draw) {
+  const el = byId(id);
+  const room = () => {
+    const style = getComputedStyle(el);
+    return el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  };
+  let last = 0;
+  const redraw = () => { if (room() > 0) el.innerHTML = draw(room()); };
+  new ResizeObserver(() => {
+    if (room() === last) return;
+    last = room();
+    redraw();
+  }).observe(el);
+  return redraw;
 }
 
-// Redraw a figure when the screen crosses the phone breakpoint.
-const phone = window.matchMedia("(max-width: 640px)");
+// rows: [label, before, after]
+function drawDumbbells(id, rows, { min, max, digits = 1 }) {
+  const at = (value) => ((value - min) / (max - min)) * 100;
+  byId(id).innerHTML = rows.map(([label, before, after]) => `
+    <div class="dumbbell"><div>${label}</div><div class="rail">
+      <i style="left:${at(before)}%;width:${at(after) - at(before)}%"></i>
+      <b style="left:${at(before)}%"></b><b class="new" style="left:${at(after)}%"></b>
+      <span class="old" style="left:${at(before)}%">${before.toFixed(digits)}</span>
+      <span class="new" style="left:${at(after)}%">${after.toFixed(digits)}</span>
+    </div></div>`).join("");
+}
 
 const copyButton = byId("copy");
 copyButton.addEventListener("click", async () => {
