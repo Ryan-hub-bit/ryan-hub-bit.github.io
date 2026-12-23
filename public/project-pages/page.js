@@ -10,10 +10,10 @@ const pace = .8;
 function makePlayer(id, { steps, scores, scoreNote, draw }) {
   const root = byId(id);
   root.insertAdjacentHTML("afterbegin", `
-    <div class="player-bar"><button class="player-toggle" type="button"></button><div class="chapters">${steps.map((s, i) => `<button type="button"><i></i><span>${i + 1}. ${s.name}</span></button>`).join("")}</div></div>`);
+    <div class="player-bar"><button class="player-toggle" type="button"></button><div class="chapters">${steps.map((s, i) => `<button type="button"><i></i><span>${i + 1}. ${s.name}</span></button>`).join("")}</div></div>
+    <div class="player-text">${steps.map((s) => `<div><h3>${s.title}</h3><p>${s.text}</p></div>`).join("")}</div>`);
   root.insertAdjacentHTML("beforeend", `
-    <div class="player-foot"><div class="player-text">${steps.map((s) => `<div><h3>${s.title}</h3><p>${s.text}</p></div>`).join("")}</div>
-    <div class="scores"><dl>${scores.map(([name, value]) => `<div><dt>${name}</dt><dd>${(value + 1e-9).toFixed(1)}</dd></div>`).join("")}</dl><p>${scoreNote}</p></div></div>`);
+    <div class="scores"><dl>${scores.map(([name, value]) => `<div><dt>${name}</dt><dd>${(value + 1e-9).toFixed(1)}</dd></div>`).join("")}</dl><p>${scoreNote}</p></div>`);
   const toggle = root.querySelector(".player-toggle");
   const chapters = [...root.querySelectorAll(".chapters button")], texts = [...root.querySelectorAll(".player-text > div")], points = [...root.querySelectorAll(".scores dl > div")];
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -48,7 +48,14 @@ function makePlayer(id, { steps, scores, scoreNote, draw }) {
     requestAnimationFrame(tick);
   };
   // A step the reader picks plays once and then waits for them.
-  const pick = (next) => { auto = false; moving = !calm; go(next); refresh(); };
+  const pick = (next) => {
+    auto = false;
+    moving = !calm;
+    go(next);
+    refresh();
+    // The drawing waits while it is off the screen, so bring it into view.
+    if (!onScreen) root.querySelector(".stage").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  };
 
   toggle.addEventListener("click", () => {
     auto = !auto;

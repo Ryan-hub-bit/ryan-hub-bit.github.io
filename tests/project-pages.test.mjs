@@ -58,7 +58,7 @@ test("each project page tells its idea as a self-playing animation that readers 
   assert.match(player, /prefers-reduced-motion/);
   assert.doesNotMatch(player, />(Back|Next)<\/button>/);
   assert.match(player, /chapters\.forEach\(\(c, i\) => c\.addEventListener\("click", \(\) => pick\(i\)\)\)/);
-  for (const [slug, steps] of [["neucall", ["Build the graph", "Add a data node", "Add positions"]], ["icflownet", ["A map with gaps", "Add the code hub", "Add the data hub", "Share one model"]], ["numanchor", ["It changes", "Where is it?", "It stays"]]]) {
+  for (const [slug, steps] of [["neucall", ["Build the graph", "Add a data node", "Add positions"]], ["icflownet", ["A map with gaps", "Message passing", "Add the code hub", "Add the data hub", "Share one model"]], ["numanchor", ["It changes", "Where is it?", "It stays"]]]) {
     const page = await readFile(out(`${slug}/index.html`), "utf8");
     assert.ok(page.includes("makePlayer("), slug);
     for (const step of steps) assert.ok(page.includes(`name: "${step}"`), `${slug}: ${step}`);

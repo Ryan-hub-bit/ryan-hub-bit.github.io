@@ -85,7 +85,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
   </div></div>
 
   <div class="wrap">
-    <p class="caption">A simplified picture of one real jump, <code>jle 0x1185</code>, from Figure 3 of the paper. The 27% is the position of the function the jump goes to. NumAnchor also measures the position inside that function, as shown <a href="#address">below</a>. The boxes and the two moves are illustrative.</p>
+    <p class="caption">The code and the position (0.27, 0.44, 0.00) are from the worked example in Figure 3 of the paper. The three spots in memory and the sizes of the boxes are illustrative.</p>
 
     <section class="ai-for" aria-labelledby="ai-for">
       <h2 id="ai-for"><b>AI for</b> understanding machine code</h2>
@@ -164,60 +164,103 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
 
 <script src="../project-pages/page.js"></script>
 <script>
-// One jump, told with one change in each step. Everything else stays where it is.
-const places = ["1185", "401185", "601185"];
+// Three lines from the paper's Figure 3: [address, before the number, number, after it, kind, what the line does in plain words].
+const listing = [
+  ["0x1168", "mov [rbp-", "0x14", "],edi", "stack", "Keep a value for later"],
+  ["0x1176", "jle ", "0x1185", "", "code", "Jump to another line"],
+  ["0x1185", "mov edx,[", "0x4010", "]", "data", "Read a stored value"],
+];
+const kinds = { code: "#8fe3ff", data: "#8df0b8", stack: "#ffd84d" };
+const bases = [0, 0x400000, 0x600000];
+const at = (address, base) => "0x" + (parseInt(address) + bases[base]).toString(16).padStart(4, "0");
 const acts = [
-  { name: "A number", seconds: 4, reached: 1, title: "This number says where to go", text: "A program is made of many small boxes of code. The number tells the computer which box to go to next." },
-  { name: "It changes", seconds: 4, reached: 1, title: "Move the program, and the number changes", text: "The computer can put the same program in a different spot. It is still the same box, but the number is new. An AI that only sees the number gets lost." },
-  { name: "What is it?", seconds: 4, reached: 2, title: "NumAnchor first says what the number is", text: "Some numbers are amounts, like 10 apples. This one is a place. NumAnchor tells the AI which kind it is." },
-  { name: "Where is it?", seconds: 4.5, reached: 3, title: "Then it measures where the place is", text: "Walk from the start of the program to the box. It is 27% of the way in." },
-  { name: "It stays", seconds: 4.5, reached: 3, title: "Move it again, and the place stays the same", text: "The number changes once more, but the box is still 27% of the way in. Now the AI has something steady to hold on to, like an anchor." },
+  { name: "A number", seconds: 4, reached: 1, title: "This number says which line to jump to", text: "Code is full of numbers. Here, 0x1185 tells the computer to go to the line with that number." },
+  { name: "It changes", seconds: 5, reached: 1, title: "Put the program in a new spot, and the number changes", text: "The jump still goes to the same line. But an AI that only reads the new number cannot tell." },
+  { name: "What is it?", seconds: 5.5, reached: 2, title: "NumAnchor finds out what each number stands for", text: "One is a line of code, one is a stored value, and one is a short-term note." },
+  { name: "Where is it?", seconds: 5.5, reached: 3, title: "Then it gives the line a position, like a home address", text: "A home has a city, a street and a house number. A line of code has a function, a block and an instruction. Each value runs from 0 (start) to 1 (end)." },
+  { name: "It stays", seconds: 5.5, reached: 3, title: "The number changes again, but the position stays", text: "Now the AI knows it is the same line, wherever the program is." },
 ];
 let act = 0;
 const drawPlan = drawToFit("plan", (W) => {
-  const small = W < 760, ink = "#10183a", yellow = "#ffd84d", sky = "#8fe3ff";
+  const small = W < 760, ink = "#10183a", grey = "#5c6688", blue = "#1636ad", edge = "#6f8df0", yellow = "#ffd84d";
   const css = (d, more = "") => `style="--d:${d}s;${more}"`;
-  const label = (x, y, t, size, fill, anchor = "start") => `<text x="${x}" y="${y}" font-size="${size}" font-weight="600" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
-  // The program is one white sheet that lies somewhere in the computer's memory.
-  const w = small ? W * .74 : W * .56, h = small ? 262 : 356, pad = small ? 14 : 30, top = small ? 38 : 48, edge = small ? 6 : 12, H = top + h + edge * 2;
-  const stop = [0, .5, 1].map((f) => edge + f * (W - w - edge * 2));
+  const label = (x, y, t, size, fill = "#fff", anchor = "start") => `<text x="${x}" y="${y}" font-size="${size}" font-weight="600" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
+  const mono = small ? 14 : 19, cw = mono * .6, rh = small ? 58 : 100, pad = small ? 12 : 20, top = small ? 8 : 16;
+  const card = { w: small ? W : Math.max(425, W * .4), h: rh * 3 + top * 2 };
+  const map = small ? { x: 0, y: card.h + 22, w: W, h: 268 } : { x: card.w + 50, y: 0, w: W - card.w - 50, h: card.h };
+  const H = map.y + map.h, mx = map.x, my = map.y, mw = map.w, mh = map.h;
   const before = [0, 0, 1, 1, 1][act], now = [0, 1, 1, 1, 2][act], moves = before !== now;
-  const glide = "--t:1.6s;animation-timing-function:cubic-bezier(.5, 0, .2, 1)";
+  // First the program moves. Only then do the numbers change.
+  const slide = "--t:1.5s;animation-timing-function:cubic-bezier(.5, 0, .2, 1)", turn = 2.5;
+  const number = (x, y, address, size, fill, d = turn) => moves ? counter(x, y, [at(address, before), at(address, now)], size, { style: `--d:${d}s;--t:.9s`, fill }) : monoText(x, y, at(address, now), size, fill);
 
-  let s = label(0, small ? 20 : 26, "The computer’s memory", small ? 14 : 17, "#fff") + `<rect y="${top}" width="${W}" height="${H - top}" rx="12" fill="#1636ad" stroke="#6f8df0" stroke-width="1.5"/>`;
-  if (moves) s += `<rect x="${stop[before]}" y="${top + edge}" width="${w}" height="${h}" rx="10" fill="none" stroke="#a9bcff" stroke-width="2" stroke-dasharray="7 8"/>`;
-  s += `<g transform="translate(${stop[now]} ${top + edge})"><g class="${moves ? "cross" : ""}" ${css(.7, `--x:${stop[before] - stop[now]}px;${glide}`)}><rect width="${w}" height="${h}" rx="10" fill="#fff"/>`;
-
-  // One line of the program, in plain words.
-  const size = small ? 25 : 44, cw = size * .6, ly = small ? 62 : 92, nx = pad + 6 * cw + (small ? 3 : 6), room = 6 * cw;
-  s += label(pad, small ? 25 : 36, "One line of the program", small ? 13 : 16, "#5c6688") + monoText(pad, ly, "Go to", size, ink);
-  s += `<rect class="${act === 0 ? "fade" : ""}" ${css(.4)} x="${nx - 6}" y="${ly - size}" width="${room + 12}" height="${size * 1.34}" rx="7" fill="${act >= 2 ? sky : "#ffd3c9"}"/>`;
-  if (act === 2) s += `<rect class="out" ${css(.9)} x="${nx - 6}" y="${ly - size}" width="${room + 12}" height="${size * 1.34}" rx="7" fill="#ffd3c9"/>`;
-  s += moves ? counter(nx, ly, [places[before], places[now]], size, { style: "--d:.7s;--t:1.6s", fill: ink }) : monoText(nx, ly, places[now], size, ink);
-  // What kind of number it is.
-  if (act >= 2) {
-    const tw = small ? 74 : 122, th = small ? 28 : 44, tx = small ? nx + room + 6 - tw : nx + room + 24, ty = small ? ly + 12 : ly - size * .33 - th / 2;
-    s += `<g class="${act === 2 ? "pop" : ""}" ${css(1.1)}><rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="${th / 2}" fill="#0b6d94"/>${label(tx + tw / 2, ty + th / 2 + (small ? 5 : 7), "A place", small ? 14 : 21, "#fff", "middle")}</g>`;
+  // The code, with a plain sentence below each line.
+  const codeX = pad + 9.5 * cw, rowY = (i) => top + i * rh, spots = {};
+  let s = `<rect width="${card.w}" height="${card.h}" rx="10" fill="#fff"/>`;
+  listing.forEach(([address, first, value, last, kind, note], i) => {
+    const y = rowY(i), base = y + rh * .45, nx = codeX + first.length * cw, isAddress = kind !== "stack", room = (isAddress ? 8 : 4) * cw;
+    spots[kind] = { x: nx, y: base, text: isAddress ? at(value, now) : value };
+    if (i === 2 && act !== 2) s += `<rect class="${act ? "" : "fade"}" ${css(2.1)} x="6" y="${y + 3}" width="${card.w - 12}" height="${rh - 6}" rx="8" fill="#e3f7ff" stroke="#1c9fd0" stroke-width="2.5"/>`;
+    s += number(pad, base, address, mono, "#8b94b3") + monoText(codeX, base, first, mono, ink);
+    const back = (cls, d, fill) => `<rect class="${cls}" ${css(d)} x="${nx - 4}" y="${base - mono - 1}" width="${room + 8}" height="${mono * 1.5}" rx="5" fill="${fill}"/>`;
+    if (kind === "code" && act < 2) s += back(act ? "" : "pop", .4, "#ffc9bc");
+    if (act === 2) s += back("fade", { code: 1.3, data: 2.9, stack: 4.5 }[kind], kinds[kind]);
+    if (act > 2) s += back("", 0, kinds[kind]);
+    s += isAddress ? number(nx, base, value, mono, ink) : monoText(nx, base, value, mono, ink);
+    // The bracket makes room when the number gets longer.
+    s += `<g class="${act === 1 && isAddress ? "cross" : ""}" ${css(turn, `--x:${-2 * cw}px;--t:.4s`)}>${monoText(nx + (isAddress && !now ? 6 * cw : room) + 1, base, last, mono, ink)}</g>` + label(codeX, base + (small ? 19 : 28), note, small ? 13 : 16, grey);
+  });
+  // The jump, from its number to the line it names.
+  if (act < 2 || act === 4) {
+    const y1 = rowY(1) + rh * .45 - mono * .35, y2 = rowY(2) + rh * .45 - mono * .35, x1 = spots.code.x + 8 * cw + 9, x2 = codeX + 18 * cw + 14, out = card.w - (small ? 14 : 20), k = small ? 6 : 8;
+    s += `<path class="${act ? "" : "draw"}" ${css(1.1)} pathLength="1" d="M${x1} ${y1}H${out - 16}Q${out} ${y1} ${out} ${y1 + 16}V${y2 - 16}Q${out} ${y2} ${out - 16} ${y2}H${x2 + k}" fill="none" stroke="#1c9fd0" stroke-width="${small ? 3 : 4}" stroke-linecap="round"/><path class="${act ? "" : "fade"}" ${css(1.8)} d="M${x2 + k + 2} ${y2 - k}v${k * 2}L${x2 - 2} ${y2}z" fill="#1c9fd0"/>`;
   }
 
-  // The boxes of code. The number points to the fourth of eleven, which starts 27% of the way in.
-  const by = small ? 136 : 178, bh = small ? 42 : 62, cell = (w - pad * 2) / 11, bx = pad + 3 * cell, mid = bx + cell / 2;
-  for (let i = 0; i < 11; i++) s += `<rect x="${pad + i * cell + 1.5}" y="${by}" width="${cell - 3}" height="${bh}" rx="4" fill="#cfd9f7"/>`;
-  s += `<rect class="${act === 0 ? "pop" : ""}" ${css(2)} x="${bx + 1.5}" y="${by}" width="${cell - 3}" height="${bh}" rx="4" fill="${yellow}" stroke="${ink}" stroke-width="2.5"/>`;
-  const ay = ly + size * .34 + 6, ax = small ? nx + cw : nx + 1.4 * cw, tip = by - 7, k = small ? 7 : 11;
-  s += `<path class="${act === 0 ? "draw" : ""}" ${css(1.1)} pathLength="1" d="M${ax} ${ay}C${ax} ${(ay + tip) / 2} ${mid} ${(ay + tip) / 2} ${mid} ${tip - k}" fill="none" stroke="${ink}" stroke-width="${small ? 3 : 4}" stroke-linecap="round"/><path class="${act === 0 ? "fade" : ""}" ${css(1.7)} d="M${mid - k} ${tip - k - 1}h${k * 2}L${mid} ${tip}z" fill="${ink}"/>`;
-
-  // How far into the program the box is.
-  if (act >= 3) {
-    const isNew = act === 3, ry = by + bh + (small ? 24 : 32), long = bx - pad, ts = small ? 15 : 22, walk = "--t:1.8s;animation-timing-function:linear";
-    s += `<path d="M${pad} ${ry}H${w - pad}" stroke="#cfd9f7" stroke-width="${small ? 6 : 8}" stroke-linecap="round"/>`;
-    s += `<path class="${isNew ? "draw" : ""}" ${css(.6, isNew ? "animation-duration:1.8s;animation-timing-function:linear" : "")} pathLength="1" d="M${pad} ${ry}H${bx}" stroke="#0b6d94" stroke-width="${small ? 6 : 8}" stroke-linecap="round"/>`;
-    s += `<g transform="translate(${bx} ${ry})"><g class="${isNew ? "cross" : ""}" ${css(.6, `--x:${-long}px;${walk}`)}><circle r="${small ? 14 : 19}" fill="${ink}"/><g transform="translate(0 ${small ? 7.5 : 10.5}) scale(${small ? .56 : .78})" fill="none" stroke="${yellow}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cy="-23" r="4"/><path d="M0 -19V0M-7 -13H7M-12 -9C-11 -2 -6 0 0 0C6 0 11 -2 12 -9"/></g></g></g>`;
-    const text = "27% of the way in", tw = text.length * ts * .54 + 24, tx = Math.max(pad, bx - tw / 2), ty = ry + (small ? 20 : 26);
-    s += `<g class="${isNew ? "pop" : ""}" ${css(2.5)}><rect x="${tx}" y="${ty}" width="${tw}" height="${ts * 1.65}" rx="${ts * .82}" fill="${yellow}"/>${label(tx + tw / 2, ty + ts * 1.18, text, ts, ink, "middle")}</g>`;
-    if (!isNew) s += `<rect class="ring" ${css(2.4)} x="${tx}" y="${ty}" width="${tw}" height="${ts * 1.65}" rx="${ts * .82}" fill="none" stroke="#e0a800" stroke-width="3"/>`;
+  // The computer's memory with the program in it, and what an AI gets to see.
+  if (act < 2 || act === 4) {
+    // It stays in the background while the first step explains the code.
+    s += `<g opacity="${act ? 1 : .35}">`;
+    const ty = my + (small ? 26 : 34), th = small ? 66 : 104, pw = mw * .3, stop = [0, .5, 1].map((f) => 5 + f * (mw - pw - 10)), cells = 9, ce = (pw - 12) / cells;
+    s += label(mx, ty - (small ? 9 : 12), "Inside the computer’s memory", small ? 14 : 17) + `<rect x="${mx}" y="${ty}" width="${mw}" height="${th}" rx="9" fill="${blue}" stroke="${edge}" stroke-width="1.5"/>`;
+    if (moves) s += `<rect x="${mx + stop[before]}" y="${ty + 5}" width="${pw}" height="${th - 10}" rx="7" fill="none" stroke="#a9bcff" stroke-width="2" stroke-dasharray="6 7"/>`;
+    s += `<g transform="translate(${mx + stop[now]} 0)"><g class="${moves ? "cross" : ""}" ${css(.5, `--x:${stop[before] - stop[now]}px;${slide}`)}><rect y="${ty + 5}" width="${pw}" height="${th - 10}" rx="7" fill="#fff"/>${label(pw / 2, ty + (small ? 27 : 42), "Program", small ? 14 : 18, ink, "middle")}${Array.from({ length: cells }, (_, i) => `<rect x="${6 + i * ce + 1}" y="${ty + th * .54}" width="${ce - 2}" height="${th * .3}" rx="2" fill="${i === 2 ? "#1c9fd0" : "#cfd9f7"}"/>`).join("")}</g></g>`;
+    const ry = ty + th + (small ? 16 : 24), rest = my + mh - ry, gap = 12;
+    const row = (y, h, name, fill, color) => `<rect x="${mx}" y="${y}" width="${mw}" height="${h}" rx="9" fill="${fill}"/>${label(mx + (small ? 14 : 20), y + h / 2 + 6, name, small ? 14 : 18, color)}`;
+    if (act < 2) {
+      const big = small ? 25 : 42;
+      s += row(ry, rest, "The AI reads", "#10226f", "#dfe7ff") + number(mx + mw - 20 - 8 * big * .6, ry + rest / 2 + big * .35, "0x1185", big, "#ffb3a3", 3.6);
+    } else {
+      const h = (rest - gap) / 2, big = small ? 19 : 29, t = "0.27 0.44 0.00", y2 = ry + h + gap;
+      s += row(ry, h, "Number", "#10226f", "#dfe7ff") + number(mx + mw - 20 - 8 * big * .6, ry + h / 2 + big * .35, "0x1185", big, "#ffb3a3");
+      s += row(y2, h, "Position", yellow, ink) + `<g transform="translate(${mx + (small ? 90 : 122)} ${y2 + h / 2 + (small ? 10 : 13)}) scale(${small ? .7 : .9})" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cy="-27" r="4"/><path d="M0 -23V0M-7 -16H7M-12 -9C-11 -2 -6 0 0 0C6 0 11 -2 12 -9"/></g>` + monoText(mx + mw - 20 - t.length * big * .6, y2 + h / 2 + big * .35, t, big, ink);
+      s += `<rect class="fade" ${css(4)} x="${mx + 3}" y="${y2 + 3}" width="${mw - 6}" height="${h - 6}" rx="7" fill="none" stroke="${ink}" stroke-width="4"/>`;
+    }
+    s += "</g>";
   }
-  s += "</g></g>";
+
+  // Each number flies to its home, one at a time.
+  if (act === 2) {
+    const gap = small ? 10 : 16, h = (mh - gap * 2) / 3;
+    [["code", "Code", "a line to jump to", .3, 11, 3], ["data", "Data", "a stored value", 1.9, 8, 1], ["stack", "Stack", "a short-term note", 3.5, 6, 2]].forEach(([kind, name, what, d, cells, on], k) => {
+      const y = my + k * (h + gap), x0 = mx + (small ? 12 : 18), cell = (mw - (small ? 24 : 36)) / cells, cy = y + h * .46, ch = h * .42, p = spots[kind], w = p.text.length * cw, tx = x0 + (on + .5) * cell, ty = cy + ch / 2, x = tx - w / 2, ny = ty + mono * .35;
+      s += `<rect x="${mx}" y="${y}" width="${mw}" height="${h}" rx="9" fill="${blue}" stroke="${edge}" stroke-width="1.5"/>` + label(x0, y + h * .31, `${name}: ${what}`, small ? 14 : 18);
+      for (let i = 0; i < cells; i++) s += `<rect x="${x0 + i * cell + 2}" y="${cy}" width="${cell - 4}" height="${ch}" rx="4" fill="#5b7cf0" fill-opacity=".55"/>`;
+      s += `<g class="fly" ${css(d, `--x:${p.x - x}px;--y:${p.y - ny}px`)}><g class="fade" ${css(d)}><rect x="${x - 7}" y="${ny - mono - 4}" width="${w + 14}" height="${mono + 14}" rx="6" fill="${kinds[kind]}" stroke="#fff" stroke-width="2.5"/>${monoText(x, ny, p.text, mono, ink)}</g></g>`;
+    });
+  }
+
+  // The position of the line: one question at a time.
+  if (act === 3) {
+    const head = small ? 24 : 32, gap = small ? 20 : 26, h = (mh - head * 3 - gap * 2) / 3, size = small ? 18 : 26;
+    const levels = [["Which function?", [0, .09, .18, .27, .36, .46, .55, .65, .74, .83, .92, 1], 3, "0.27"], ["Which block in it?", [0, .3, .44, 1], 2, "0.44"], ["Which instruction in it?", [0, .11, .17, .32, .5, .66, .84, 1], 0, "0.00"]];
+    levels.forEach(([name, edges, on, value], k) => {
+      const y = my + head + k * (h + gap + head), d = .3 + k * 1.6, X = (f) => mx + f * mw;
+      s += `<g class="fade" ${css(d)}>`;
+      if (k) { const [, e, o] = levels[k - 1], py = y - gap - head; s += `<path d="M${X(e[o]) + 2} ${py}H${X(e[o + 1]) - 2}L${mx + mw} ${y}H${mx}Z" fill="${yellow}" opacity=".18"/>`; }
+      s += label(mx, y - (small ? 7 : 10), name, small ? 14 : 18) + edges.slice(0, -1).map((e, i) => `<rect x="${X(e) + 1.5}" y="${y}" width="${X(edges[i + 1]) - X(e) - 3}" height="${h}" rx="5" fill="#5b7cf0" fill-opacity=".75"/>`).join("") + "</g>";
+      s += `<g class="fade" ${css(d + .7)}><rect x="${X(edges[on]) + 1.5}" y="${y}" width="${X(edges[on + 1]) - X(edges[on]) - 3}" height="${h}" rx="5" fill="${yellow}"/>${monoText(mx + mw - 4 * size * .6, y - (small ? 6 : 9), value, size, yellow)}</g>`;
+    });
+  }
   return `<svg width="${W}" height="${H}" role="img" aria-label="${acts[act].title}">${s}</svg>`;
 });
 makePlayer("numbers", {

@@ -61,12 +61,12 @@ section { padding-top: clamp(76px, 9vw, 116px); }
 .chapters button::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: var(--p-soft); }
 .chapters i { position: absolute; z-index: 1; bottom: 0; left: 0; width: 0; height: 5px; background: var(--p-mark); }
 .chapters [aria-current="step"] { border-color: var(--p-mark); background: color-mix(in srgb, var(--p-soft) 45%, transparent); color: var(--p-ink); }
-.player-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 18px 56px; margin-top: 20px; }
-.player-text { display: grid; max-width: 42em; }
+.player-text { display: grid; margin-bottom: 20px; }
 .player-text > div { grid-area: 1 / 1; visibility: hidden; }
 .player-text > .on { visibility: visible; }
-.player-text h3 { color: var(--p-ink); }
+.player-text h3 { color: var(--p-ink); font-size: clamp(20px, 2.4vw, 28px); }
 .player-text p { margin-top: 4px; color: var(--p-body); }
+.scores { margin-top: 20px; }
 .scores dl { display: flex; gap: 22px; }
 .scores dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; opacity: .4; transition: opacity .4s; }
 .scores dt { max-width: 8.5em; font-size: 14px; line-height: 1.3; }
@@ -121,7 +121,7 @@ pre { margin: 0; padding: 24px; overflow-x: auto; border-radius: 12px; backgroun
 .cite .button { position: absolute; top: 14px; right: 14px; border-color: #fff; background: #fff; color: #111; }
 footer { margin-top: 100px; padding: 28px 0 44px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 
-@media (max-width: 900px) { .player-foot { grid-template-columns: minmax(0, 1fr); } .player-bar { flex-direction: column; align-items: stretch; } .chapters { flex: none; } }
+@media (max-width: 900px) { .player-bar { flex-direction: column; align-items: stretch; } .chapters { flex: none; } }
 @media (max-width: 760px) {
   .two { grid-template-columns: minmax(0, 1fr); }
   .dumbbell { grid-template-columns: minmax(0, 1fr); gap: 2px; }

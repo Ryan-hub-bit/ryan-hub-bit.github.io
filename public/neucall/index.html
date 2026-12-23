@@ -184,7 +184,7 @@ const flow = [["call", "k1"], ["k1", "k2"], ["k2", "k3"], ["k3", "k4"], ["k4", "
 const acts = [
   { name: "The mystery", seconds: 4, reached: 0, title: "Which function will this call run?", text: "A program is made of functions, and a call runs one of them. This call does not say which one. It only knows the address where the answer is saved." },
   { name: "Build the graph", seconds: 5, reached: 1, title: "Draw the program as a graph", text: "Each piece of code becomes a node. Each line shows what can run next. From the call to Function A there are seven lines, so a clue easily gets lost on the way." },
-  { name: "Add a data node", seconds: 4.5, reached: 2, title: "Give the shared address its own node", text: "The call and one piece of code use the same address. NeuCall adds that address as a data node and links it to both. Now Function A is only three lines away." },
+  { name: "Add a data node", seconds: 4.5, reached: 2, title: "Give the shared address its own node", text: "The call and one piece of code use the same address. NeuCall adds that address as a data node and links it to both. Now Function A is only three lines away, so the clue can get there." },
   { name: "Add positions", seconds: 4.5, reached: 3, title: "Tell every node where it sits", text: "Many pieces of code look alike. So every node gets a colored tag for its place in the graph, like a seat number. This is called positional encoding." },
   { name: "Find the answer", seconds: 4.5, reached: 3, title: "Follow the clue to the answer", text: "The clue travels from the call, through the shared address, to Function A. That is the function this call will run." },
 ];
@@ -229,6 +229,7 @@ const drawGraph = drawToFit("graph", (W) => {
   if (act >= 2) s += `<g class="${act === 2 ? "pop" : ""}" ${css(1)}>${box("data", yellow)}${label(P.data[0], P.data[1] - (small ? 4 : 6), "Data node", size, "#3d3208")}${monoText(P.data[0] - 8 * mono * .3, P.data[1] + (small ? 15 : 20), "0x0D6368", mono, "#3d3208")}</g>`;
   ["A", "B"].forEach((f) => { s += box(f, "#fff") + label(P[f][0], P[f][1] + size * .36, `Function ${f}`, size); });
 
+  if (act === 1 || act === 2) s += `<g class="${act === 1 ? "fade" : ""}" ${css(2.3)}>${small ? `<text x="${P.k3[0] + 22}" y="${P.k3[1] + 5}" font-size="13.5" font-weight="700" fill="#dfeae5">Other code</text>` : label(P.k3[0], P.k3[1] + 44, "Other code in between", 16, "#dfeae5")}</g>`;
   // Step 4: a position tag for every node, one after another.
   if (act >= 3) {
     const shade = (v) => `rgb(${[[222, 240, 255], [40, 52, 168]].reduce((a, b) => a.map((n, i) => Math.round(n + (b[i] - n) * v)))})`, cell = small ? 11 : 16;
