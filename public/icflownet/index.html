@@ -50,14 +50,9 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
 .shares b { display: block; color: var(--c); font: 600 26px var(--display); }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 56px; }
 .facts b { display: block; color: var(--link); font: 600 clamp(34px, 5vw, 52px)/1.1 var(--display); letter-spacing: -0.03em; }
-.siblings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
-.siblings div { padding: 26px; border-radius: 16px; background: var(--raise); }
-.siblings .this { background: var(--link); color: #2b2503; }
-.siblings .this h3 { color: #14152d; }
-.siblings p { margin-top: 8px; }
 @media (max-width: 960px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
-  .intro, .siblings, .icf-highlights { grid-template-columns: minmax(0, 1fr); }
+  .intro, .icf-highlights { grid-template-columns: minmax(0, 1fr); }
   .intro { padding-top: 34px; }
 }
 @media (max-width: 560px) {
@@ -69,7 +64,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
 <body>
 <header class="site-nav"><div class="wrap">
   <div class="crumbs"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a><span aria-hidden="true">/</span><a class="brand" href="#top">ICFlowNet</a></div>
-  <nav aria-label="Page sections"><a href="#kinds">Four jumps</a><a href="#model">Shared model</a><a href="#results">Results</a><a href="#neucall">And NeuCall</a><a href="#cite">Cite</a></nav>
+  <nav aria-label="Page sections"><a href="#kinds">Four jumps</a><a href="#model">Shared model</a><a href="#results">Results</a><a href="#cite">Cite</a></nav>
 </div></header>
 
 <main id="top">
@@ -160,14 +155,6 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
       <div class="two">
         <div><h3>More data was not the answer</h3><p>Ten times more training data raised the average F1 by only 0.27%. The hubs and the shared model did far more.</p></div>
         <div><h3>A test without leaks</h3><p>Programs often share code, which makes a test too easy. We split the data by software package and removed repeated functions. With this check, one earlier tool fell from its reported 94.6% to 90.92% on its own dataset.</p></div>
-      </div>
-    </section>
-
-    <section id="neucall">
-      <h2>How it differs from NeuCall</h2>
-      <div class="siblings">
-        <div class="this"><h3>ICFlowNet sees the whole city</h3><p>It covers all four kinds of hidden jumps and focuses on long distances. Its key idea is two hubs plus one shared model.</p></div>
-        <div><h3>NeuCall follows one clue</h3><p>It covers indirect calls only and focuses on precise answers. Its key idea is to link code through the data it shares. ICFlowNet builds on such links and still works when some are missing.</p></div>
       </div>
     </section>
 

@@ -1,4 +1,5 @@
 import { Code2, FileText, Globe, Newspaper } from "lucide-react";
+import AwardPhotoLink from "./award-photo-link";
 
 export const primaryNewsUrl = "https://theprimary.com/ai-tech/2026-11-24/icflownet-stripped-binaries";
 
@@ -9,7 +10,7 @@ type Project = {
   links: { kind: keyof typeof linkIcons; label: string; labelZh: string; url: string }[];
   mediaUrl?: string;
   // A photo of the certificate until the official list of winners is online.
-  awardUrl?: string;
+  awardPhoto?: { src: string; alt: string; altZh: string; width: number; height: number };
 };
 
 type Publication = {
@@ -136,7 +137,13 @@ const publications: Publication[] = [
         { kind: "code", label: "Code", labelZh: "代码", url: "https://github.com/Ryan-hub-bit/icflownet_artifact" },
       ],
       mediaUrl: primaryNewsUrl,
-      awardUrl: "/news/RSTCON.jpg",
+      awardPhoto: {
+        src: "/news/RSTCON.jpg",
+        alt: "RSTCON 2026 first-place certificate",
+        altZh: "RSTCON 2026 博士生科研竞赛第一名获奖证书",
+        width: 1420,
+        height: 1017,
+      },
     },
     artifact: {
       label: "🎀 ACM Artifact Badges: Available, Functional",
@@ -215,11 +222,17 @@ export default function PublicationList({ language = "en", detailed = false }: {
                     {t("Media Coverage", "媒体报道")}
                   </a>
                 )}
-                {publication.project?.awardUrl && (
-                  <a href={`${basePath}${publication.project.awardUrl}`} target="_blank" rel="noreferrer">
-                    <span aria-hidden="true">🏆</span>
-                    {t("Research Award", "科研奖项")}
-                  </a>
+                {publication.project?.awardPhoto && (
+                  <AwardPhotoLink
+                    photo={{
+                      src: `${basePath}${publication.project.awardPhoto.src}`,
+                      alt: t(publication.project.awardPhoto.alt, publication.project.awardPhoto.altZh),
+                      width: publication.project.awardPhoto.width,
+                      height: publication.project.awardPhoto.height,
+                    }}
+                    label={t("Research Award", "科研奖项")}
+                    closeLabel={t("Close", "关闭")}
+                  />
                 )}
                 {publication.artifact && <span lang="en" className="artifact-badge">{publication.artifact.label}</span>}
               </div>

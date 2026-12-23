@@ -670,6 +670,7 @@ body:has(.image-dialog[open]) { overflow: hidden; }
 .talk-photos-link:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 
 .photo-gallery-dialog { width: min(740px, calc(100vw - 32px)); }
+.award-dialog { width: min(640px, calc(100vw - 32px)); }
 .photo-gallery-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -856,8 +857,8 @@ footer p { margin: 0; }
   .image-dialog-full { max-height: calc(100dvh - 220px); }
   .image-dialog-viewport.is-zoomed { max-height: calc(100dvh - 220px); }
   .image-dialog-hint { padding: 8px 10px; }
-  .photo-gallery-dialog .image-dialog-toolbar { flex-wrap: nowrap; }
-  .photo-gallery-dialog .image-dialog-title { flex-basis: auto; }
+  :is(.photo-gallery-dialog, .award-dialog) .image-dialog-toolbar { flex-wrap: nowrap; }
+  :is(.photo-gallery-dialog, .award-dialog) .image-dialog-title { flex-basis: auto; }
   .photo-gallery-grid { gap: 8px; padding: 10px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 0; }
   footer { gap: 12px; }
