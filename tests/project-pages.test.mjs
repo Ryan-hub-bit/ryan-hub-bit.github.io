@@ -35,3 +35,18 @@ test("each project page exists, with the same topic and links", async () => {
     }
   }
 });
+
+test("ICFlowNet shows its media coverage and award between the project page link and the badge", async () => {
+  const news = "https://theprimary.com/ai-tech/2026-11-24/icflownet-stripped-binaries";
+  for (const file of ["index.html", "zh/index.html", "publications/index.html", "zh/publications/index.html"]) {
+    const html = await readFile(out(file), "utf8");
+    const row = [...html.matchAll(/<div class="paper-links">([\s\S]*?)<\/div>/g)].map(([, links]) => links).find((links) => links.includes('href="/icflownet/"'));
+    const order = ['href="/icflownet/"', `href="${news}"`, 'href="/news/RSTCON.jpg"', 'class="artifact-badge"'].map((part) => row.indexOf(part));
+    assert.ok(order.every((index, i) => index > (i === 0 ? -1 : order[i - 1])), file);
+  }
+  await access(out("news/RSTCON.jpg"));
+  const page = await readFile(out("icflownet/index.html"), "utf8");
+  const [actions, highlights, map] = ['class="actions"', 'class="icf-highlights"', 'id="map"'].map((part) => page.indexOf(part));
+  assert.ok(actions < highlights && highlights < map, "The cards sit between the buttons and the map");
+  assert.ok(page.includes(`href="${news}"`));
+});
