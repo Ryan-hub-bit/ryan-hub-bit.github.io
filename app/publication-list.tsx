@@ -157,7 +157,7 @@ const publications: Publication[] = [
       "Haotian Zhang",
       "Jiang Ming",
     ],
-    venue: "Proceedings of the 33rd ACM Conference on Computer and Communications Security",
+    venue: "Proceedings of the 2026 ACM SIGSAC Conference on Computer and Communications Security",
     // Conference dates and location: https://www.sigsac.org/ccs/CCS2026/
     venueLocation: "The Hague, the Netherlands",
     venueDate: "November 15–19, 2026",

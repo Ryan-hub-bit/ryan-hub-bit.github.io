@@ -87,14 +87,9 @@ section { padding-top: clamp(76px, 9vw, 116px); }
 .ball { stroke-dasharray: .01 300; stroke-linecap: round; animation: ball var(--t, 1s) linear both; animation-delay: var(--d, 0s); }
 @keyframes ball { 0% { stroke-dashoffset: 0; opacity: 0; } 8%, 92% { opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
 .ball { stroke-dashoffset: -100; opacity: 0; }
-.roll { animation: roll var(--t) both; }
-.slide { animation: slide var(--t) both; }
 .spin { animation: spin var(--t, 1s) cubic-bezier(.3, .1, .2, 1) both; animation-delay: var(--d, 0s); }
 .fly { animation: fly 1s cubic-bezier(.45, 0, .3, 1) both; animation-delay: var(--d, 0s); }
 .ring { transform-box: fill-box; transform-origin: center; opacity: 0; animation: ring .8s ease-out; animation-delay: var(--d, 0s); }
-.glow { animation: glow 1s ease-in-out infinite alternate; }
-@keyframes roll { 0%, 16% { transform: translateY(0); } 30%, 50% { transform: translateY(var(--one)); } 64%, 100% { transform: translateY(var(--two)); } }
-@keyframes slide { 0%, 14% { transform: translateX(0); } 32%, 48% { transform: translateX(var(--one)); } 66%, 100% { transform: translateX(var(--two)); } }
 @keyframes spin { from { transform: translateY(0); } }
 @keyframes fly { from { transform: translate(var(--x), var(--y)); } 45% { transform: translate(calc(var(--x) * .5), calc(var(--y) * .5 - 46px)) scale(1.12); } }
 @keyframes ring { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(2); } }
@@ -102,7 +97,6 @@ section { padding-top: clamp(76px, 9vw, 116px); }
 .cross { animation: cross var(--t) linear both; animation-delay: var(--d, 0s); }
 @keyframes drop { from { opacity: 0; transform: translateY(-150px); } }
 @keyframes cross { from { transform: translateX(var(--x)); } }
-@keyframes glow { from { stroke-opacity: .25; } }
 @keyframes draw { from { stroke-dashoffset: 1; } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: scale(.4); } }
