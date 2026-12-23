@@ -85,8 +85,8 @@ const publications: Publication[] = [
       summary: "Follows shared data to find which function a hidden call will run.",
       summaryZh: "顺着共享数据，找出隐藏的调用会运行哪个函数。",
       links: [
-        { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/abs/2507.18801" },
-        { kind: "code", label: "Code & Data", labelZh: "代码与数据", url: "https://zenodo.org/records/17559057" },
+        { kind: "paper", label: "Paper", labelZh: "论文", url: "/neucall/neucall-icse27.pdf" },
+        { kind: "code", label: "Code", labelZh: "代码", url: "https://zenodo.org/records/17559057" },
       ],
     },
     authors: [
@@ -260,7 +260,7 @@ export default function PublicationList({ language = "en", detailed = false }: {
                 {publication.project.links.map(({ kind, label, labelZh, url }) => {
                   const Icon = linkIcons[kind];
                   return (
-                    <a key={url} href={url} target="_blank" rel="noreferrer">
+                    <a key={url} href={url.startsWith("/") ? `${basePath}${url}` : url} target="_blank" rel="noreferrer">
                       <Icon aria-hidden="true" />
                       {t(label, labelZh)}
                     </a>

@@ -5,7 +5,7 @@ import test from "node:test";
 const out = (file) => new URL(`../out/${file}`, import.meta.url);
 const projects = [
   ["numanchor", "understanding machine code", "机器码理解", ["https://arxiv.org/abs/2610.29027", "https://github.com/Ryan-hub-bit/numAnchor27", "https://zenodo.org/records/19748674"]],
-  ["neucall", "finding call targets", "调用目标识别", ["https://arxiv.org/abs/2507.18801", "https://zenodo.org/records/17559057"]],
+  ["neucall", "finding call targets", "调用目标识别", ["/neucall/neucall-icse27.pdf", "https://zenodo.org/records/17559057"]],
   ["icflownet", "program mapping", "程序地图补全", ["https://arxiv.org/abs/2609.03280", "https://github.com/Ryan-hub-bit/icflownet_artifact"]],
 ];
 
@@ -27,6 +27,10 @@ test("each project page and its homepage figure exist, with the same topic and l
     await access(out(`project-pages/${slug}.webp`));
     const page = await readFile(out(`${slug}/index.html`), "utf8");
     assert.ok(page.includes(`<p class="topic"><b>AI for</b> ${topic}</p>`));
-    for (const link of links) assert.ok(page.includes(`href="${link}"`), link);
+    for (const link of links) {
+      // Files stored beside the page are linked by name.
+      if (link.startsWith("/")) await access(out(link.slice(1)));
+      assert.ok(page.includes(`href="${link.replace(`/${slug}/`, "")}"`), link);
+    }
   }
 });
