@@ -1,13 +1,16 @@
 // Helpers shared by the project pages.
 const byId = (id) => document.getElementById(id);
 
-// An animation told in steps. It plays by itself while it is on screen. Readers can pause it, or go through it step by step.
+// How fast the animations run. The seconds and delays on the pages are for a pace of 1.
+const pace = .8;
+
+// An animation told in steps. It plays by itself while it is on screen. Readers can pause it, or click a step to see it.
 // steps: { name, seconds, title, text, reached }, where reached is how many of the scores are known by then.
 // draw(step) redraws the stage. Its entrances are CSS animations, so a frozen stage that is redrawn shows its end state.
 function makePlayer(id, { steps, scores, scoreNote, draw }) {
   const root = byId(id);
   root.insertAdjacentHTML("afterbegin", `
-    <div class="player-bar"><div class="player-buttons"><button class="player-back" type="button">Back</button><button class="player-toggle" type="button"></button><button class="player-next" type="button">Next</button></div><div class="chapters">${steps.map((s, i) => `<button type="button"><i></i><span>${i + 1}. ${s.name}</span></button>`).join("")}</div></div>`);
+    <div class="player-bar"><button class="player-toggle" type="button"></button><div class="chapters">${steps.map((s, i) => `<button type="button"><i></i><span>${i + 1}. ${s.name}</span></button>`).join("")}</div></div>`);
   root.insertAdjacentHTML("beforeend", `
     <div class="player-foot"><div class="player-text">${steps.map((s) => `<div><h3>${s.title}</h3><p>${s.text}</p></div>`).join("")}</div>
     <div class="scores"><dl>${scores.map(([name, value]) => `<div><dt>${name}</dt><dd>${(value + 1e-9).toFixed(1)}</dd></div>`).join("")}</dl><p>${scoreNote}</p></div></div>`);
@@ -37,7 +40,7 @@ function makePlayer(id, { steps, scores, scoreNote, draw }) {
   };
   const tick = (now) => {
     if (moving && onScreen) {
-      elapsed = Math.min(steps[step].seconds, elapsed + Math.min(100, now - last) / 1000);
+      elapsed = Math.min(steps[step].seconds, elapsed + Math.min(100, now - last) / 1000 * pace);
       if (auto && elapsed === steps[step].seconds) go(step + 1);
       chapters[step].firstElementChild.style.width = `${elapsed / steps[step].seconds * 100}%`;
     }
@@ -55,14 +58,21 @@ function makePlayer(id, { steps, scores, scoreNote, draw }) {
     else if (auto && root.classList.contains("still")) go(step);
     refresh();
   });
-  root.querySelector(".player-back").addEventListener("click", () => pick(step - 1));
-  root.querySelector(".player-next").addEventListener("click", () => pick(step + 1));
   chapters.forEach((c, i) => c.addEventListener("click", () => pick(i)));
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; refresh(); }, { threshold: .4 }).observe(root.querySelector(".stage"));
   go(calm ? steps.length - 1 : 0);
   refresh();
   requestAnimationFrame(tick);
 }
+
+// SVG text that turns like a counter: its values stand below each other behind a small window, and the column moves up.
+// cls names the movement: "spin" runs through all values, "roll" stops at each of three. style sets its timing.
+let windows = 0;
+function counter(x, y, values, size, { cls = "spin", style = "", fill = "#fff" } = {}) {
+  const id = `window-${windows++}`, high = size * 1.5, width = Math.max(...values.map((v) => v.length)) * size * .6;
+  return `<clipPath id="${id}"><rect x="${x - 1}" y="${y - size * 1.08}" width="${width + 2}" height="${size * 1.42}"/></clipPath><g clip-path="url(#${id})"><g class="${cls}" style="transform:translateY(${-high * (values.length - 1)}px);--one:${-high}px;--two:${-high * 2}px;${style}">${values.map((v, i) => monoText(x, y + i * high, v, size, fill)).join("")}</g></g>`;
+}
+const monoText = (x, y, text, size, fill) => `<text x="${x}" y="${y}" font-size="${size}" textLength="${text.length * size * .6}" style="font-family:var(--mono)" font-weight="600" fill="${fill}" xml:space="preserve">${text}</text>`;
 
 // Draw an SVG at the element's real width, so text keeps its size on every screen.
 function drawToFit(id, draw) {
@@ -72,7 +82,11 @@ function drawToFit(id, draw) {
     return el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   };
   let last = 0;
-  const redraw = () => { if (room() > 0) el.innerHTML = draw(room()); };
+  const redraw = () => {
+    if (room() <= 0) return;
+    el.innerHTML = draw(room());
+    el.getAnimations({ subtree: true }).forEach((animation) => { animation.playbackRate = pace; });
+  };
   new ResizeObserver(() => {
     if (room() === last) return;
     last = room();

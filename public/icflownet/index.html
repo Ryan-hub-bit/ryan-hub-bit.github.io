@@ -38,7 +38,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
 .photo-bar h2 { font-size: 18px; letter-spacing: 0; }
 .photo-bar .button { flex: none; }
 .photo img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 110px); margin: 0 auto; }
-#story { padding-bottom: 40px; --p-bg: var(--deep); --p-ink: #fff; --p-body: var(--body); --p-soft: #33365e; --p-mark: var(--link); }
+#story { padding-bottom: 40px; --p-bg: var(--deep); --p-ink: #fff; --p-body: var(--body); --p-soft: #565a94; --p-mark: var(--link); }
 #map svg { width: 100%; }
 .kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .kinds article { padding: 20px; border-radius: 16px; background: var(--raise); }
@@ -197,15 +197,15 @@ photo.addEventListener("click", (event) => {
 
 // The city map. Positions are fractions of the drawing, for wide and for phone screens.
 const cities = {
-  wide: { height: 500, radius: 60, blocks: 15, at: [[.07, .5], [.19, .2], [.2, .8], [.345, .15], [.355, .85], [.655, .15], [.645, .85], [.81, .2], [.8, .8], [.93, .5]], hubs: [[.5, .36], [.5, .66]] },
-  tall: { height: 640, radius: 36, blocks: 9, at: [[.5, .07], [.17, .17], [.83, .17], [.16, .37], [.84, .37], [.16, .61], [.84, .61], [.17, .81], [.83, .81], [.5, .9]], hubs: [[.5, .36], [.5, .6]] },
+  wide: { height: 440, radius: 50, blocks: 7, dot: 8, at: [[.07, .5], [.19, .2], [.2, .8], [.345, .15], [.355, .85], [.655, .15], [.645, .85], [.81, .2], [.8, .8], [.93, .5]], hubs: [[.5, .36], [.5, .72]] },
+  tall: { height: 600, radius: 33, blocks: 6, dot: 6, at: [[.5, .08], [.17, .18], [.83, .18], [.16, .37], [.84, .37], [.16, .61], [.84, .61], [.17, .8], [.83, .8], [.5, .91]], hubs: [[.5, .36], [.5, .62]] },
 };
 const streets = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [6, 8], [7, 9], [8, 9]];
 const acts = [
-  { name: "Street by street", seconds: 8, reached: 1, title: "Clues travel one street at a time", text: "The call and every possible target pass their clues from neighbor to neighbor. After four rounds, all of them are still close to home. The call and its real target never hear about each other." },
-  { name: "Add the code hub", seconds: 8, reached: 2, title: "A code hub joins the places that matter", text: "The code hub works like an airport. It links the call to every possible target, so clues from both sides meet there and any target is just two steps away. Blocks that cannot be an answer stay off the network." },
-  { name: "Add the data hub", seconds: 8, reached: 3, title: "A data hub brings in the evidence", text: "The data hub gathers the pieces of data near those places and shares them with the code hub. This helps even when a link between code and data is missing." },
-  { name: "Share one model", seconds: 9, reached: 4, title: "One model learns four kinds of jumps", text: "Calls, tail calls and returns travel through the same hubs. Jump tables stay inside one function and keep their own short route. Learning them together makes each one better." },
+  { name: "Street by street", seconds: 5, reached: 1, title: "Clues travel one street at a time", text: "The call and every possible target send out their clues together. After four rounds, all of them are still close to home. The call and its real target never hear about each other." },
+  { name: "Add the code hub", seconds: 5, reached: 2, title: "A code hub joins the places that matter", text: "The code hub works like an airport. The call and all possible targets send their clues there, so they meet at once. The long trip becomes two steps." },
+  { name: "Add the data hub", seconds: 5, reached: 3, title: "A data hub brings in the evidence", text: "Pieces of data near those places send their clues to a second hub, which passes them on to the code hub. This helps even when a link between code and data is missing." },
+  { name: "Share one model", seconds: 5.5, reached: 4, title: "One model learns four kinds of jumps", text: "Calls, tail calls and returns travel through the same hubs. Jump tables stay inside one function and keep their own short route. Learning them together makes each one better." },
 ];
 let act = 0;
 
@@ -219,7 +219,7 @@ function buildCity(W) {
     const start = nodes.length;
     for (let i = 0; i < plan.blocks; i++) {
       const r = plan.radius * Math.sqrt(i / plan.blocks), angle = i * 2.4 + d;
-      const node = { d, x: fx * W + r * Math.cos(angle) + (random() - .5) * 9, y: fy * plan.height + r * Math.sin(angle) + (random() - .5) * 9 };
+      const node = { d, x: fx * W + r * Math.cos(angle) + (random() - .5) * 6, y: fy * plan.height + r * Math.sin(angle) + (random() - .5) * 6 };
       if (i) {
         const near = nodes.slice(start).map((n, k) => [gap(n, node), start + k]).sort((a, b) => a[0] - b[0]);
         edges.push([near[0][1], nodes.length]);
@@ -249,72 +249,113 @@ function buildCity(W) {
 }
 
 const drawMap = drawToFit("map", (W) => {
-  const c = buildCity(W), H = c.height, tall = W < 760;
+  const c = buildCity(W), tall = W < 760, bar = tall ? 54 : 68, H = c.height, all = H + 16 + bar;
   const P = (i) => c.nodes[i];
   const [code, data] = c.hubs.map(([x, y]) => ({ x: x * W, y: y * H }));
-  const delay = (d) => `style="--d:${d}s"`;
+  const css = (d, more = "") => `style="--d:${d}s;${more}"`;
   const first = (from, cls) => act === from ? cls : "";
-  let s = `<defs><radialGradient id="glow-code"><stop stop-color="#ffd166" stop-opacity=".42"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient><radialGradient id="glow-data"><stop stop-color="#7cc8ff" stop-opacity=".34"/><stop offset="1" stop-color="#7cc8ff" stop-opacity="0"/></radialGradient></defs>`;
-  c.at.forEach(([x, y]) => { s += `<circle cx="${x * W}" cy="${y * H}" r="${c.radius + 15}" fill="#1b1d3c"/>`; });
-  c.edges.forEach(([a, b, street]) => {
-    const ends = `x1="${P(a).x}" y1="${P(a).y}" x2="${P(b).x}" y2="${P(b).y}"`;
-    s += `<line ${ends} stroke="${street ? "#4d5188" : "#3d416f"}" stroke-width="${street ? 2.5 : 1.5}"/>`;
-    if (act === 0) c.senders.forEach(([color, steps]) => {
-      const round = Math.max(steps[a], steps[b]);
-      if (round <= 4) s += `<line class="fade" ${delay(round)} ${ends} stroke="${color}" stroke-width="3"/>`;
-    });
-  });
+  const fat = tall ? 13 : 18;
+  let s = `<defs><radialGradient id="glow-code"><stop stop-color="#ffd166" stop-opacity=".45"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient><radialGradient id="glow-data"><stop stop-color="#7cc8ff" stop-opacity=".38"/><stop offset="1" stop-color="#7cc8ff" stop-opacity="0"/></radialGradient></defs>`;
+  c.at.forEach(([x, y]) => { s += `<circle cx="${x * W}" cy="${y * H}" r="${c.radius + 14}" fill="#1b1d3c"/>`; });
+  c.edges.forEach(([a, b, street]) => { s += `<path d="M${P(a).x} ${P(a).y}L${P(b).x} ${P(b).y}" stroke="${street ? "#4d5188" : "#3d416f"}" stroke-width="${street ? 4 : 2.5}"/>`; });
+
+  const curve = (a, b, bend) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; return tall ? `M${a.x} ${a.y}Q${mx + bend} ${my} ${b.x} ${b.y}` : `M${a.x} ${a.y}Q${mx} ${my + bend} ${b.x} ${b.y}`; };
+  const road = (d, color, width, wait, isNew, faint = 1) => `<path class="${isNew ? "draw" : ""}" ${css(wait)} pathLength="1" d="${d}" fill="none" stroke="${color}" stroke-opacity="${faint}" stroke-width="${width}" stroke-linecap="round"/>`;
+  // A clue on its way: a bright ball that runs along a road.
+  const ball = (d, color, wait, t, width = fat) => `<path class="ball" ${css(wait, `--t:${t}s`)} pathLength="100" d="${d}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+  const ring = (p, color, wait, r = 34) => `<circle class="ring" ${css(wait)} cx="${p.x}" cy="${p.y}" r="${r}" fill="none" stroke="${color}" stroke-width="5"/>`;
+  let balls = "";
+
   // One piece of data sits beside each function.
   const diamonds = c.at.map(([x, y]) => {
     const dx = data.x - x * W, dy = data.y - y * H, l = Math.hypot(dx, dy);
-    return { x: x * W + dx / l * (c.radius + 15), y: y * H + dy / l * (c.radius + 15) };
+    return { x: x * W + dx / l * (c.radius + 14), y: y * H + dy / l * (c.radius + 14) };
   });
-  const curve = (a, b, bend) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; return tall ? `M${a.x} ${a.y}Q${mx + bend} ${my} ${b.x} ${b.y}` : `M${a.x} ${a.y}Q${mx} ${my + bend} ${b.x} ${b.y}`; };
-  // A route with a bright dash that keeps running along it.
-  const route = (d, color, width, wait, isNew) => `<path class="${isNew ? "draw" : ""}" ${delay(wait)} pathLength="1" d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/><path class="pulse" ${delay(isNew ? wait + .8 : wait)} pathLength="100" d="${d}" fill="none" stroke="#fff" stroke-width="${width + 1}" stroke-linecap="round"/>`;
+  const senders = [[0, "#ff8a6b", -46], ...c.others.map((i) => [i, "#dfe2ff", -24]), [c.target, "#7be0b5", -46]];
+
   if (act >= 2) {
-    s += `<circle class="${first(2, "fade")}" ${delay(.3)} cx="${data.x}" cy="${data.y}" r="${tall ? 95 : 130}" fill="url(#glow-data)"/>`;
-    diamonds.forEach((p, i) => { s += `<path class="${first(2, "draw")}" ${delay(.8 + i * .12)} pathLength="1" d="${curve(p, data, 12)}" fill="none" stroke="#7cc8ff" stroke-opacity="${act === 2 ? .85 : .35}" stroke-width="${act === 2 ? 2.5 : 1.5}"/>`; });
-    s += route(`M${data.x} ${data.y}L${code.x} ${code.y}`, "#e8ecff", 3, act === 2 ? 2.4 : 0, act === 2);
+    s += `<circle class="${first(2, "fade")}" ${css(.6)} cx="${data.x}" cy="${data.y}" r="${tall ? 90 : 130}" fill="url(#glow-data)"/>`;
+    diamonds.forEach((p, i) => {
+      s += road(curve(p, data, 12), "#7cc8ff", act === 2 ? 3 : 1.5, 1 + i * .06, act === 2, act === 2 ? .8 : .3);
+      if (act === 2) balls += ball(curve(p, data, 12), "#7cc8ff", 1.6 + i * .14, .8, fat * .8);
+    });
+    s += road(`M${data.x} ${data.y}L${code.x} ${code.y}`, "#e8ecff", 6, 2.6, act === 2);
+    if (act === 2) [0, .35, .7].forEach((w) => { balls += ball(`M${data.x} ${data.y}L${code.x} ${code.y}`, "#7cc8ff", 3.2 + w, .6, fat * 1.3); });
+    if (act === 2) balls += ring(code, "#7cc8ff", 3.8) + ring(code, "#7cc8ff", 4.3);
   }
   if (act >= 1) {
-    s += `<circle class="${first(1, "fade")}" ${delay(.3)} cx="${code.x}" cy="${code.y}" r="${tall ? 105 : 150}" fill="url(#glow-code)"/>`;
-    // Before the prediction, the call and all possible targets send their clues to the hub.
-    c.others.forEach((i, n) => { s += act < 3 ? route(curve(P(i), code, -24), "#b8995a", 2, act === 1 ? 1.4 + n * .25 : n * .3, act === 1) : `<path d="${curve(P(i), code, -24)}" fill="none" stroke="#ffd166" stroke-opacity=".6" stroke-width="2"/>`; });
-    const color = act === 3 ? "#ff8a6b" : "#ffd166";
-    s += route(curve(P(0), code, -46), color, 5, act === 1 ? .9 : 0, act === 1) + route(act < 3 ? curve(P(c.target), code, -46) : curve(code, P(c.target), -46), color, 5, act === 1 ? .9 : act === 3 ? .6 : 0, act === 1);
+    s += `<circle class="${first(1, "fade")}" ${css(.6)} cx="${code.x}" cy="${code.y}" r="${tall ? 100 : 150}" fill="url(#glow-code)"/>`;
+    senders.forEach(([i, color, bend]) => {
+      const main = i === 0 || i === c.target;
+      s += road(curve(P(i), code, bend), main ? "#ffd166" : "#b8995a", main ? 6 : 3, .9, act === 1, act === 3 ? .35 : 1);
+      if (act === 1) balls += ball(curve(P(i), code, bend), color, 1.8, 1);
+    });
+    if (act === 1) balls += ring(code, "#fff", 2.7) + ring(code, "#ffd166", 3) + ball(curve(code, P(c.target), -46), "#ff8a6b", 3.1, .9, fat * 1.2) + ball(curve(code, P(0), -46), "#7be0b5", 3.1, .9, fat * 1.2) + ring(P(c.target), "#ff8a6b", 3.95) + ring(P(0), "#7be0b5", 3.95);
   }
-  // The other kinds of jumps: [key, from function, to function].
-  const jumps = act === 3 ? [["tail", 3, 7], ["return", 6, 1]] : [];
-  const mid = (d) => P(d * c.blocks);
-  jumps.forEach(([key, a, b], i) => { s += route(curve(mid(a), code, 20), `var(--${key})`, 4, .8 + i * 1.2, true) + route(curve(code, mid(b), 20), `var(--${key})`, 4, 1.4 + i * 1.2, true); });
+
+  // Blocks of code. In the first step, clues from the call and from every possible target spread at the same time.
+  const beat = .9;
   c.nodes.forEach((n, i) => {
-    s += `<circle cx="${n.x}" cy="${n.y}" r="4.5" fill="#7b80b8"/>`;
-    if (act === 0) c.senders.forEach(([color, steps]) => { if (steps[i] <= 4) s += `<circle class="pop" ${delay(steps[i])} cx="${n.x}" cy="${n.y}" r="6" fill="${color}"/>`; });
+    s += `<circle cx="${n.x}" cy="${n.y}" r="${c.dot * .75}" fill="#7b80b8"/>`;
   });
-  diamonds.forEach((p, i) => { s += `<path class="${first(2, "pop")}" ${delay(.5 + i * .12)} d="M${p.x} ${p.y - 7}l7 7-7 7-7-7z" fill="${act >= 2 ? "#7cc8ff" : "#5a78a8"}"/>`; });
-  if (act < 3) c.others.forEach((i) => { s += `<circle cx="${P(i).x}" cy="${P(i).y}" r="9" fill="#14152d" stroke="#fff" stroke-width="2.5"/>`; });
-  const name = (x, y, color, text) => `<rect x="${x - text.length * 4.2 - 11}" y="${y - 19}" width="${text.length * 8.4 + 22}" height="27" rx="13.5" fill="${color}"/><text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="700" fill="#14152d">${text}</text>`;
-  const place = (p, color, text, dy) => `<circle cx="${p.x}" cy="${p.y}" r="17" fill="${color}" fill-opacity=".25"/><circle cx="${p.x}" cy="${p.y}" r="10" fill="${color}" stroke="#fff" stroke-width="3"/>${name(p.x, p.y + dy, color, text)}`;
-  if (act === 0) c.others.slice(0, tall ? 1 : 3).forEach((i) => {
-    const text = "Possible target";
-    s += name(Math.max(P(i).x, text.length * 4.2 + 12), P(i).y + (P(i).y < H / 2 ? -30 : 40), "#dfe2ff", text);
+  if (act === 0) c.senders.forEach(([color, steps]) => {
+    c.edges.forEach(([a, b]) => {
+      const [p, q] = steps[a] < steps[b] ? [a, b] : [b, a];
+      if (steps[q] > 4 || steps[p] === steps[q]) return;
+      const d = `M${P(p).x} ${P(p).y}L${P(q).x} ${P(q).y}`, start = .3 + steps[p] * beat;
+      s += `<path class="draw" ${css(start)} pathLength="1" d="${d}" stroke="${color}" stroke-width="5" stroke-linecap="round"/>`;
+      balls += ball(d, "#fff", start, beat * .9, fat * .9);
+    });
+    c.nodes.forEach((n, i) => { if (steps[i] <= 4) s += `<circle class="pop" ${css(steps[i] * beat + .2)} cx="${n.x}" cy="${n.y}" r="${c.dot}" fill="${color}"/>`; });
   });
-  jumps.forEach(([key, a, b], i) => {
-    s += `<g class="pop" ${delay(.6 + i * 1.2)}>${place(mid(a), `var(--${key})`, key === "tail" ? "Tail call" : "Return", key === "tail" ? -30 : 40)}</g><circle class="pop" ${delay(2 + i * 1.2)} cx="${mid(b).x}" cy="${mid(b).y}" r="10" fill="var(--${key})" stroke="#fff" stroke-width="3"/>`;
-  });
+  diamonds.forEach((p, i) => { const r = act === 2 ? 11 : 8; s += `<path class="${first(2, "pop")}" ${css(.3 + i * .05)} d="M${p.x} ${p.y - r}l${r} ${r}-${r} ${r}-${r}-${r}z" fill="${act >= 2 ? "#7cc8ff" : "#5a78a8"}"/>`; });
+
+  // The four kinds of jumps leave one after the other: [key, from, to].
+  const mid = (d) => P(d * c.blocks), jumps = [["call", P(0), P(c.target)], ["tail", mid(3), mid(7)], ["return", mid(6), mid(1)]];
+  const own = c.nodes.filter((n) => n.d === 8), inside = [own.reduce((a, b) => b.x < a.x ? b : a), own.reduce((a, b) => b.x > a.x ? b : a)];
+  const turn = 1.05;
+  const size = tall ? 13 : 16;
+  const name = (x, y, color, text) => { const w = text.length * size * .56 + 22, px = Math.min(Math.max(x, w / 2), W - w / 2); return `<rect x="${px - w / 2}" y="${y - size - 4}" width="${w}" height="${size + 13}" rx="${(size + 13) / 2}" fill="${color}"/><text x="${px}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="#14152d">${text}</text>`; };
+  const place = (p, color, text, dy) => `<circle cx="${p.x}" cy="${p.y}" r="19" fill="${color}" fill-opacity=".28"/><circle cx="${p.x}" cy="${p.y}" r="12" fill="${color}" stroke="#fff" stroke-width="3.5"/>${text ? name(p.x, p.y + dy, color, text) : ""}`;
+  let places = "";
   if (act === 3) {
-    // A jump table picks a block inside its own function.
-    const own = c.nodes.filter((n) => n.d === 8), from = own[0], to = own.reduce((a, b) => Math.hypot(b.x - from.x, b.y - from.y) > Math.hypot(a.x - from.x, a.y - from.y) && b.x > from.x ? b : a);
-    s += route(`M${from.x} ${from.y}Q${(from.x + to.x) / 2} ${Math.min(from.y, to.y) - 34} ${to.x} ${to.y}`, "var(--table)", 4, 3.2, true) + `<g class="pop" ${delay(3)}>${place(from, "var(--table)", "Jump table", tall ? 40 : -30)}</g><circle class="pop" ${delay(4)} cx="${to.x}" cy="${to.y}" r="8" fill="var(--table)" stroke="#fff" stroke-width="3"/>`;
+    jumps.forEach(([key, a, b], i) => {
+      const color = `var(--${key})`, d = .2 + i * turn, bend = key === "call" ? -46 : 20;
+      s += road(curve(a, code, bend), color, 6, d, true) + road(curve(code, b, bend), color, 6, d + .45, true);
+      balls += ball(curve(a, code, bend), color, d, .55, fat * 1.2) + ball(curve(code, b, bend), color, d + .5, .55, fat * 1.2) + ring(code, color, d + .45) + ring(b, color, d + 1);
+      places += `<g class="pop" ${css(d)}>${place(a, color, { call: "Call", tail: "Tail call", return: "Return" }[key], key === "return" || (tall && key === "call") ? 44 : -32)}</g><g class="pop" ${css(d + .95)}>${place(b, color)}</g>`;
+    });
+    const [a, b] = inside, d = .2 + 3 * turn, route = `M${a.x} ${a.y}Q${(a.x + b.x) / 2} ${Math.min(a.y, b.y) - 40} ${b.x} ${b.y}`;
+    s += road(route, "var(--table)", 6, d, true);
+    balls += ball(route, "var(--table)", d, .8, fat * 1.2) + ring(b, "var(--table)", d + .75);
+    places += `<g class="pop" ${css(d)}>${place(a, "var(--table)", "Jump table", 44)}</g><g class="pop" ${css(d + .75)}>${place(b, "var(--table)")}</g>`;
+  } else {
+    c.others.forEach((i, k) => { places += `<circle cx="${P(i).x}" cy="${P(i).y}" r="11" fill="#14152d" stroke="#dfe2ff" stroke-width="4"/>` + (act < 2 && (!tall || !k) ? name(P(i).x, P(i).y + (P(i).y < H / 2 ? -30 : 44), "#dfe2ff", "Possible target") : ""); });
+    places += place(P(0), "#ff8a6b", "This call", tall ? 42 : -32) + place(P(c.target), "#7be0b5", "Real target", tall ? -28 : 44);
   }
-  s += place(P(0), "#ff8a6b", act === 3 ? "Call" : "This call", tall ? 40 : -30) + (act === 3 ? place(P(c.target), "#ff8a6b", "Target", tall ? -26 : 40) : place(P(c.target), "#7be0b5", "Real target", tall ? -26 : 40));
-  const hub = (p, color, word, from) => `<g class="${first(from, "pop")}" ${delay(.2)}><circle cx="${p.x}" cy="${p.y}" r="37" fill="#14152d" stroke="${color}" stroke-width="4"/><text x="${p.x}" y="${p.y - 1}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${word}</text><text x="${p.x}" y="${p.y + 16}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">hub</text></g>`;
+  s += places;
+
+  // The hubs drop onto the map.
+  const hub = (p, color, word, from) => {
+    const r = tall ? 34 : 42, isNew = act === from;
+    return `<g class="${isNew ? "drop" : ""}"><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="#14152d" stroke="${color}" stroke-width="5"/><text x="${p.x}" y="${p.y - 1}" text-anchor="middle" font-size="${size + 1}" font-weight="700" fill="#fff">${word}</text><text x="${p.x}" y="${p.y + size}" text-anchor="middle" font-size="${size + 1}" font-weight="700" fill="#fff">hub</text></g>${isNew ? ring(p, color, .5, r) : ""}`;
+  };
+  s += balls;
   if (act >= 1) s += hub(code, "#ffd166", "Code", 1);
   if (act >= 2) s += hub(data, "#7cc8ff", "Data", 2);
-  // How far apart the call and its target are.
-  if (act < 2) s += `<text class="fade" ${delay(act ? 3 : 5)} x="${W / 2}" y="${act ? code.y + (tall ? 62 : 68) : H / 2 + 6}" text-anchor="middle" font-size="${tall ? 15 : 18}" font-weight="700" fill="#fff" stroke="#0e0f22" stroke-width="6" stroke-linejoin="round" paint-order="stroke">${act ? "Now 2 steps" : `${c.steps[c.target]} steps apart`}</text>`;
-  return `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${acts[act].title}">${s}</svg>`;
+
+  // What this step achieves, in one line.
+  const by = H + 16, far = c.steps[c.target], big = tall ? 21 : 30, text = (x, t, fill) => `<text x="${x}" y="${by + bar / 2 + 6}" font-size="${tall ? 14 : 18}" font-weight="600" fill="${fill}">${t}</text>`;
+  const readout = (what, values, d, t, color) => `<rect y="${by}" width="${W}" height="${bar}" rx="14" fill="${color || "#1d1f3e"}"/>${text(20, what, color ? "#14152d" : "#cfd1e6")}` + counter(W - 20 - values[0].length * big * .6, by + bar / 2 + big * .34, values, big, { style: `--d:${d}s;--t:${t}s`, fill: color ? "#14152d" : "#ffb39c" });
+  const pad = (n, unit) => `${String(n).padStart(2)} ${unit}`;
+  if (act === 0) s += readout(tall ? "Clues have traveled" : `Clues have traveled. The real target is ${far} steps away.`, [0, 1, 2, 3, 4].map((n) => tall ? `${n} of ${far}` : pad(n, "steps")), .3, 3.7);
+  if (act === 1) s += readout(tall ? "Call to real target" : "From the call to its real target", [far, 9, 6, 4, 2].map((n) => pad(n, "steps")), 2.6, 1.2, "#ffd166");
+  if (act === 2) s += readout(tall ? "Data clues collected" : "Clues collected from nearby data", Array.from({ length: 11 }, (_, n) => pad(n, "")), 2.2, 1.6, "#7cc8ff");
+  if (act === 3) [["call", "Calls"], ["tail", "Tail calls"], ["return", "Returns"], ["table", "Jump tables"]].forEach(([key, word], i) => {
+    const w = (W - 3 * 8) / 4, x = i * (w + 8), t = `<text x="${x + w / 2}" y="${by + bar / 2 + 6}" text-anchor="middle" font-size="${tall ? 12.5 : 18}" font-weight="700"`;
+    s += `<rect x="${x}" y="${by}" width="${w}" height="${bar}" rx="12" fill="#1d1f3e"/>${t} fill="#8286b4">${word}</text><g class="pop" ${css(1.1 + i * turn)}><rect x="${x}" y="${by}" width="${w}" height="${bar}" rx="12" fill="var(--${key})"/>${t} fill="#14152d">${word}</text></g>`;
+  });
+  return `<svg height="${all}" viewBox="0 0 ${W} ${all}" role="img" aria-label="${acts[act].title}">${s}</svg>`;
 });
 makePlayer("story", {
   steps: acts,

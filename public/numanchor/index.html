@@ -18,16 +18,13 @@
 }
 h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
 .top { background: var(--blue); color: #e1e8ff; }
-.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); align-items: center; gap: 32px 60px; padding: 46px 0 52px; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 20px 60px; padding: 42px 0 30px; }
 .intro .topic b { color: var(--pin); }
 .intro h1, .intro .topic, .intro .tagline, .intro .venue, .intro strong, .intro .button:not(.primary) { color: #fff; }
 .intro .button { border-color: #a9bcff; }
 .intro .button.primary { border-color: var(--pin); }
 .intro :focus-visible { outline-color: var(--pin); }
-.intro { --p-bg: #10183a; --p-ink: #fff; --p-body: #e1e8ff; --p-soft: #5b7cf0; --p-mark: #ffd84d; }
-.intro .player-foot { grid-template-columns: minmax(0, 1fr); }
-.intro .player-bar { flex-direction: column; align-items: stretch; }
-.intro .chapters { flex: none; }
+#numbers { padding-bottom: 44px; --p-bg: #10183a; --p-ink: #fff; --p-body: #e1e8ff; --p-soft: #5b7cf0; --p-mark: #ffd84d; }
 .hundred { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 6px; }
 .hundred i { aspect-ratio: 1.35; border-radius: 4px; background: var(--c); }
 .hundred i.text { background: #fff; border: 1.5px solid #ccd4ea; }
@@ -73,6 +70,8 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
       <h1>NumAnchor</h1>
     <p class="topic"><b>AI for</b> understanding machine code</p>
       <p class="tagline">Showing AI models where the numbers in machine code point</p>
+    </div>
+    <div>
       <p class="authors"><strong class="me">Kun Liu<sup>1</sup></strong><span>Keith Mitchell<sup>1</sup></span><span>Xin Hu<sup>1</sup></span><span>Jiangcheng Yu<sup>3</sup></span><span>Chenke Luo<sup>1</sup></span><span>Zhengming Ding<sup>1</sup></span><span>Haotian Zhang<sup>2</sup></span><span>Jiang Ming<sup>1</sup></span></p>
       <p class="affiliations"><sup>1</sup>Tulane University &nbsp; <sup>2</sup>New Jersey Institute of Technology &nbsp; <sup>3</sup>Independent Researcher</p>
       <div class="actions">
@@ -81,13 +80,12 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
         <a class="button" href="#cite">BibTeX</a>
       </div>
     </div>
-    <div>
-      <div id="numbers"><div class="stage" id="plan"></div></div>
-    </div>
+  </div>
+  <div class="wrap"><div id="numbers"><div class="stage" id="plan"></div></div>
   </div></div>
 
   <div class="wrap">
-    <p class="caption">Instructions from the main function of openssl (Figure 1 in the paper). The lit cells show what kind of position NumAnchor records, not the exact spots.</p>
+    <p class="caption">The code and its positions are the worked example in Figure 3 of the paper. The three load addresses and the drawings of memory are illustrative.</p>
 
     <section class="ai-for" aria-labelledby="ai-for">
       <h2 id="ai-for"><b>AI for</b> understanding machine code</h2>
@@ -101,7 +99,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
     <section id="problem">
       <h2>Almost half of what a model reads is numbers</h2>
       <div class="two">
-        <p>Look at the two lines with <code>0x4d0</code> above. In one, the number marks a slot in temporary memory. In the other, it is a plain value. The digits match, but the meaning does not.</p>
+        <p>Take the number <code>0x4d0</code>. In <code>mov [rbp-0x4d0],rsi</code> it marks a slot in temporary memory. In <code>mov eax,0x4d0</code> it is a plain value. The digits match, but the meaning does not.</p>
         <p>Keeping raw numbers does not help, because addresses can change each time a program is built. Swapping them all for one placeholder does not help either, because the meaning is lost.</p>
       </div>
       <div class="figure hundred" id="hundred" role="img" aria-label="Of 100 instruction inputs, about 46 are numbers."></div>
@@ -166,79 +164,149 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
 
 <script src="../project-pages/page.js"></script>
 <script>
-// Six instructions: [before the number, number, after it, role, zone or null, position it gets].
-const code = [
-  ["call ", "0x772e5", "", "addr", "code", "function, block, instruction"],
-  ["jmp ", "0x3ccd4", "", "addr", "code", "function, block, instruction"],
-  ["mov rax,[", "0x4e33d0", "]", "daddr", "data", "section, place inside"],
-  ["mov [rbp-", "0x4d0", "],rsi", "var", "stack", "distance from the frame"],
-  ["mov eax,", "0x4d0", "", "imm", null, "no position, just a value"],
-  ["mov [rax+", "0x20", "],rdx", "num", null, "unknown, so no guess"],
+// Five instructions from the paper: [address, before the number, number, after it, role]. A null row is a gap.
+const listing = [
+  ["0x1168", "mov [rbp-", "0x14", "],edi", "var"],
+  ["0x1172", "cmp [rbp-", "0x14", "],0", "var"],
+  ["0x1176", "jle ", "0x1185", "", "addr"],
+  null,
+  ["0x1185", "mov edx,[", "0x4010", "]", "daddr"],
 ];
-const roles = { addr: "#8fe3ff", daddr: "#8df0b8", var: "#ffd84d", imm: "#ffb3a3", num: "#d9ccff" };
+const roles = { addr: "#8fe3ff", daddr: "#8df0b8", var: "#ffd84d" };
+const bases = ["0x0", "0x400000", "0x600000"];
+const moved = (address) => bases.map((base) => "0x" + (parseInt(address) + parseInt(base)).toString(16).padStart(4, "0"));
 const acts = [
-  { name: "Raw numbers", seconds: 7, reached: 0, title: "Same digits, different meaning", text: "Two lines use 0x4d0. In one it marks a slot in temporary memory, in the other it is just a value. A model that reads only the digits cannot tell." },
-  { name: "Swap them out", seconds: 7, reached: 1, title: "One placeholder hides everything", text: "Many models swap each number for a placeholder. That keeps the vocabulary small, but now all six numbers look the same." },
-  { name: "Add the role", seconds: 9, reached: 2, title: "Say what each number is", text: "NumAnchor finds what each number refers to and writes a short role word: a place in code, global data, a slot in temporary memory, or a plain value." },
-  { name: "Add the position", seconds: 9, reached: 3, title: "Say where it points", text: "Each role also gets a position. A place in code has three levels: which function, which block, which instruction. This is the biggest gain." },
+  { name: "Numbers change", seconds: 4.5, reached: 1, title: "Move the program, and its numbers change", text: "This jump goes to 0x1185. Load the same program somewhere else and that number is different, although the jump is the same. A model that learns the digits learns the wrong thing." },
+  { name: "Find their homes", seconds: 5, reached: 2, title: "Send each number to its home", text: "One number is a place in the code, one is a piece of data, and two are the same slot in temporary memory. NumAnchor works out which is which." },
+  { name: "Measure the spot", seconds: 5.5, reached: 3, title: "Measure where it lands", text: "Which function? Which block? Which instruction? Three steps, each from 0 to 1, give the number an exact position inside the program." },
+  { name: "The anchor holds", seconds: 5.5, reached: 3, title: "Now move the program again", text: "The raw number changes, but the position stays. It is also the position of the instruction it points to, so the model can see that the two belong together." },
 ];
 let act = 0;
 const drawPlan = drawToFit("plan", (W) => {
-  const small = W < 460, H = 372, lw = small ? W * .56 : W * .53, zx = W - (small ? W * .345 : W * .37), zw = W - zx - 1, rh = 54, step = (H - 2 - rh) / 5;
-  const mono = small ? 12.5 : 15.5, cw = mono * .6;
-  const delay = (d) => `style="--d:${d}s"`, isNew = (from, cls) => act === from ? cls : "";
-  const zones = { code: [1, 158, "Code"], data: [169, 96, "Global data"], stack: [275, 96, small ? "Temp. memory" : "Temporary memory"] };
+  const small = W < 760, time = acts[act].seconds;
+  const rh = small ? 36 : 58, mono = small ? 13.5 : 18, cw = mono * .6;
+  const card = { w: small ? W : Math.min(440, W * .4), h: rh * 5 + (small ? 14 : 30) };
+  const map = small ? { x: 0, y: card.h + 26, w: W, h: 262 } : { x: card.w + 70, y: 0, w: W - card.w - 70, h: card.h };
+  const H = small ? map.y + map.h : card.h;
+  const css = (o) => `style="${Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(";")}"`;
+  const word = (x, y, t, size, fill = "#10183a") => monoText(x, y, t, size, fill);
+  const rolling = { cls: "roll", style: `--t:${time}s` };
+  const label = (x, y, t, size = small ? 13 : 15, fill = "#fff", anchor = "start") => `<text x="${x}" y="${y}" font-size="${size}" font-weight="600" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
   let s = "";
-  Object.entries(zones).forEach(([key, [y, h, title]]) => {
-    const lit = act >= 2;
-    s += `<rect x="${zx}" y="${y}" width="${zw}" height="${h}" rx="6" fill="${lit ? "#1636ad" : "none"}" stroke="#a9bcff" stroke-opacity="${lit ? 1 : .55}" stroke-width="1.5"/><text x="${zx + (small ? 11 : 15)}" y="${y + 22}" font-size="${small ? 12.5 : 15}" font-weight="600" fill="#fff" fill-opacity="${lit ? 1 : .7}">${title}</text>`;
-  });
-  // Step 4: how a position is described in each zone.
-  const strip = (y, label, cells, on, color, d) => {
-    const x = zx + (small ? 11 : 15), w = zw - (small ? 18 : 26), each = w / cells;
-    return `<g class="fade" ${delay(d)}><text x="${x}" y="${y}" font-size="${small ? 12.5 : 13}" fill="#dfe7ff">${label}</text>${Array.from({ length: cells }, (_, i) => `<rect x="${x + i * each}" y="${y + 6}" width="${each - 3}" height="13" rx="3" fill="#5b7cf0" fill-opacity=".7"/>`).join("")}</g><rect class="pop" ${delay(d + .4)} x="${x + on * each}" y="${y + 6}" width="${each - 3}" height="13" rx="3" fill="${color}"/>`;
-  };
-  if (act === 3) {
-    s += strip(47, "Function", 9, 3, roles.addr, .5) + strip(84, "Block", 6, 2, roles.addr, 1.3) + strip(121, "Instruction", 5, 0, roles.addr, 2.1);
-    s += strip(222, small ? "Place inside" : "Place in the section", 9, 5, roles.daddr, 3.1) + strip(328, small ? "From the frame" : "Distance from the frame", 9, 4, roles.var, 4);
-  }
-  code.forEach(([before, number, after, role, zone, place], i) => {
-    const y = 1 + i * step, mid = y + rh / 2, color = roles[role], twin = act === 0 && number === "0x4d0";
-    // Leaders run in their own lanes, so they do not overlap.
+
+  // The code.
+  s += `<rect width="${card.w}" height="${card.h}" rx="10" fill="#fff"/>`;
+  const spots = [], pad = small ? 12 : 18, codeX = pad + 8.8 * cw;
+  const moving = act === 0 || act === 3;
+  listing.forEach((row, i) => {
+    const y = (small ? 7 : 15) + i * rh, mid = y + rh / 2 + mono * .34;
+    if (!row) { s += `<text x="${codeX}" y="${mid - 4}" font-size="${mono + 4}" fill="#8b94b3">⋮</text>`; return; }
+    const [address, raw, number, after, role] = row;
+    // As in the paper, a slot is written as an offset with its own sign: rbp+var(-20).
+    const before = act === 0 ? raw : raw.replace("-", "+");
+    const code = number.length > 4;
+    // In the last step, the jump's number and the line it points to share one position.
+    const match = act === 3 && (role === "addr" || i === 4);
+    if (match) s += `<rect class="glow" x="6" y="${y + 3}" width="${card.w - 12}" height="${rh - 6}" rx="7" fill="#e3f7ff" stroke="#1c9fd0" stroke-width="3"/>`;
+    s += moving ? counter(pad, mid, moved(address), mono * .82, { ...rolling, fill: "#8b94b3" }) : word(pad, mid, address, mono * .82, "#8b94b3");
+    s += word(codeX, mid, before, mono);
+    const nx = codeX + before.length * cw;
+    const shown = act === 0 ? number : role, room = (act === 0 && code ? 8 : shown.length) * cw;
+    const d = .2 + spots.length * .75;
+    spots.push({ x: nx, y: mid, number, role, d, i });
+    const back = (w, fill) => `<rect x="${nx - 3}" y="${mid - mono - 1}" width="${w + 6}" height="${mono + 9}" rx="4" fill="${fill}"/>`;
+    if (act === 0) s += back(room, code ? "#ffd3c9" : "#e6ecff") + (code ? counter(nx, mid, moved(number), mono, { ...rolling, fill: "#10183a" }) : word(nx, mid, number, mono));
+    else s += `<g class="${act === 1 ? "pop" : ""}" ${css({ d: `${d + .5}s` })}>${back(room, roles[role])}${word(nx, mid, role, mono)}</g>`;
+    s += word(nx + room + 3, mid, after, mono);
+    // The positions, once they are known.
     if (act >= 2) {
-      const d = act === 2 ? 1 + i * .45 : 0, x1 = lw;
-      if (zone) {
-        const [zy, zh] = zones[zone], lane = x1 + (zx - x1) * [.5, .3, .62, .38][i], ty = zone === "code" ? [38, 104][i] : zy + zh / 2;
-        const path = `M${x1} ${mid}H${lane}V${ty}H${zx}`;
-        s += `<path class="${isNew(2, "draw")}" ${delay(d)} pathLength="1" d="${path}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round"/><path class="pulse" ${delay(d + .8)} pathLength="100" d="${path}" fill="none" stroke="#fff" stroke-width="4"/><circle class="${isNew(2, "pop")}" ${delay(d + .7)} cx="${zx}" cy="${ty}" r="7" fill="${color}" stroke="#fff" stroke-width="2.5"/>`;
-      } else {
-        s += `<path class="${isNew(2, "fade")}" ${delay(d)} d="M${x1} ${mid}h11m0 -9v18" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`;
-      }
+      const place = { addr: "0.27 0.44 0.00", daddr: "0.49 0.14", var: "-20" }[role], size = small ? 11.5 : 14;
+      const px = card.w - pad - place.length * size * .6;
+      if (role === "addr" && act === 2) spots.addr = { px, mid, size, place };
+      else if (role === "addr" || act === 3) { if (!(act === 3 && i === 4)) s += word(px, mid, place, size, role === "addr" ? "#0b6d94" : "#5c6688"); }
     }
-    s += `<rect x="1" y="${y}" width="${lw - 1}" height="${rh}" rx="6" fill="#fff"/>`;
-    const x = small ? 9 : 14, ty = act === 3 ? y + 22 : y + rh / 2 + 5;
-    const word = act === 0 ? number : act === 1 ? "<value>" : role, shown = word.replace("<", "&lt;").replace(">", "&gt;");
-    const text = (at, t, extra = "") => `<text x="${at}" y="${ty}" font-size="${mono}" textLength="${t.replace(/&.t;/g, "<").length * cw}" style="font-family:var(--mono)" fill="#10183a" xml:space="preserve" ${extra}>${t}</text>`;
-    const nx = x + before.length * cw, nw = word.length * cw;
-    const back = act === 0 ? (twin ? "#ffd84d" : "#e6ecff") : act === 1 ? "#ccd2e4" : color;
-    s += text(x, before);
-    s += `<g class="${act === 1 || act === 2 ? "pop" : twin ? "pop" : ""}" ${delay(act === 0 ? 1.2 : .3 + i * (act === 2 ? .45 : .18))}><rect x="${nx - 2}" y="${ty - mono - 1}" width="${nw + 4}" height="${mono + 8}" rx="3" fill="${back}"/>${text(nx, shown, 'font-weight="600"')}</g>`;
-    const swap = act === 1 || act === 2, wait = .2 + i * (act === 2 ? .45 : .18);
-    if (after) s += `<g class="${swap ? "fade" : ""}" ${delay(wait + .2)}>${text(nx + nw + 2, after)}</g>`;
-    // The word it replaces stays until the new one appears.
-    if (swap) {
-      const old = act === 1 ? number : "&lt;value&gt;", ow = (act === 1 ? number.length : 7) * cw;
-      s += `<g class="out" ${delay(wait)}><rect x="${nx - 2}" y="${ty - mono - 1}" width="${ow + 4}" height="${mono + 8}" rx="3" fill="${act === 1 ? "#e6ecff" : "#ccd2e4"}"/>${text(nx, old, 'font-weight="600"')}${after ? text(nx + ow + 2, after) : ""}</g>`;
-    }
-    if (act === 3) s += `<text class="fade" ${delay([.5, .7, 3.1, 4, 4.8, 5.2][i])} x="${x}" y="${y + 43}" font-size="${small ? 12.5 : 14}" fill="#3e4663">${place}</text>`;
+    if (act === 3 && i === 4) { const size = small ? 11.5 : 14, t = "0.27 0.44 0.00"; s += word(card.w - pad - t.length * size * .6, mid, t, size, "#0b6d94"); }
   });
-  if (act < 2) s += `<g class="fade" ${delay(act ? 1.8 : 2.2)}>${Object.values(zones).map(([y, h]) => `<text x="${zx + zw / 2}" y="${y + h / 2 + 22}" text-anchor="middle" font-size="30" font-weight="600" fill="#a9bcff">?</text>`).join("")}</g>`;
+  if (act === 3) {
+    // The link between the jump and its target.
+    const y1 = (small ? 7 : 15) + 2.5 * rh, y2 = (small ? 7 : 15) + 4.5 * rh, x = card.w - 6, out = small ? -18 : 34;
+    if (!small) s += `<path class="draw" ${css({ d: ".4s" })} pathLength="1" d="M${x} ${y1}C${x + out * 1.3} ${y1} ${x + out * 1.3} ${y2} ${x} ${y2}" fill="none" stroke="#8fe3ff" stroke-width="4"/><path class="pulse" ${css({ d: "1s" })} pathLength="100" d="M${x} ${y1}C${x + out * 1.3} ${y1} ${x + out * 1.3} ${y2} ${x} ${y2}" fill="none" stroke="#fff" stroke-width="5"/>`;
+  }
+
+  // An anchor, with its tip at (x, y).
+  const anchor = (x, y, color, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${color}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cy="-27" r="4"/><path d="M0 -23V0M-7 -16H7M-12 -9C-11 -2 -6 0 0 0C6 0 11 -2 12 -9"/></g>`;
+  const mx = map.x, my = map.y, mw = map.w, mh = map.h;
+
+  if (moving) {
+    // Memory, with the program loaded at three places in turn.
+    const ty = my + (small ? 24 : 34), th = small ? 62 : 92, pw = mw * .29, stop = [0, .355, .71].map((f) => f * mw);
+    s += label(mx, ty - 10, "The computer’s memory");
+    s += `<rect x="${mx}" y="${ty}" width="${mw}" height="${th}" rx="8" fill="#1636ad" stroke="#6f8df0" stroke-width="1.5"/>`;
+    bases.forEach((b, i) => { s += `<path d="M${mx + stop[i] + 1} ${ty + th}v8" stroke="#a9bcff" stroke-width="2"/>` + word(mx + stop[i], ty + th + 24, b, small ? 11.5 : 13.5, "#c9d5ff"); });
+    const cells = 9, ce = pw / cells;
+    s += `<g class="slide" style="transform:translateX(${stop[2]}px);--one:${stop[1]}px;--two:${stop[2]}px;--t:${time}s"><rect x="${mx}" y="${ty + 5}" width="${pw}" height="${th - 10}" rx="6" fill="#fff"/>${Array.from({ length: cells }, (_, i) => `<rect x="${mx + i * ce + 3}" y="${ty + th * .52}" width="${ce - 4}" height="${th * .34}" rx="2" fill="${i === 2 ? "#1c9fd0" : "#cfd9f7"}"/>`).join("")}${label(mx + 9, ty + (small ? 24 : 32), "Program", small ? 13 : 15, "#10183a")}</g>`;
+    const ry = ty + th + (small ? 42 : 54), rest = my + mh - ry, big = small ? 25 : 38;
+    const row = (y, h, name, body, on) => `<rect x="${mx}" y="${y}" width="${mw}" height="${h}" rx="8" fill="${on ? "#ffd84d" : "#10226f"}"/>${label(mx + 16, y + h / 2 + 5, name, small ? 13 : 16, on ? "#10183a" : "#dfe7ff")}${body}`;
+    const rx = mx + mw - 16 - 8 * big * .6;
+    if (act === 0) s += row(ry, rest, small ? "The model reads" : "What the model reads", counter(rx, ry + rest / 2 + big * .35, moved("0x1185"), big, { ...rolling, fill: "#ffb3a3" }));
+    else {
+      const h = (rest - 10) / 2, b2 = small ? 19 : 27, t = "0.27 0.44 0.00";
+      s += row(ry, h, "Raw number", counter(mx + mw - 16 - 8 * b2 * .6, ry + h / 2 + b2 * .35, moved("0x1185"), b2, { ...rolling, fill: "#ffb3a3" }));
+      s += row(ry + h + 10, h, "Position", anchor(mx + (small ? 86 : 104), ry + h * 1.5 + 10 + (small ? 10 : 14), "#10183a", small ? .7 : .95) + word(mx + mw - 16 - t.length * b2 * .6, ry + h * 1.5 + 10 + b2 * .35, t, b2), true);
+    }
+  }
+
+  if (act === 1) {
+    // Three homes. The numbers fly there on the end of an anchor rope.
+    const gap = small ? 10 : 14, h = (mh - gap * 2) / 3;
+    const homes = { addr: [0, "Code"], daddr: [1, "Data"], var: [2, small ? "Temporary memory" : "Temporary memory (the stack)"] };
+    const at = {};
+    Object.entries(homes).forEach(([role, [k, name]]) => {
+      const y = my + k * (h + gap), cells = role === "var" ? 6 : role === "addr" ? 11 : 8, on = { addr: 3, daddr: 1, var: 2 }[role];
+      const x0 = mx + 16, cell = (mw - 32) / cells, cy = y + h * .47, ch = h * .4;
+      s += `<rect x="${mx}" y="${y}" width="${mw}" height="${h}" rx="8" fill="#1636ad" stroke="#6f8df0" stroke-width="1.5"/>` + label(x0, y + h * .3, name);
+      for (let i = 0; i < cells; i++) s += `<rect x="${x0 + i * cell + 2}" y="${cy}" width="${cell - 4}" height="${ch}" rx="4" fill="#5b7cf0" fill-opacity=".6"/>`;
+      at[role] = { x: x0 + (on + .5) * cell, y: cy + ch / 2, w: cell - 4, h: ch, color: roles[role] };
+    });
+    spots.forEach((p) => {
+      const to = at[p.role], w = p.number.length * cw, x = to.x - w / 2, y = to.y + mono * .35, land = p.d + 1;
+      s += `<rect class="fade" ${css({ d: `${land - .1}s` })} x="${to.x - to.w / 2}" y="${to.y - to.h / 2}" width="${to.w}" height="${to.h}" rx="4" fill="${to.color}"/>`;
+      s += `<circle class="ring" ${css({ d: `${land}s` })} cx="${to.x}" cy="${to.y}" r="24" fill="none" stroke="${to.color}" stroke-width="4"/>`;
+      const y1 = p.y - mono * .3;
+      if (!small) s += `<path class="draw" ${css({ d: `${p.d + .15}s` })} pathLength="1" d="M${card.w} ${y1}Q${(card.w + to.x) / 2} ${(y1 + to.y) / 2 + 60} ${to.x} ${to.y}" fill="none" stroke="${to.color}" stroke-width="2.5" stroke-opacity=".85" stroke-dasharray="1"/>`;
+      s += `<g class="fly" ${css({ d: `${p.d}s`, x: `${p.x - x}px`, y: `${p.y - y}px` })}><rect x="${x - 5}" y="${y - mono - 2}" width="${w + 10}" height="${mono + 11}" rx="5" fill="#fff" stroke="${to.color}" stroke-width="3"/>${word(x, y, p.number, mono)}</g>`;
+    });
+  }
+
+  if (act === 2) {
+    // Zoom in three times: program, function, block.
+    const gap = small ? 44 : 60, h = (mh - gap * 3 + (small ? 18 : 24)) / 3, top = my + (small ? 22 : 30);
+    const levels = [
+      ["Which function?", [0, .09, .18, .27, .36, .46, .55, .65, .74, .83, .92, 1], 3, "0.27", ["0.00", "0.09", "0.18", "0.27"], .1],
+      ["Which block?", [0, .3, .44, 1], 2, "0.44", ["0.00", "0.15", "0.30", "0.44"], 1.5],
+      ["Which instruction?", [0, .11, .17, .32, .5, .66, .84, 1], 0, "0.00", ["0.12", "0.08", "0.04", "0.00"], 2.9],
+    ];
+    levels.forEach(([name, edges, on, value, count, d], k) => {
+      const y = top + k * (h + gap), X = (f) => mx + f * mw, a = X(edges[on]), b = X(edges[on + 1]), size = small ? 16 : 22;
+      s += `<g class="${k ? "fade" : ""}" ${css({ d: `${d - .15}s` })}>`;
+      if (k) { const [, e, o] = levels[k - 1], py = y - gap; s += `<path d="M${X(e[o]) + 2} ${py}H${X(e[o + 1]) - 2}L${mx + mw} ${y}H${mx}Z" fill="#ffd84d" opacity=".2"/>`; }
+      s += label(mx, y - 9, name, small ? 14 : 17) + edges.slice(0, -1).map((e, i) => `<rect x="${X(e) + 1.5}" y="${y}" width="${X(edges[i + 1]) - X(e) - 3}" height="${h}" rx="5" fill="#5b7cf0" fill-opacity=".75"/>`).join("") + "</g>";
+      s += `<rect class="fade" ${css({ d: `${d + .85}s` })} x="${a + 1.5}" y="${y}" width="${b - a - 3}" height="${h}" rx="5" fill="#ffd84d"/>`;
+      // A marker runs along the bar while the counter turns.
+      const from = k === 2 ? mw * .5 : -(a - mx) - 1;
+      s += `<g class="fly" ${css({ d: `${d + .1}s`, x: `${from}px`, y: "0px" })}><g class="fade" ${css({ d: `${d}s` })}><path d="M${a + 2} ${y - 5}V${y + h + 5}" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g>`;
+      s += `<g class="fade" ${css({ d: `${d}s` })}>${counter(mx + mw - 4 * size * .6, y - 8, count, size, { style: `--d:${d + .1}s`, fill: "#ffd84d" })}</g>`;
+    });
+    // The finished position travels back into the code.
+    const p = spots.addr, sx = mx + mw / 2, sy = my + mh - 20;
+    s += `<g class="fade" ${css({ d: "4s" })}><g class="fly" ${css({ d: "4.05s", x: `${sx - p.px}px`, y: `${sy - p.mid}px` })}><rect x="${p.px - 6}" y="${p.mid - p.size - 4}" width="${p.place.length * p.size * .6 + 12}" height="${p.size + 13}" rx="5" fill="#ffd84d"/>${word(p.px, p.mid, p.place, p.size)}</g></g>`;
+  }
   return `<svg width="${W}" height="${H}" role="img" aria-label="${acts[act].title}">${s}</svg>`;
 });
 makePlayer("numbers", {
   steps: acts,
-  scores: [["Placeholders", 20.3], ["Role only", 22.9], ["Role and position", 27.4]],
-  scoreNote: "Right function found first among 10,000 (%), with the PalmTree model",
+  scores: [["Original model", 20.3], ["Role only", 22.9], ["Role and position", 27.4]],
+  scoreNote: "Right function found first among 10,000 (%), PalmTree model",
   draw: (step) => { act = step; drawPlan(); },
 });
 
