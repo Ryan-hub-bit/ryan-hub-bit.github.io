@@ -374,6 +374,11 @@ export default function HomeContent({ language = "en" }: { language?: "en" | "zh
           <div className="section-heading">
             <h2>{t("Selected Publications", "精选论文")}</h2>
           </div>
+          <p className="research-theme">
+            {isChinese
+              ? <>我的主要方向是 <strong>AI for 二进制分析</strong>：让模型在没有源代码时也能读懂软件。</>
+              : <>My main theme is <strong>AI for binary analysis</strong>: teaching models to understand software without its source code.</>}
+          </p>
 
           <PublicationList language={language} />
           <div className="full-list-navigation">

@@ -580,7 +580,7 @@ body:has(.image-dialog[open]) { overflow: hidden; }
   --publication-line-gap: 2.56px;
   margin-top: 0;
 }
-.author-note { margin-inline-start: 0.5em; }
+.author-note { margin-inline-start: 0.5em; white-space: nowrap; }
 
 .full-list-navigation {
   display: flex;
@@ -730,6 +730,40 @@ body:has(.image-dialog[open]) { overflow: hidden; }
   vertical-align: baseline;
 }
 
+/* Papers: text on the left, a small figure from the project page on the right. */
+.research-theme { margin: 4px 0 18px; font-size: 16px; }
+.research-theme strong { color: var(--heading); }
+#publications .publication {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 28px;
+}
+#publications .paper-details { min-width: 0; font-size: 14.5px; }
+#publications .paper-details h3 { font-size: 16px; font-weight: 600; }
+#publications .paper-details p { margin-bottom: 4px; }
+.paper-topic strong { display: block; color: var(--heading); font-size: 16px; }
+#publications .paper-details .paper-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.paper-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.paper-links a:hover { background: var(--surface-soft); border-color: var(--link); text-decoration: none; }
+.paper-links a.project-page-link { border-color: var(--tulane-green); background: var(--tulane-green); color: #fff; }
+.paper-links a.project-page-link:hover { background: var(--tulane-green-dark); }
+.paper-links a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.paper-links svg { width: 15px; height: 15px; }
+.paper-figure { flex: 0 0 220px; overflow: hidden; border: 1px solid var(--surface-border); border-radius: 8px; }
+.paper-figure img { display: block; width: 100%; height: auto; }
+
 .service-group,
 .teaching-group { margin-inline-start: 1rem; }
 
@@ -850,6 +884,8 @@ footer p { margin: 0; }
   .photo-gallery-dialog .image-dialog-toolbar { flex-wrap: nowrap; }
   .photo-gallery-dialog .image-dialog-title { flex-basis: auto; }
   .photo-gallery-grid { gap: 8px; padding: 10px; }
+  #publications .publication { flex-direction: column-reverse; gap: 12px; }
+  .paper-figure { flex: none; width: 100%; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 0; }
   footer { gap: 12px; }
 }

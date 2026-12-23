@@ -59,7 +59,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
 </head>
 <body>
 <header class="site-nav"><div class="wrap">
-  <a class="brand" href="#top">ICFlowNet</a>
+  <div class="crumbs"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a><span aria-hidden="true">/</span><a class="brand" href="#top">ICFlowNet</a></div>
   <nav aria-label="Page sections"><a href="#kinds">Four jumps</a><a href="#model">Shared model</a><a href="#results">Results</a><a href="#neucall">And NeuCall</a><a href="#cite">Cite</a></nav>
 </div></header>
 
@@ -69,6 +69,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
       <div>
         <p class="venue">ACM CCS 2026</p>
         <h1>ICFlowNet</h1>
+    <p class="topic"><b>AI for</b> program mapping</p>
         <p class="tagline">Completing the map of a whole program, even when two places are far apart</p>
       </div>
       <div>
@@ -93,6 +94,15 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
 
   <div class="wrap">
     <p class="caption">An illustration, not a real program. Each cluster is a function, each dot a block of code, and each diamond a piece of data.</p>
+
+    <section class="ai-for" aria-labelledby="ai-for">
+      <h2 id="ai-for"><b>AI for</b> program mapping</h2>
+      <div class="three">
+        <div><h3>The problem</h3><p>Security analysts often have only the finished program. Its map is full of gaps, because many jumps hide where they go.</p></div>
+        <div><h3>What the AI does</h3><p>A graph model reads the program as a map, gathers clues from far away and predicts where each hidden jump lands.</p></div>
+        <div><h3>What you get</h3><p>A more complete map, covering calls, tail calls, jump tables and returns, for the tools that check software.</p></div>
+      </div>
+    </section>
 
     <section id="problem">
       <h2>A compiled program is a city with missing streets</h2>

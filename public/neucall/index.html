@@ -86,7 +86,7 @@ h1, h2 { font-weight: 700; letter-spacing: -0.02em; }
 </head>
 <body>
 <header class="site-nav"><div class="wrap">
-  <a class="brand" href="#top">NeuCall</a>
+  <div class="crumbs"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a><span aria-hidden="true">/</span><a class="brand" href="#top">NeuCall</a></div>
   <nav aria-label="Page sections"><a href="#idea">The idea</a><a href="#distance">Shorter trails</a><a href="#results">Results</a><a href="#icflownet">And ICFlowNet</a><a href="#cite">Cite</a></nav>
 </div></header>
 
@@ -94,6 +94,7 @@ h1, h2 { font-weight: 700; letter-spacing: -0.02em; }
   <div class="wrap intro">
     <p class="venue">ICSE 2027, to appear</p>
     <h1>NeuCall</h1>
+    <p class="topic"><b>AI for</b> finding call targets</p>
     <p class="tagline">Which function will this call run? Follow the data to find out.</p>
     <p class="authors"><span class="me">Kun Liu<sup>1,*</sup></span><span>Haotian Zhang<sup>2,*</sup></span><span>Cristian Garces<sup>1</sup></span><span>Chenke Luo<sup>1</sup></span><span>Yu Lei<sup>3</sup></span><span>Jiang Ming<sup>1</sup></span></p>
     <p class="affiliations"><sup>1</sup>Tulane University &nbsp; <sup>2</sup>New Jersey Institute of Technology &nbsp; <sup>3</sup>The University of Texas at Arlington &nbsp; <sup>*</sup>Equal contribution</p>
@@ -120,6 +121,15 @@ call rdx</pre></div>
 
   <div class="wrap">
     <p class="caption">Based on a real case in Apache HTTP Server (Figure 2 in the paper). The code is written in plain words, and the three candidate functions are illustrative.</p>
+
+    <section class="ai-for" aria-labelledby="ai-for">
+      <h2 id="ai-for"><b>AI for</b> finding call targets</h2>
+      <div class="three">
+        <div><h3>The problem</h3><p>Some calls do not say which function they will run. Dozens of functions can look possible.</p></div>
+        <div><h3>What the AI does</h3><p>A graph model follows the links between code and data, then scores every possible function.</p></div>
+        <div><h3>What you get</h3><p>A short, precise list of likely functions, which other tools can use to compare programs better.</p></div>
+      </div>
+    </section>
 
     <section id="idea">
       <h2>An address is a link, not a word</h2>

@@ -1,9 +1,55 @@
-const publications = [
+import { Code2, Database, FileText, Globe } from "lucide-react";
+
+const linkIcons = { paper: FileText, code: Code2, data: Database };
+
+type Project = {
+  slug: string;
+  name: string;
+  // Completes the phrase "AI for ...".
+  topic: string;
+  topicZh: string;
+  summary: string;
+  summaryZh: string;
+  links: { kind: keyof typeof linkIcons; label: string; labelZh: string; url: string }[];
+};
+
+type Publication = {
+  fullListOnly?: boolean;
+  venueLabel: string;
+  toAppear: boolean;
+  title: string;
+  // Papers with a page of their own, stored in public/<slug>/.
+  project?: Project;
+  artifact?: { label: string };
+  authors: string[];
+  equalContributionAuthors?: string[];
+  venue: string;
+  venueLocation: string;
+  venueDate: string;
+  venueLocationZh: string;
+  venueDateZh: string;
+  acceptance?: { kind: "direct" | "overall"; cycle?: string; accepted: number; submissions: number };
+};
+
+const publications: Publication[] = [
   {
     venueLabel: "ICSE '27",
     toAppear: true,
     title:
       "Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models",
+    project: {
+      slug: "numanchor",
+      name: "NumAnchor",
+      topic: "understanding machine code",
+      topicZh: "机器码理解",
+      summary: "Shows models what the numbers in machine code point to.",
+      summaryZh: "让模型知道机器码里的数字指向哪里。",
+      links: [
+        { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/abs/2610.29027" },
+        { kind: "code", label: "Code", labelZh: "代码", url: "https://github.com/Ryan-hub-bit/numAnchor27" },
+        { kind: "data", label: "Data", labelZh: "数据", url: "https://zenodo.org/records/19748674" },
+      ],
+    },
     authors: [
       "Kun Liu",
       "Keith Mitchell",
@@ -31,6 +77,18 @@ const publications = [
     venueLabel: "ICSE '27",
     toAppear: true,
     title: "NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement",
+    project: {
+      slug: "neucall",
+      name: "NeuCall",
+      topic: "finding call targets",
+      topicZh: "调用目标识别",
+      summary: "Follows shared data to find which function a hidden call will run.",
+      summaryZh: "顺着共享数据，找出隐藏的调用会运行哪个函数。",
+      links: [
+        { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/abs/2507.18801" },
+        { kind: "code", label: "Code & Data", labelZh: "代码与数据", url: "https://zenodo.org/records/17559057" },
+      ],
+    },
     authors: [
       "Kun Liu",
       "Haotian Zhang",
@@ -83,6 +141,18 @@ const publications = [
     toAppear: false,
     title:
       "Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning",
+    project: {
+      slug: "icflownet",
+      name: "ICFlowNet",
+      topic: "program mapping",
+      topicZh: "程序地图补全",
+      summary: "Predicts where hidden jumps land, even across long distances.",
+      summaryZh: "预测隐藏的跳转会到哪里，距离很远也可以。",
+      links: [
+        { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/abs/2609.03280" },
+        { kind: "code", label: "Code", labelZh: "代码", url: "https://github.com/Ryan-hub-bit/icflownet_artifact" },
+      ],
+    },
     artifact: {
       label: "🎀 ACM Artifact Badges: Available, Functional",
     },
@@ -126,6 +196,7 @@ const publications = [
 
 export default function PublicationList({ language = "en", detailed = false }: { language?: "en" | "zh"; detailed?: boolean }) {
   const t = (english: string, chinese: string) => language === "zh" ? chinese : english;
+  const basePath = process.env.BASE_PATH || "";
   return (
     <div className="publication-list">
       {publications.filter((publication) => detailed || !publication.fullListOnly).map((publication) => (
@@ -144,6 +215,12 @@ export default function PublicationList({ language = "en", detailed = false }: {
                 </>
               )}
             </h3>
+            {publication.project && (
+              <p className="paper-topic">
+                <strong>AI for {t(publication.project.topic, publication.project.topicZh)}</strong>
+                {t(publication.project.summary, publication.project.summaryZh)}
+              </p>
+            )}
             {publication.authors.length > 0 && (
               <p className="authors" lang="en">
                 {publication.authors.map((author, index) => (
@@ -178,7 +255,30 @@ export default function PublicationList({ language = "en", detailed = false }: {
                 </span>
               )}{t(".", "。")}
             </p>
+            {publication.project && (
+              <p className="paper-links">
+                {publication.project.links.map(({ kind, label, labelZh, url }) => {
+                  const Icon = linkIcons[kind];
+                  return (
+                    <a key={url} href={url} target="_blank" rel="noreferrer">
+                      <Icon aria-hidden="true" />
+                      {t(label, labelZh)}
+                    </a>
+                  );
+                })}
+                <a className="project-page-link" href={`${basePath}/${publication.project.slug}/`}>
+                  <Globe aria-hidden="true" />
+                  {t("Project Page", "项目主页")}
+                </a>
+              </p>
+            )}
           </div>
+          {publication.project && (
+            <a className="paper-figure" href={`${basePath}/${publication.project.slug}/`} tabIndex={-1} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${basePath}/project-pages/${publication.project.slug}.webp`} alt="" width={480} height={320} loading="lazy" />
+            </a>
+          )}
         </article>
       ))}
     </div>
