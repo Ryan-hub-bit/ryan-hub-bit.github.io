@@ -4,9 +4,6 @@ const linkIcons = { paper: FileText, code: Code2, data: Database };
 
 type Project = {
   slug: string;
-  // Completes the phrase "AI for ...".
-  topic: string;
-  topicZh: string;
   links: { kind: keyof typeof linkIcons; label: string; labelZh: string; url: string }[];
 };
 
@@ -36,8 +33,6 @@ const publications: Publication[] = [
       "Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models",
     project: {
       slug: "numanchor",
-      topic: "understanding machine code",
-      topicZh: "机器码理解",
       links: [
         { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/abs/2610.29027" },
         { kind: "code", label: "Code", labelZh: "代码", url: "https://github.com/Ryan-hub-bit/numAnchor27" },
@@ -73,8 +68,6 @@ const publications: Publication[] = [
     title: "NeuCall: Cross-Reference Graph Learning for Binary-Only Indirect-Call Target Refinement",
     project: {
       slug: "neucall",
-      topic: "finding call targets",
-      topicZh: "调用目标识别",
       links: [
         { kind: "paper", label: "Paper", labelZh: "论文", url: "/neucall/neucall-icse27.pdf" },
         { kind: "code", label: "Code", labelZh: "代码", url: "https://zenodo.org/records/17559057" },
@@ -134,8 +127,6 @@ const publications: Publication[] = [
       "Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning",
     project: {
       slug: "icflownet",
-      topic: "program mapping",
-      topicZh: "程序地图补全",
       links: [
         { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/abs/2609.03280" },
         { kind: "code", label: "Code", labelZh: "代码", url: "https://github.com/Ryan-hub-bit/icflownet_artifact" },
@@ -198,7 +189,6 @@ export default function PublicationList({ language = "en", detailed = false }: {
             {(publication.artifact || publication.project) && (
               <div className="paper-links">
                 {publication.artifact && <span lang="en" className="artifact-badge">{publication.artifact.label}</span>}
-                {publication.project && <strong>AI for {t(publication.project.topic, publication.project.topicZh)}</strong>}
                 {publication.project?.links.map(({ kind, label, labelZh, url }) => {
                   const Icon = linkIcons[kind];
                   return (
