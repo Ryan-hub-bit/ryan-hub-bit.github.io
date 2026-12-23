@@ -113,8 +113,8 @@ footer { margin-top: 100px; padding: 28px 0 44px; border-top: 1px solid var(--li
   body { font-size: 16px; }
   .player-bar { gap: 12px; }
   .player-toggle { width: 66px; }
-  .chapters { gap: 6px; }
-  .chapters button { font-size: 13px; line-height: 1.25; }
+  .chapters { gap: 5px; }
+  .chapters button { font-size: 12.5px; line-height: 1.25; }
   .scores dl { gap: 14px; }
   .scores dt { font-size: 13px; }
   .site-nav .wrap { display: block; padding-top: 10px; }

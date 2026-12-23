@@ -189,12 +189,12 @@ const drawPlan = drawToFit("plan", (W) => {
   let s = "";
   Object.entries(zones).forEach(([key, [y, h, title]]) => {
     const lit = act >= 2;
-    s += `<rect x="${zx}" y="${y}" width="${zw}" height="${h}" rx="6" fill="${lit ? "#1636ad" : "none"}" stroke="#a9bcff" stroke-opacity="${lit ? 1 : .55}" stroke-width="1.5"/><text x="${zx + 15}" y="${y + 22}" font-size="${small ? 13 : 15}" font-weight="600" fill="#fff" fill-opacity="${lit ? 1 : .7}">${title}</text>`;
+    s += `<rect x="${zx}" y="${y}" width="${zw}" height="${h}" rx="6" fill="${lit ? "#1636ad" : "none"}" stroke="#a9bcff" stroke-opacity="${lit ? 1 : .55}" stroke-width="1.5"/><text x="${zx + (small ? 11 : 15)}" y="${y + 22}" font-size="${small ? 12.5 : 15}" font-weight="600" fill="#fff" fill-opacity="${lit ? 1 : .7}">${title}</text>`;
   });
   // Step 4: how a position is described in each zone.
   const strip = (y, label, cells, on, color, d) => {
-    const x = zx + 15, w = zw - 26, each = w / cells;
-    return `<g class="fade" ${delay(d)}><text x="${x}" y="${y}" font-size="13" fill="#dfe7ff">${label}</text>${Array.from({ length: cells }, (_, i) => `<rect x="${x + i * each}" y="${y + 6}" width="${each - 3}" height="13" rx="3" fill="#5b7cf0" fill-opacity=".7"/>`).join("")}</g><rect class="pop" ${delay(d + .4)} x="${x + on * each}" y="${y + 6}" width="${each - 3}" height="13" rx="3" fill="${color}"/>`;
+    const x = zx + (small ? 11 : 15), w = zw - (small ? 18 : 26), each = w / cells;
+    return `<g class="fade" ${delay(d)}><text x="${x}" y="${y}" font-size="${small ? 12.5 : 13}" fill="#dfe7ff">${label}</text>${Array.from({ length: cells }, (_, i) => `<rect x="${x + i * each}" y="${y + 6}" width="${each - 3}" height="13" rx="3" fill="#5b7cf0" fill-opacity=".7"/>`).join("")}</g><rect class="pop" ${delay(d + .4)} x="${x + on * each}" y="${y + 6}" width="${each - 3}" height="13" rx="3" fill="${color}"/>`;
   };
   if (act === 3) {
     s += strip(47, "Function", 9, 3, roles.addr, .5) + strip(84, "Block", 6, 2, roles.addr, 1.3) + strip(121, "Instruction", 5, 0, roles.addr, 2.1);
@@ -221,11 +221,12 @@ const drawPlan = drawToFit("plan", (W) => {
     const back = act === 0 ? (twin ? "#ffd84d" : "#e6ecff") : act === 1 ? "#ccd2e4" : color;
     s += text(x, before);
     s += `<g class="${act === 1 || act === 2 ? "pop" : twin ? "pop" : ""}" ${delay(act === 0 ? 1.2 : .3 + i * (act === 2 ? .45 : .18))}><rect x="${nx - 2}" y="${ty - mono - 1}" width="${nw + 4}" height="${mono + 8}" rx="3" fill="${back}"/>${text(nx, shown, 'font-weight="600"')}</g>`;
-    if (after) s += text(nx + nw + 2, after);
+    const swap = act === 1 || act === 2, wait = .2 + i * (act === 2 ? .45 : .18);
+    if (after) s += text(nx + nw + 2, after, swap ? `class="fade" ${delay(wait + .1)}` : "");
     // The word it replaces stays until the new one appears.
-    if (act === 1 || act === 2) {
+    if (swap) {
       const old = act === 1 ? number : "&lt;value&gt;", ow = (act === 1 ? number.length : 7) * cw;
-      s += `<g class="out" ${delay(.2 + i * (act === 2 ? .45 : .18))}><rect x="${nx - 2}" y="${ty - mono - 1}" width="${ow + 4}" height="${mono + 8}" rx="3" fill="${act === 1 ? "#e6ecff" : "#ccd2e4"}"/>${text(nx, old, 'font-weight="600"')}</g>`;
+      s += `<g class="out" ${delay(wait)}><rect x="${nx - 2}" y="${ty - mono - 1}" width="${ow + 4}" height="${mono + 8}" rx="3" fill="${act === 1 ? "#e6ecff" : "#ccd2e4"}"/>${text(nx, old, 'font-weight="600"')}${after ? text(nx + ow + 2, after) : ""}</g>`;
     }
     if (act === 3) s += `<text class="fade" ${delay([.5, .7, 3.1, 4, 4.8, 5.2][i])} x="${x}" y="${y + 43}" font-size="${small ? 12.5 : 14}" fill="#3e4663">${place}</text>`;
   });
