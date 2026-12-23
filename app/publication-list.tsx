@@ -127,7 +127,7 @@ const publications: Publication[] = [
     project: {
       slug: "icflownet",
       links: [
-        { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/pdf/2609.03280" },
+        { kind: "paper", label: "Paper", labelZh: "论文", url: "https://dl.acm.org/doi/pdf/10.1145/3830454.3846662" },
         { kind: "code", label: "Code", labelZh: "代码", url: "https://github.com/Ryan-hub-bit/icflownet_artifact" },
       ],
     },
