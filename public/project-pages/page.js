@@ -1,15 +1,60 @@
 // Helpers shared by the project pages.
 const byId = (id) => document.getElementById(id);
 
-// Turn a group of buttons into a switch. onPick receives the chosen index.
-function makeSwitch(id, onPick, initial = 0) {
-  const buttons = [...byId(id).querySelectorAll("button")];
-  const pick = (index) => {
-    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
-    onPick(index);
+// An animation told in steps. It plays by itself while it is on screen, and readers can pause it or jump to a step.
+// steps: { name, seconds, title, text, reached }, where reached is how many of the scores are known by then.
+// draw(step) redraws the stage. Its entrances are CSS animations, so a paused stage that is redrawn shows its end state.
+function makePlayer(id, { steps, scores, scoreNote, draw }) {
+  const root = byId(id);
+  root.insertAdjacentHTML("beforeend", `
+    <div class="player-bar"><button class="player-toggle" type="button"></button><div class="chapters">${steps.map((s, i) => `<button type="button"><i></i><span>${i + 1}. ${s.name}</span></button>`).join("")}</div></div>
+    <div class="player-foot"><div class="player-text">${steps.map((s) => `<div><h3>${s.title}</h3><p>${s.text}</p></div>`).join("")}</div>
+    <div class="scores"><dl>${scores.map(([name, value]) => `<div><dt>${name}</dt><dd>${(value + 1e-9).toFixed(1)}</dd></div>`).join("")}</dl><p>${scoreNote}</p></div></div>`);
+  const toggle = root.querySelector(".player-toggle");
+  const chapters = [...root.querySelectorAll(".chapters button")], texts = [...root.querySelectorAll(".player-text > div")], points = [...root.querySelectorAll(".scores dl > div")];
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let step = 0, elapsed = 0, playing = !calm, onScreen = false, last = 0;
+
+  const redraw = () => { root.classList.toggle("still", !playing); draw(step); };
+  const refresh = () => {
+    root.classList.toggle("paused", !playing || !onScreen);
+    toggle.textContent = playing ? "Pause" : "Play";
+    root.querySelector(".player-text").setAttribute("aria-live", playing ? "off" : "polite");
   };
-  buttons.forEach((button, index) => button.addEventListener("click", () => pick(index)));
-  pick(initial);
+  const progress = () => { chapters[step].firstElementChild.style.width = `${Math.min(1, elapsed / steps[step].seconds) * 100}%`; };
+  const go = (next) => {
+    step = next;
+    elapsed = 0;
+    chapters.forEach((c, i) => {
+      c.setAttribute("aria-current", i === step ? "step" : "false");
+      c.firstElementChild.style.width = i < step ? "100%" : "0";
+    });
+    texts.forEach((t, i) => t.classList.toggle("on", i === step));
+    points.forEach((p, i) => { p.classList.toggle("known", i < steps[step].reached); p.classList.toggle("now", i === steps[step].reached - 1); });
+    redraw();
+  };
+  const tick = (now) => {
+    if (playing && onScreen) {
+      elapsed += Math.min(100, now - last) / 1000;
+      if (elapsed >= steps[step].seconds) go((step + 1) % steps.length);
+      progress();
+    }
+    last = now;
+    requestAnimationFrame(tick);
+  };
+
+  toggle.addEventListener("click", () => {
+    playing = !playing;
+    // A stage redrawn while paused has no running animations to resume, so the step starts again.
+    if (playing && root.classList.contains("still")) go(step);
+    refresh();
+  });
+  chapters.forEach((c, i) => c.addEventListener("click", () => go(i)));
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; refresh(); }, { threshold: .2 }).observe(root);
+  go(calm ? steps.length - 1 : 0);
+  refresh();
+  requestAnimationFrame(tick);
+  return redraw;
 }
 
 // Draw an SVG at the element's real width, so text keeps its size on every screen.
