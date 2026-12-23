@@ -1,6 +1,9 @@
 // Helpers shared by the project pages.
 const byId = (id) => document.getElementById(id);
 
+// How fast the animations run. The seconds and delays on the pages are for a pace of 1.
+const pace = .8;
+
 // An animation told in steps. It plays by itself while it is on screen. Readers can pause it, or click a step to see it.
 // steps: { name, seconds, title, text, reached }, where reached is how many of the scores are known by then.
 // draw(step) redraws the stage. Its entrances are CSS animations, so a frozen stage that is redrawn shows its end state.
@@ -37,7 +40,7 @@ function makePlayer(id, { steps, scores, scoreNote, draw }) {
   };
   const tick = (now) => {
     if (moving && onScreen) {
-      elapsed = Math.min(steps[step].seconds, elapsed + Math.min(100, now - last) / 1000);
+      elapsed = Math.min(steps[step].seconds, elapsed + Math.min(100, now - last) / 1000 * pace);
       if (auto && elapsed === steps[step].seconds) go(step + 1);
       chapters[step].firstElementChild.style.width = `${elapsed / steps[step].seconds * 100}%`;
     }
@@ -79,7 +82,11 @@ function drawToFit(id, draw) {
     return el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   };
   let last = 0;
-  const redraw = () => { if (room() > 0) el.innerHTML = draw(room()); };
+  const redraw = () => {
+    if (room() <= 0) return;
+    el.innerHTML = draw(room());
+    el.getAnimations({ subtree: true }).forEach((animation) => { animation.playbackRate = pace; });
+  };
   new ResizeObserver(() => {
     if (room() === last) return;
     last = room();
