@@ -12,7 +12,7 @@ News images are stored in `public/news/`. Each news item's `image` contains its 
 - The introductory paragraphs: biography and research interests
 - `news`: recent academic updates
 - `publications`: publication entries
-- `project` inside a publication: the Paper/Code/Data links, shown under the title after any artifact badge. Its `slug` names the project page in `public/<slug>/`
+- `project` inside a publication: the "AI for ..." topic and the Paper/Code/Data links, shown under the title after any artifact badge. Its `slug` names the project page in `public/<slug>/`
 - The Academic Service section: poster committees, external reviews, and journal reviewing, with one list item per venue
 
 ## Portrait and CV
