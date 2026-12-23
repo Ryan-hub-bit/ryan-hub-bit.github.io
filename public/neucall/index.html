@@ -302,7 +302,7 @@ const drawGraph = drawToFit("graph", (W) => {
     // A scanner crosses the graph and leaves a tag on every node: three cells, colored by its place in the whole graph.
     const shade = (v) => `rgb(${[[222, 240, 255], [40, 52, 168]].reduce((a, b) => a.map((n, i) => Math.round(n + (b[i] - n) * v)))})`;
     const sweep = 2.2;
-    s += `<g class="out" ${css(sweep + .2)}><g class="cross" ${css(.2, `--t:${sweep}s;--x:${-gw}px`)}><path d="M${W - 3} ${gy}V${gy + gh}" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M${W - 3} ${gy}h-46v${gh}h46z" fill="#9fc4ff" opacity=".3"/></g></g>`;
+    s += `<clipPath id="graph-area"><rect x="${gx}" y="${gy}" width="${gw}" height="${gh}"/></clipPath><g clip-path="url(#graph-area)"><g class="out" ${css(sweep + .2)}><g class="cross" ${css(.2, `--t:${sweep}s;--x:${-gw}px`)}><path d="M${W - 3} ${gy}V${gy + gh}" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M${W - 3} ${gy}h-46v${gh}h46z" fill="#9fc4ff" opacity=".3"/></g></g></g>`;
     Object.entries(spots).forEach(([name, { at, tag }]) => {
       // Function A has no room below it on wide screens, so its tag sits on the link before it.
       const x = P[name][0] - (name === "A" && !small ? funcW / 2 + 34 : 0), y2 = P[name][1], end = name === "B" || name === "C", size = end ? (small ? 17 : 26) : small ? 7.5 : 14;
