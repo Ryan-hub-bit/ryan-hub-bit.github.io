@@ -30,8 +30,14 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
 .icf-press { --accent: #1854a0; --tint: #eef6ff; }
 .icf-label { color: var(--accent); font-size: 14px; font-weight: 600; }
 .icf-label time { white-space: nowrap; }
-.icf-press:hover strong, .icf-press:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
-.icf-press:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.icf-card:hover strong, .icf-card:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
+.icf-card:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.photo { width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 12px; background: var(--raise); color: var(--ink); }
+.photo::backdrop { background: rgba(5, 6, 16, .8); }
+.photo-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; }
+.photo-bar h2 { font-size: 18px; letter-spacing: 0; }
+.photo-bar .button { flex: none; }
+.photo img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 110px); margin: 0 auto; }
 .map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; padding: 18px 0 40px; }
 .map-bar p { flex: 1 1 360px; max-width: 42em; min-height: 56px; }
 .switch { background: var(--raise); }
@@ -89,15 +95,19 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
     </div>
     <div class="wrap">
       <aside class="icf-highlights" aria-label="Research award and media coverage">
-        <div class="icf-card icf-award">
+        <a class="icf-card icf-award" id="award" href="/news/RSTCON.jpg" target="_blank" rel="noopener" aria-haspopup="dialog">
           <span class="icf-label"><span aria-hidden="true">🏆</span> First Place · Kun Liu</span>
           <strong>RSTCON 2026 Ph.D. Student Research Competition</strong>
-        </div>
+        </a>
         <a class="icf-card icf-press" href="https://theprimary.com/ai-tech/2026-11-24/icflownet-stripped-binaries" target="_blank" rel="noopener noreferrer">
           <span class="icf-label"><span aria-hidden="true">📰</span> Featured in Primary News · <time datetime="2026-11-24">November 24, 2026</time></span>
           <strong>Virtual routing hubs map hidden execution routes across stripped software <span aria-hidden="true">↗</span></strong>
         </a>
       </aside>
+      <dialog class="photo" id="award-photo" aria-labelledby="award-photo-title">
+        <div class="photo-bar"><h2 id="award-photo-title">RSTCON 2026 first-place certificate</h2><button class="button" type="button">Close</button></div>
+        <img src="/news/RSTCON.jpg" alt="Certificate of Achievement: 1st Place, Student Research Competition, presented to Kun Liu at RSTCON 2026" width="1420" height="1017" loading="lazy">
+      </dialog>
       <div id="map"></div>
       <div class="map-bar">
         <p id="map-text" aria-live="polite"></p>
@@ -182,6 +192,18 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
 
 <script src="../project-pages/page.js"></script>
 <script>
+// The award card opens the certificate on this page. With a modifier key it opens as a normal link.
+const photo = byId("award-photo");
+byId("award").addEventListener("click", (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  photo.showModal();
+});
+photo.addEventListener("click", (event) => {
+  // The photo and its bar fill the dialog, so a click on the dialog itself is a click outside.
+  if (event.target === photo || event.target.closest("button")) photo.close();
+});
+
 // The city map. Positions are fractions of the drawing, for wide and for phone screens.
 const cities = {
   wide: { height: 500, radius: 60, blocks: 15, at: [[.07, .5], [.19, .2], [.2, .8], [.345, .15], [.355, .85], [.655, .15], [.645, .85], [.81, .2], [.8, .8], [.93, .5]], hubs: [[.5, .36], [.5, .66]] },

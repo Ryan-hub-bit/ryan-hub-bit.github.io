@@ -49,4 +49,5 @@ test("ICFlowNet shows its media coverage and award between the project page link
   const [actions, highlights, map] = ['class="actions"', 'class="icf-highlights"', 'id="map"'].map((part) => page.indexOf(part));
   assert.ok(actions < highlights && highlights < map, "The cards sit between the buttons and the map");
   assert.ok(page.includes(`href="${news}"`));
+  assert.match(page, /<a class="icf-card icf-award"[^>]*href="\/news\/RSTCON\.jpg"/);
 });
