@@ -66,11 +66,11 @@ function makePlayer(id, { steps, scores, scoreNote, draw }) {
 }
 
 // SVG text that turns like a counter: its values stand below each other behind a small window, and the column moves up.
-// cls names the movement: "spin" runs through all values, "roll" stops at each of three. style sets its timing.
+// style sets its start (--d) and how long it takes (--t).
 let windows = 0;
-function counter(x, y, values, size, { cls = "spin", style = "", fill = "#fff" } = {}) {
+function counter(x, y, values, size, { style = "", fill = "#fff" } = {}) {
   const id = `window-${windows++}`, high = size * 1.5, width = Math.max(...values.map((v) => v.length)) * size * .6;
-  return `<clipPath id="${id}"><rect x="${x - 1}" y="${y - size * 1.08}" width="${width + 2}" height="${size * 1.42}"/></clipPath><g clip-path="url(#${id})"><g class="${cls}" style="transform:translateY(${-high * (values.length - 1)}px);--one:${-high}px;--two:${-high * 2}px;${style}">${values.map((v, i) => monoText(x, y + i * high, v, size, fill)).join("")}</g></g>`;
+  return `<clipPath id="${id}"><rect x="${x - 1}" y="${y - size * 1.08}" width="${width + 2}" height="${size * 1.42}"/></clipPath><g clip-path="url(#${id})"><g class="spin" style="transform:translateY(${-high * (values.length - 1)}px);${style}">${values.map((v, i) => monoText(x, y + i * high, v, size, fill)).join("")}</g></g>`;
 }
 const monoText = (x, y, text, size, fill) => `<text x="${x}" y="${y}" font-size="${size}" textLength="${text.length * size * .6}" style="font-family:var(--mono)" font-weight="600" fill="${fill}" xml:space="preserve">${text}</text>`;
 
