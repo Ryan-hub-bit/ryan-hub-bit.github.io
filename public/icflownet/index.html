@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICFlowNet · ACM CCS 2026</title>
+<meta name="description" content="ICFlowNet completes the map of a whole program: one model for four kinds of hidden jumps, even across long distances.">
+<link rel="canonical" href="https://ryan-hub-bit.github.io/icflownet/">
+<link rel="icon" href="/portrait-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../project-pages/page.css">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #14152d; --deep: #0e0f22; --raise: #1d1f3e; --ink: #fff; --body: #cfd1e6; --muted: #a2a5c6; --line: #33365e;
+  --link: #ffd166; --action: #ffd166; --on-action: #14152d; --mark: #ffd166; --old: #8286b4;
+  --call: #ff8a6b; --tail: #ffd166; --table: #7cc8ff; --return: #7be0b5;
+  --code-bg: #0e0f22; --code-ink: #dfe1f3;
+  --display: "Outfit", "Avenir Next", Arial, sans-serif; --sans: "Figtree", "Avenir Next", Arial, sans-serif; --mono: "JetBrains Mono", Menlo, monospace;
+}
+h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
+.top { background: var(--deep); }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 24px 64px; padding: 46px 0 26px; }
+.venue { color: var(--link); }
+.tagline { color: var(--ink); }
+.map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; padding: 18px 0 40px; }
+.map-bar p { flex: 1 1 360px; max-width: 42em; min-height: 56px; }
+.switch { background: var(--raise); }
+.switch button[aria-pressed="true"] { background: var(--ink); color: var(--deep); }
+#map svg { width: 100%; }
+.flow { animation: flow 1.1s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+.kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kinds article { padding: 20px; border-radius: 16px; background: var(--raise); }
+.kinds svg { width: 100%; margin-bottom: 18px; border-radius: 10px; background: var(--deep); }
+.kinds h3 { color: var(--c); }
+.kinds p { margin-top: 8px; font-size: 16px; line-height: 1.5; }
+.strip { display: flex; gap: 3px; height: 26px; margin-top: 16px; }
+.strip i { border-radius: 4px; background: var(--c); }
+.shares { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; font-size: 15px; line-height: 1.3; }
+.shares b { display: block; color: var(--c); font: 600 26px var(--display); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 56px; }
+.facts b { display: block; color: var(--link); font: 600 clamp(34px, 5vw, 52px)/1.1 var(--display); letter-spacing: -0.03em; }
+.siblings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+.siblings div { padding: 26px; border-radius: 16px; background: var(--raise); }
+.siblings .this { background: var(--link); color: #2b2503; }
+.siblings .this h3 { color: #14152d; }
+.siblings p { margin-top: 8px; }
+@media (max-width: 960px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .intro, .siblings { grid-template-columns: minmax(0, 1fr); }
+  .intro { padding-top: 34px; }
+}
+@media (max-width: 560px) {
+  .kinds, .facts { grid-template-columns: minmax(0, 1fr); }
+  .shares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<header class="site-nav"><div class="wrap">
+  <div class="crumbs"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a><span aria-hidden="true">/</span><a class="brand" href="#top">ICFlowNet</a></div>
+  <nav aria-label="Page sections"><a href="#kinds">Four jumps</a><a href="#model">Shared model</a><a href="#results">Results</a><a href="#neucall">And NeuCall</a><a href="#cite">Cite</a></nav>
+</div></header>
+
+<main id="top">
+  <div class="top">
+    <div class="wrap intro">
+      <div>
+        <p class="venue">ACM CCS 2026</p>
+        <h1>ICFlowNet</h1>
+    <p class="topic"><b>AI for</b> program mapping</p>
+        <p class="tagline">Completing the map of a whole program, even when two places are far apart</p>
+      </div>
+      <div>
+        <p class="authors"><span class="me">Kun Liu<sup>1</sup></span><span>Zhengming Ding<sup>1</sup></span><span>Chenke Luo<sup>1</sup></span><span>Tianyi Xu<sup>1</sup></span><span>Zizhan Zheng<sup>1</sup></span><span>Haotian Zhang<sup>2</sup></span><span>Jiang Ming<sup>1</sup></span></p>
+        <p class="affiliations"><sup>1</sup>Tulane University &nbsp; <sup>2</sup>New Jersey Institute of Technology</p>
+        <div class="actions">
+          <a class="button primary" href="https://arxiv.org/abs/2609.03280">Paper</a>
+          <a class="button" href="https://github.com/Ryan-hub-bit/icflownet_artifact">Code</a>
+          <a class="button" href="#cite">BibTeX</a>
+          <span class="badge">ACM Artifact Badges: Available, Functional</span>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div id="map"></div>
+      <div class="map-bar">
+        <p id="map-text" aria-live="polite"></p>
+        <div class="switch" id="map-switch" role="group" aria-label="Choose how clues travel"><button type="button">Street by street</button><button type="button">Through the hubs</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <p class="caption">An illustration, not a real program. Each cluster is a function, each dot a block of code, and each diamond a piece of data.</p>
+
+    <section class="ai-for" aria-labelledby="ai-for">
+      <h2 id="ai-for"><b>AI for</b> program mapping</h2>
+      <div class="three">
+        <div><h3>The problem</h3><p>Security analysts often have only the finished program. Its map is full of gaps, because many jumps hide where they go.</p></div>
+        <div><h3>What the AI does</h3><p>A graph model reads the program as a map, gathers clues from far away and predicts where each hidden jump lands.</p></div>
+        <div><h3>What you get</h3><p>A more complete map, covering calls, tail calls, jump tables and returns, for the tools that check software.</p></div>
+      </div>
+    </section>
+
+    <section id="problem">
+      <h2>A compiled program is a city with missing streets</h2>
+      <div class="two">
+        <p>To check a program without its source code, analysts first draw a map of where it can go next. Most jumps name their destination. An <strong>indirect jump</strong> works it out only while the program runs, so the map has a gap.</p>
+        <p>The clue that fills a gap may be many streets away. Ordinary graph models pass clues from neighbor to neighbor, and distant ones fade. ICFlowNet adds two hubs, like airports, so any two important places are a short trip apart.</p>
+      </div>
+      <dl class="facts">
+        <div><dd><b>15,901</b></dd><dt>different stripped programs, built from open-source projects</dt></div>
+        <div><dd><b>1,351</b></dd><dt>of them with jumps recorded from real runs</dt></div>
+        <div><dd><b>+11.4%</b></dd><dt>connections added to the map by both hubs</dt></div>
+      </dl>
+    </section>
+
+    <section id="kinds">
+      <h2>Four kinds of hidden jumps, one map</h2>
+      <p class="lead">Earlier learning-based tools looked at indirect calls alone. A full map needs all four kinds.</p>
+      <div class="figure kinds" id="kind-cards"></div>
+      <div class="figure"><h3>How often each kind appeared in our recorded runs</h3><div class="strip" id="strip" aria-hidden="true"></div><div class="shares" id="shares"></div></div>
+    </section>
+
+    <section id="model">
+      <h2>One model learns all four together</h2>
+      <p class="lead">The four kinds share habits. A return depends on an earlier call, and a tail call is part call, part jump. One shared model lets the common kinds teach the rare ones.</p>
+      <div class="figure" id="lines"></div>
+      <p class="caption">F1 runs from 0 to 100. It is high only when a tool finds most real targets and raises few false ones. One shared model is also faster than four separate ones: 1.57 seconds per program graph instead of 3.79.</p>
+    </section>
+
+    <section id="results">
+      <h2>The far-away cases improve the most</h2>
+      <p class="lead">Here the two ends are more than four steps apart, or not connected at all. Each step to the right adds one idea.</p>
+      <div class="figure" id="chart"></div>
+      <p class="caption">F1 score (%) on far-away cases. The scale starts at 80. Jump tables stay inside one function, so hubs only add noise there. The final model keeps their targets off the hubs.</p>
+      <div class="figure"><h3 style="margin-bottom:22px">Against earlier tools on our dataset</h3><div class="dumbbells" id="prior"></div></div>
+      <p class="caption">F1 score (%), on a scale from 75 to 100. The hollow dot is the best earlier tool: CupidCall for calls and SJA for jump tables. CupidCall is the name of NeuCall in an earlier preprint.</p>
+      <div class="two">
+        <div><h3>More data was not the answer</h3><p>Ten times more training data raised the average F1 by only 0.27%. The hubs and the shared model did far more.</p></div>
+        <div><h3>A test without leaks</h3><p>Programs often share code, which makes a test too easy. We split the data by software package and removed repeated functions. With this check, one earlier tool fell from its reported 94.6% to 90.92% on its own dataset.</p></div>
+      </div>
+    </section>
+
+    <section id="neucall">
+      <h2>How it differs from NeuCall</h2>
+      <div class="siblings">
+        <div class="this"><h3>ICFlowNet sees the whole city</h3><p>It covers all four kinds of hidden jumps and focuses on long distances. Its key idea is two hubs plus one shared model.</p></div>
+        <div><h3>NeuCall follows one clue</h3><p>It covers indirect calls only and focuses on precise answers. Its key idea is to link code through the data it shares. ICFlowNet builds on such links and still works when some are missing.</p></div>
+      </div>
+    </section>
+
+    <section id="limits">
+      <h2>What it does not promise</h2>
+      <p class="lead">ICFlowNet makes predictions, not proofs. It can miss a real target, so it should support, not replace, methods that must never miss one, such as strict control-flow protection. Our dataset covers x86-64 programs, and very large ones can still need a lot of memory.</p>
+    </section>
+
+    <section id="cite">
+      <h2>Read it, run it, cite it</h2>
+      <p class="lead">Full title: <em>Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning</em>.</p>
+      <div class="cite"><button class="button" id="copy" type="button">Copy</button><pre id="bibtex">@inproceedings{ICFlowNet,
+  author    = {Kun Liu and Zhengming Ding and Chenke Luo and Tianyi Xu and
+               Zizhan Zheng and Haotian Zhang and Jiang Ming},
+  title     = {{Long-Range Indirect Control-Flow Prediction in Stripped Binaries
+               via Dual Virtual Hubs and Multi-Task Graph Learning}},
+  booktitle = {Proceedings of the 33rd ACM Conference on Computer and
+               Communications Security (CCS '26)},
+  year      = {2026}
+}</pre></div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a> · Tulane University · ACM CCS 2026</div></footer>
+
+<script src="../project-pages/page.js"></script>
+<script>
+// The city map. Positions are fractions of the drawing, for wide and for phone screens.
+const cities = {
+  wide: { height: 500, radius: 60, blocks: 15, at: [[.07, .5], [.19, .2], [.2, .8], [.345, .15], [.355, .85], [.655, .15], [.645, .85], [.81, .2], [.8, .8], [.93, .5]], hubs: [[.5, .36], [.5, .66]] },
+  tall: { height: 640, radius: 36, blocks: 9, at: [[.5, .07], [.17, .17], [.83, .17], [.16, .37], [.84, .37], [.16, .61], [.84, .61], [.17, .81], [.83, .81], [.5, .9]], hubs: [[.5, .36], [.5, .6]] },
+};
+const streets = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [6, 8], [7, 9], [8, 9]];
+let useHubs = true;
+
+function buildCity(W) {
+  const plan = W < 760 ? cities.tall : cities.wide;
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const nodes = [], edges = [];
+  const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  plan.at.forEach(([fx, fy], d) => {
+    const start = nodes.length;
+    for (let i = 0; i < plan.blocks; i++) {
+      const r = plan.radius * Math.sqrt(i / plan.blocks), angle = i * 2.4 + d;
+      const node = { d, x: fx * W + r * Math.cos(angle) + (random() - .5) * 9, y: fy * plan.height + r * Math.sin(angle) + (random() - .5) * 9 };
+      if (i) {
+        const near = nodes.slice(start).map((n, k) => [gap(n, node), start + k]).sort((a, b) => a[0] - b[0]);
+        edges.push([near[0][1], nodes.length]);
+      }
+      nodes.push(node);
+    }
+  });
+  streets.forEach(([a, b]) => {
+    let best = [Infinity];
+    nodes.forEach((p, i) => p.d === a && nodes.forEach((q, j) => { if (q.d === b && gap(p, q) < best[0]) best = [gap(p, q), i, j]; }));
+    edges.push([best[1], best[2], true]);
+  });
+  const steps = Array(nodes.length).fill(Infinity);
+  steps[0] = 0;
+  for (const queue = [0]; queue.length;) {
+    const at = queue.shift();
+    edges.forEach(([a, b]) => [[a, b], [b, a]].forEach(([p, q]) => { if (p === at && steps[q] === Infinity) { steps[q] = steps[p] + 1; queue.push(q); } }));
+  }
+  return { ...plan, nodes, edges, steps, target: 9 * plan.blocks, others: [5, 7, 8].map((d) => d * plan.blocks) };
+}
+
+const drawMap = drawToFit("map", (W) => {
+  const c = buildCity(W), H = c.height, tall = W < 760;
+  const P = (i) => c.nodes[i];
+  const [code, data] = c.hubs.map(([x, y]) => ({ x: x * W, y: y * H }));
+  let s = `<defs><radialGradient id="glow-code"><stop stop-color="#ffd166" stop-opacity=".42"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient><radialGradient id="glow-data"><stop stop-color="#7cc8ff" stop-opacity=".34"/><stop offset="1" stop-color="#7cc8ff" stop-opacity="0"/></radialGradient></defs>`;
+  c.at.forEach(([x, y]) => { s += `<circle cx="${x * W}" cy="${y * H}" r="${c.radius + 15}" fill="#1b1d3c"/>`; });
+  c.edges.forEach(([a, b, street]) => {
+    const lit = !useHubs && c.steps[a] <= 4 && c.steps[b] <= 4;
+    s += `<line x1="${P(a).x}" y1="${P(a).y}" x2="${P(b).x}" y2="${P(b).y}" stroke="${lit ? "#ff8a6b" : street ? "#4d5188" : "#3d416f"}" stroke-width="${lit ? 3 : street ? 2.5 : 1.5}"/>`;
+  });
+  // One piece of data sits beside each function.
+  const diamonds = c.at.map(([x, y]) => {
+    const dx = data.x - x * W, dy = data.y - y * H, l = Math.hypot(dx, dy);
+    return { x: x * W + dx / l * (c.radius + 15), y: y * H + dy / l * (c.radius + 15) };
+  });
+  const curve = (a, b, bend) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; return tall ? `M${a.x} ${a.y}Q${mx + bend} ${my} ${b.x} ${b.y}` : `M${a.x} ${a.y}Q${mx} ${my + bend} ${b.x} ${b.y}`; };
+  if (useHubs) {
+    s += `<circle cx="${code.x}" cy="${code.y}" r="${tall ? 105 : 150}" fill="url(#glow-code)"/><circle cx="${data.x}" cy="${data.y}" r="${tall ? 95 : 130}" fill="url(#glow-data)"/>`;
+    diamonds.forEach((p) => { s += `<path d="${curve(data, p, 12)}" fill="none" stroke="#7cc8ff" stroke-opacity=".5" stroke-width="1.5"/>`; });
+    c.others.forEach((i) => { s += `<path d="${curve(code, P(i), -24)}" fill="none" stroke="#ffd166" stroke-opacity=".6" stroke-width="2"/>`; });
+    s += `<line x1="${code.x}" y1="${code.y}" x2="${data.x}" y2="${data.y}" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`;
+    [curve(P(0), code, -46), curve(code, P(c.target), -46)].forEach((d) => { s += `<path d="${d}" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><path class="flow" d="${d}" fill="none" stroke="#14152d" stroke-width="2" stroke-dasharray="4 20" stroke-linecap="round"/>`; });
+  }
+  c.nodes.forEach((n, i) => {
+    const near = !useHubs && c.steps[i] <= 4;
+    s += `<circle cx="${n.x}" cy="${n.y}" r="${near ? 6 : 4.5}" fill="${near ? "#ff8a6b" : "#7b80b8"}" ${near ? `opacity="${1 - c.steps[i] * .14}"` : ""}/>`;
+  });
+  diamonds.forEach((p) => { s += `<path d="M${p.x} ${p.y - 7}l7 7-7 7-7-7z" fill="${useHubs ? "#7cc8ff" : "#5a78a8"}"/>`; });
+  c.others.forEach((i) => { s += `<circle cx="${P(i).x}" cy="${P(i).y}" r="9" fill="#14152d" stroke="#fff" stroke-width="2.5"/>`; });
+  const place = (p, color, text, dy) => `<circle cx="${p.x}" cy="${p.y}" r="17" fill="${color}" fill-opacity=".25"/><circle cx="${p.x}" cy="${p.y}" r="10" fill="${color}" stroke="#fff" stroke-width="3"/><rect x="${p.x - text.length * 4.4 - 11}" y="${p.y + dy - 19}" width="${text.length * 8.8 + 22}" height="27" rx="13.5" fill="${color}"/><text x="${p.x}" y="${p.y + dy}" text-anchor="middle" font-size="15" font-weight="700" fill="#14152d">${text}</text>`;
+  s += place(P(0), "#ff8a6b", "This call", tall ? 40 : -30) + place(P(c.target), "#7be0b5", "Real target", tall ? -26 : 40);
+  if (useHubs) [[code, "#ffd166", "Code hub"], [data, "#7cc8ff", "Data hub"]].forEach(([p, color, name]) => { s += `<circle cx="${p.x}" cy="${p.y}" r="37" fill="#14152d" stroke="${color}" stroke-width="4"/><text x="${p.x}" y="${p.y - 1}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${name.split(" ")[0]}</text><text x="${p.x}" y="${p.y + 16}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">hub</text>`; });
+  const reached = c.steps.filter((n) => n <= 4).length;
+  const text = useHubs
+    ? `The code hub joins the call to every possible target in two steps instead of ${c.steps[c.target]}. The data hub gathers nearby data as extra evidence. The model can now compare the targets and pick one.`
+    : `After four rounds, clues from the call have reached only ${reached} of ${c.nodes.length} blocks. The real target is ${c.steps[c.target]} steps away, so the model never hears about it.`;
+  byId("map-text").textContent = text;
+  return `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${text}">${s}</svg>`;
+});
+makeSwitch("map-switch", (i) => { useHubs = i === 1; drawMap(); }, 1);
+
+// Four small drawings, one for each kind of jump.
+const block = (x, y, w = 46, h = 30, on = false) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${on ? "var(--c)" : "#3d416f"}"/>`;
+const arrow = (d, id) => `<path d="${d}" fill="none" stroke="var(--c)" stroke-width="4" stroke-linecap="round" marker-end="url(#${id})"/>`;
+const kinds = [
+  ["call", "Indirect call", 34.2, 96.18, "Run a function chosen on the spot, like the action behind a button.", (a) => block(24, 24) + block(24, 100) + block(24, 62, 46, 30, true) + block(168, 20, 50, 36) + block(168, 62, 50, 36, true) + block(168, 104, 50, 36) + arrow("M76 77H156", a) + `<path d="M76 77Q120 77 158 38M76 77Q120 77 158 122" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
+  ["tail", "Tail call", 3.3, 96.80, "Hand the work to another function as the last step, and do not come back.", (a) => block(24, 20) + block(24, 58) + block(24, 96, 46, 30, true) + block(170, 34, 46, 30, true) + block(170, 72) + block(170, 110) + arrow("M76 111C130 111 110 49 158 49", a)],
+  ["table", "Jump table", 15.0, 98.48, "Pick one of many cases from a list, usually inside the same function.", (a) => `<rect x="12" y="12" width="216" height="136" rx="12" fill="none" stroke="#3d416f" stroke-width="2"/>` + block(28, 64, 46, 30, true) + [24, 53, 82, 111].map((y, i) => block(168, y, 46, 23, i === 2)).join("") + arrow("M80 79C120 79 124 93 156 93", a) + `<path d="M80 79Q124 79 162 36M80 79Q124 79 162 65M80 79Q124 79 162 122" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
+  ["return", "Return", 47.5, 97.29, "Go back to whoever asked. That depends on what happened earlier.", (a) => block(24, 34) + block(24, 82, 46, 30, true) + block(170, 34) + block(170, 82, 46, 30, true) + `<path d="M76 49H160" stroke="#7b80b8" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>` + arrow("M164 97H84", a)],
+];
+byId("kind-cards").innerHTML = kinds.map(([key, name, , , text, art]) => `<article style="--c:var(--${key})"><svg viewBox="0 0 240 160" aria-hidden="true"><defs><marker id="tip-${key}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c)"/></marker></defs>${art(`tip-${key}`)}</svg><h3>${name}</h3><p>${text}</p></article>`).join("");
+const byShare = [...kinds].sort((a, b) => b[2] - a[2]);
+byId("strip").innerHTML = byShare.map((k) => `<i style="--c:var(--${k[0]});flex:${k[2]} 1 0"></i>`).join("");
+byId("shares").innerHTML = byShare.map((k) => `<div style="--c:var(--${k[0]})"><b>${k[2].toFixed(1)}%</b>${k[1]}</div>`).join("");
+
+// Four lines run through one shared model.
+drawToFit("lines", (W) => {
+  const H = 300, small = W < 640, x1 = small ? 92 : 170, x2 = W - (small ? 64 : 150), mid = W / 2, half = small ? 42 : 105;
+  let s = `<rect x="${mid - half}" y="78" width="${half * 2}" height="164" rx="22" fill="#1d1f3e" stroke="#fff" stroke-width="2"/>`;
+  kinds.forEach(([key, name, , score], i) => {
+    const y = 62 + i * 66, t = 124 + i * 24, bend = (mid - half - x1) / 2;
+    s += `<path d="M${x1} ${y}C${x1 + bend} ${y} ${mid - half - bend} ${t} ${mid - half} ${t}H${mid + half}C${mid + half + bend} ${t} ${x2 - bend} ${y} ${x2} ${y}" fill="none" stroke="var(--${key})" stroke-width="9"/>`;
+    [x1, x2].forEach((x) => { s += `<circle cx="${x}" cy="${y}" r="10" fill="#14152d" stroke="var(--${key})" stroke-width="5"/>`; });
+    s += `<text x="${x1 - 18}" y="${y + 5}" text-anchor="end" font-size="${small ? 13 : 17}" font-weight="600" fill="#fff">${small ? name.replace("Indirect call", "Call").replace("Jump table", "Table") : name}</text><text x="${x2 + 18}" y="${y + 6}" font-size="${small ? 15 : 22}" font-weight="700" fill="#fff">${score.toFixed(1)}</text>`;
+  });
+  s += `<text x="${mid}" y="106" text-anchor="middle" font-size="${small ? 13 : 17}" font-weight="700" fill="#fff">${small ? "Shared" : "One shared model"}</text><text x="${W}" y="24" text-anchor="end" font-size="14" fill="#a2a5c6">F1 score (%), full test</text><text x="0" y="24" font-size="14" fill="#a2a5c6">Kind of jump</text>`;
+  return `<svg width="${W}" height="${H}" role="img" aria-label="All four kinds of jumps pass through one shared model. F1 scores: ${kinds.map((k) => `${k[1]} ${k[3]}`).join(", ")}.">${s}</svg>`;
+});
+
+const gains = { return: [86.34, 90.94, 91.38, 96.81], call: [85.31, 89.63, 91.35, 95.51], tail: [81.23, 87.53, 90.36, 96.17], table: [97.51, 96.28, 95.37, 97.53] };
+drawToFit("chart", (W) => {
+  const small = W < 640, H = 430, left = small ? 34 : 62, right = W - (small ? 92 : 170), top = 24, bottom = H - 58;
+  const X = (i) => left + (small ? 12 : 40) + i * (right - left - (small ? 12 : 40)) / 3, Y = (v) => bottom - (v - 80) / 20 * (bottom - top);
+  let s = "";
+  [80, 85, 90, 95, 100].forEach((v) => { s += `<line x1="${left}" x2="${right}" y1="${Y(v)}" y2="${Y(v)}" stroke="#33365e"/><text x="${left - 10}" y="${Y(v) + 5}" text-anchor="end" font-size="14" fill="#a2a5c6">${v}</text>`; });
+  s += `<rect x="${X(2.55)}" y="${top}" width="${right - X(2.55) + 10}" height="${bottom - top}" fill="#fff" fill-opacity=".05"/>`;
+  (small ? [["No", "hubs"], ["Code", "hub"], ["+ data", "hub"], ["+ shared", "model"]] : [["No hubs"], ["Code hub"], ["Code and data hubs"], ["Hubs and shared model"]]).forEach((words, i) => words.forEach((w, k) => { s += `<text x="${X(i)}" y="${bottom + 26 + k * 17}" text-anchor="middle" font-size="${small ? 13 : 16}" fill="#fff">${w}</text>`; }));
+  const labelY = { table: -10, return: -3, tail: 6, call: 15 };
+  kinds.forEach(([key, name]) => {
+    const v = gains[key];
+    s += `<polyline points="${v.map((n, i) => `${X(i)},${Y(n)}`).join(" ")}" fill="none" stroke="var(--${key})" stroke-width="4" stroke-linejoin="round"/>`;
+    v.forEach((n, i) => { s += `<circle cx="${X(i)}" cy="${Y(n)}" r="6" fill="#14152d" stroke="var(--${key})" stroke-width="4"/>`; });
+    s += `<text x="${X(3) + 16}" y="${Y(v[3]) + 5 + labelY[key]}" font-size="${small ? 13 : 16}" font-weight="700" fill="var(--${key})">${v[3].toFixed(1)} ${small ? name.replace("Indirect call", "Call").replace("Jump table", "Table").replace("Tail call", "Tail") : name}</text>`;
+  });
+  s += `<text x="${X(0) + 14}" y="${Y(81.23) + 9}" font-size="14" fill="var(--tail)">81.2</text>`;
+  return `<svg width="${W}" height="${H}" role="img" aria-label="F1 on far-away cases without hubs and with the full model: return 86.3 to 96.8, indirect call 85.3 to 95.5, tail call 81.2 to 96.2, jump table 97.5 to 97.5.">${s}</svg>`;
+});
+drawDumbbells("prior", [["Indirect calls, far away", 82.48, 95.51], ["Indirect calls, all", 90.18, 96.18], ["Jump tables, far away", 93.86, 97.53], ["Jump tables, all", 94.83, 98.48]], { min: 75, max: 100, digits: 1 });
+</script>
+</body>
+</html>

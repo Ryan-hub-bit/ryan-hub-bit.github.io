@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NumAnchor · ICSE 2027</title>
+<meta name="description" content="NumAnchor shows AI models where each number in machine code points.">
+<link rel="canonical" href="https://ryan-hub-bit.github.io/numanchor/">
+<link rel="icon" href="/portrait-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../project-pages/page.css">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fff; --blue: #1c45d6; --deep: #1636ad; --pin: #ffd84d; --ink: #10183a; --body: #3e4663; --muted: #666e8c; --line: #dbe1f3;
+  --link: #1c45d6; --action: #ffd84d; --on-action: #10183a; --mark: #1c45d6; --old: #8b94b3; --code-bg: #10183a; --code-ink: #e6eaf8;
+  --display: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; --mono: "IBM Plex Mono", Menlo, monospace;
+}
+h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
+.top { background: var(--blue); color: #e1e8ff; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); align-items: center; gap: 32px 60px; padding: 46px 0 52px; }
+.intro .topic b { color: var(--pin); }
+.intro h1, .intro .topic, .intro .tagline, .intro .venue, .intro strong, .intro .button:not(.primary) { color: #fff; }
+.intro .button { border-color: #a9bcff; }
+.intro .button.primary { border-color: var(--pin); }
+.intro :focus-visible { outline-color: var(--pin); }
+.probe-title { margin-bottom: 12px; font-size: 17px; font-weight: 600; color: #fff; }
+.plan { position: relative; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 54px; }
+.plan > svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.lines { display: grid; align-content: space-between; gap: 8px; }
+.lines button { min-height: 50px; padding: 6px 12px; border: 1.5px solid #6f8df0; border-radius: 6px; background: transparent; color: #dce5ff; font: 15.5px var(--mono); text-align: left; white-space: nowrap; }
+.lines button:hover { background: var(--deep); }
+.lines button b { color: #fff; font-weight: 600; }
+.lines button[aria-pressed="true"] { border-color: #fff; background: #fff; color: var(--ink); }
+.lines button[aria-pressed="true"] b { padding: 2px 4px; border-radius: 3px; background: var(--pin); color: var(--ink); }
+.tower { display: grid; grid-template-rows: 150px 84px 98px; gap: 10px; }
+.zone { position: relative; border: 1.5px solid #a9bcff; border-radius: 6px; padding: 8px 12px; color: #fff; font-size: 14.5px; font-weight: 600; background: repeating-linear-gradient(0deg, transparent 0 13px, rgba(255, 255, 255, .16) 13px 14px) 0 34px / 100% calc(100% - 34px) no-repeat; transition: background-color .2s; }
+.zone.on { border-color: #fff; background-color: var(--deep); }
+.answer { min-height: 104px; margin-top: 18px; padding: 16px 18px; border-radius: 6px; background: #fff; color: var(--body); line-height: 1.5; }
+.answer h3 { margin-bottom: 4px; }
+.hundred { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 6px; }
+.hundred i { aspect-ratio: 1.35; border-radius: 4px; background: var(--c); }
+.hundred i.text { background: #fff; border: 1.5px solid #ccd4ea; }
+.legend { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 24px; font-size: 15px; line-height: 1.4; }
+.legend div { padding-top: 10px; border-top: 6px solid var(--c); }
+.legend b { display: block; color: var(--ink); font-size: 26px; letter-spacing: -0.03em; }
+.triple { display: grid; gap: 34px; }
+.triple > div { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: center; gap: 24px; }
+.triple .rail { position: relative; height: 54px; margin-right: 50px; background: linear-gradient(var(--line), var(--line)) 0 27px / 100% 2px no-repeat; }
+.triple .rail b { position: absolute; top: 18px; width: 20px; height: 20px; margin-left: -10px; border: 4px solid var(--old); border-radius: 50%; background: #fff; }
+.triple .rail b.mid { border-color: #7f97ea; background: #7f97ea; }
+.triple .rail b.new { border-color: var(--blue); background: var(--pin); }
+.triple .rail span { position: absolute; top: 40px; transform: translateX(-50%); font-size: 14.5px; }
+.triple .rail span.mid { top: -8px; }
+.triple .rail span.new { top: 17px; margin-left: 17px; transform: none; color: var(--ink); font-size: 18px; font-weight: 700; }
+.dots { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 26px; font-size: 15px; }
+.dots span::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 8px; border: 3px solid var(--old); border-radius: 50%; vertical-align: -1px; }
+.dots .mid::before { border-color: #7f97ea; background: #7f97ea; }
+.dots .new::before { border-color: var(--blue); background: var(--pin); }
+.band { margin-top: clamp(76px, 9vw, 116px); padding: 68px 0; background: #eef2ff; }
+.band section { padding-top: 0; }
+.cost { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
+.cost b { display: block; color: var(--blue); font-size: clamp(32px, 4.4vw, 48px); line-height: 1.15; letter-spacing: -0.04em; }
+@media (max-width: 980px) { .intro { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .legend, .cost { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hundred { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .triple > div { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .plan { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 26px; }
+  .lines button { padding: 6px 8px; font-size: 12.5px; }
+  .zone { padding: 8px; font-size: 13px; line-height: 1.25; }
+  .intro { padding-top: 34px; }
+}
+</style>
+</head>
+<body>
+<header class="site-nav"><div class="wrap">
+  <div class="crumbs"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a><span aria-hidden="true">/</span><a class="brand" href="#top">NumAnchor</a></div>
+  <nav aria-label="Page sections"><a href="#problem">Problem</a><a href="#zoom">How it works</a><a href="#place">Sense of place</a><a href="#results">Results</a><a href="#cost">Cost and limits</a><a href="#cite">Cite</a></nav>
+</div></header>
+
+<main id="top">
+  <div class="top"><div class="wrap intro">
+    <div>
+      <p class="venue">ICSE 2027, to appear</p>
+      <h1>NumAnchor</h1>
+    <p class="topic"><b>AI for</b> understanding machine code</p>
+      <p class="tagline">Showing AI models where the numbers in machine code point</p>
+      <p class="authors"><strong class="me">Kun Liu<sup>1</sup></strong><span>Keith Mitchell<sup>1</sup></span><span>Xin Hu<sup>1</sup></span><span>Jiangcheng Yu<sup>3</sup></span><span>Chenke Luo<sup>1</sup></span><span>Zhengming Ding<sup>1</sup></span><span>Haotian Zhang<sup>2</sup></span><span>Jiang Ming<sup>1</sup></span></p>
+      <p class="affiliations"><sup>1</sup>Tulane University &nbsp; <sup>2</sup>New Jersey Institute of Technology &nbsp; <sup>3</sup>Independent Researcher</p>
+      <div class="actions">
+        <a class="button primary" href="https://arxiv.org/abs/2610.29027">Paper</a>
+        <a class="button" href="https://github.com/Ryan-hub-bit/numAnchor27">Code</a>
+        <a class="button" href="https://zenodo.org/records/19748674">Data and models</a>
+        <a class="button" href="#cite">BibTeX</a>
+      </div>
+    </div>
+    <div>
+      <p class="probe-title">Pick a line. Where does its number point?</p>
+      <div class="plan" id="plan">
+        <div class="lines" id="lines" role="group" aria-label="Choose an instruction">
+          <button type="button">call <b>0x772e5</b></button>
+          <button type="button">jmp <b>0x3ccd4</b></button>
+          <button type="button">mov rax,[<b>0x4e33d0</b>]</button>
+          <button type="button">mov [rbp-<b>0x4d0</b>],rsi</button>
+          <button type="button">mov eax,<b>0x4d0</b></button>
+          <button type="button">mov [rax+<b>0x20</b>],rdx</button>
+        </div>
+        <div class="tower"><div class="zone" id="zone-code">Code</div><div class="zone" id="zone-data">Global data</div><div class="zone" id="zone-stack">Temporary memory</div></div>
+        <svg id="leader" aria-hidden="true"></svg>
+      </div>
+      <div class="answer" aria-live="polite"><h3 id="role"></h3><p id="detail"></p></div>
+    </div>
+  </div></div>
+
+  <div class="wrap">
+    <p class="caption">Instructions from the main function of openssl (Figure 1 in the paper). The pins show the region a number points to, not its exact spot.</p>
+
+    <section class="ai-for" aria-labelledby="ai-for">
+      <h2 id="ai-for"><b>AI for</b> understanding machine code</h2>
+      <div class="three">
+        <div><h3>The problem</h3><p>AI models read machine code like text, but they cannot tell what its numbers point to.</p></div>
+        <div><h3>What we give the AI</h3><p>Each number comes with its role and its position, so the model knows where it leads.</p></div>
+        <div><h3>What you get</h3><p>Models that are better at finding the same function in another build and at recovering data types.</p></div>
+      </div>
+    </section>
+
+    <section id="problem">
+      <h2>Almost half of what a model reads is numbers</h2>
+      <div class="two">
+        <p>Try the two lines with <code>0x4d0</code> above. In one, the number marks a slot in temporary memory. In the other, it is a plain value. The digits match, but the meaning does not.</p>
+        <p>Keeping raw numbers does not help, because addresses can change each time a program is built. Swapping them all for one placeholder does not help either, because the meaning is lost.</p>
+      </div>
+      <div class="figure hundred" id="hundred" role="img" aria-label="Of 100 instruction inputs, about 46 are numbers."></div>
+      <div class="legend" id="legend"></div>
+      <p class="caption">Each box is one in 100 instruction inputs from the StateFormer programs, rounded. White boxes are not numbers. In total, 45.7% are numbers. In a second collection, jTrans, it is 40.9%.</p>
+    </section>
+
+    <section id="zoom">
+      <h2>Every number gets a street address</h2>
+      <p class="lead">A standard analysis tool finds what each number refers to. NumAnchor then writes its position in three steps: which function, which block, which instruction. Here is one real jump, <code>jle 0x1185</code>, and the place it lands.</p>
+      <div class="figure" id="address"></div>
+      <p class="caption">Each position runs from 0 (start) to 1 (end) of the level above it. Both ends share the function position 0.27, so the jump stays inside one function. Block widths are illustrative.</p>
+      <div class="two">
+        <div><h3>The number becomes a short word</h3><p>Instead of a raw address, the model sees <code>addr</code>, <code>daddr</code> or <code>var</code>. Its vocabulary stays small, and the position travels alongside.</p></div>
+        <div><h3>The model keeps its own design</h3><p>The extra information is added just before the first layer. That is why the same method fits six different models.</p></div>
+      </div>
+    </section>
+
+    <section id="place">
+      <h2>The model now knows where it is</h2>
+      <p class="lead">We froze a trained model, PalmTree, and asked where an instruction sits, using only the model’s internal view of it.</p>
+      <div class="figure"><div class="dots"><span>Original</span><span class="mid">Generic number encoder</span><span class="new">NumAnchor</span></div><div class="triple" id="triple"></div></div>
+      <p class="caption">Correct answers (%), on a scale from 0 to 100. This shows that the added information survives training. It does not by itself show that the model learned new facts, so we also test real tasks.</p>
+    </section>
+  </div>
+
+  <div class="band"><div class="wrap"><section id="results">
+    <h2>Finding one function among 10,000</h2>
+    <p class="lead">Given a function, find the same one compiled in a different way. How often does the right answer come first?</p>
+    <div class="figure" id="slopes"></div>
+    <p class="caption">Right answer ranked first (%). Compare each model only with itself, because data and settings differ. jTrans-CLAP is our version of CLAP’s address handling, built on jTrans. BERT, not drawn, improved by about 21% in relative terms.</p>
+    <div class="two">
+      <div><h3>It also helps recover types</h3><p>Is a value an integer or a pointer? With the StateFormer model, the F1 score rose by 5.2, 3.6, 2.9 and 2.0 points at compiler optimization levels O0, O1, O2 and O3.</p></div>
+      <div><h3>Position matters more than labels</h3><p>For PalmTree, type labels alone add 2.6 points to the search result. The full design, with positions for code, data and temporary memory, adds 7.1.</p></div>
+    </div>
+  </section></div></div>
+
+  <div class="wrap">
+    <section id="cost">
+      <h2>Small cost, clear limits</h2>
+      <div class="cost"><div><b>+5.5%</b>model parameters</div><div><b>+2.3%</b>training time</div><div><b>+11.3%</b>peak training memory</div><div><b>7.5 ms</b>extra per function at most, approximately</div></div>
+      <p class="caption">The first three are for PalmTree.</p>
+      <p class="lead">We tested x86 programs only, not ARM or MIPS. NumAnchor also depends on the analysis tool. If the tool gets a function boundary wrong, or the program is heavily disguised, the positions can mislead the model. Part of the search gain may come from similar code layout between builds.</p>
+    </section>
+
+    <section id="cite">
+      <h2>Read it, run it, cite it</h2>
+      <p class="lead">Full title: <em>Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models</em>.</p>
+      <div class="cite"><button class="button" id="copy" type="button">Copy</button><pre id="bibtex">@inproceedings{NumAnchor,
+  author    = {Kun Liu and Keith Mitchell and Xin Hu and Jiangcheng Yu and
+               Chenke Luo and Zhengming Ding and Haotian Zhang and Jiang Ming},
+  title     = {{Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand
+               Representation in Assembly Language Models}},
+  booktitle = {Proceedings of the 49th IEEE/ACM International Conference on
+               Software Engineering (ICSE '27)},
+  year      = {2027}
+}</pre></div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a> · Tulane University · ICSE 2027</div></footer>
+
+<script src="../project-pages/page.js"></script>
+<script>
+// [zone or null, height of the pin inside the zone, meaning, detail]
+const numbers = [
+  ["code", .74, "Another function in the program", "NumAnchor writes <code>addr</code> and adds the position of the function, block and instruction it leads to."],
+  ["code", .42, "A place in the code", "NumAnchor writes <code>addr</code> and adds the position of the function, block and instruction it leads to."],
+  ["data", .66, "A piece of global data", "NumAnchor writes <code>daddr</code> and adds the data section and the position inside it."],
+  ["stack", .66, "A slot in temporary memory", "NumAnchor writes <code>var</code> and adds its distance from the frame base, so two uses of one slot match."],
+  [null, 0, "Just a value", "It points nowhere. NumAnchor writes <code>imm</code> and adds no position."],
+  [null, 0, "Unknown until the program runs", "The base address is missing from the file. NumAnchor writes <code>num</code> and does not guess."],
+];
+let picked = 3;
+function drawLeader() {
+  const frame = byId("plan").getBoundingClientRect(), [zone, depth] = numbers[picked];
+  const from = byId("lines").children[picked].getBoundingClientRect();
+  const x1 = from.right - frame.left, y1 = from.top - frame.top + from.height / 2;
+  let s;
+  if (zone) {
+    const to = byId(`zone-${zone}`).getBoundingClientRect();
+    const x2 = to.left - frame.left + to.width * .62, y2 = to.top - frame.top + to.height * depth, mid = (x1 + to.left - frame.left) / 2;
+    s = `<path d="M${x1} ${y1}H${mid}V${y2}H${x2}" fill="none" stroke="#ffd84d" stroke-width="3" stroke-linejoin="round"/><circle cx="${x2}" cy="${y2}" r="17" fill="#ffd84d" opacity=".3"/><circle cx="${x2}" cy="${y2}" r="9" fill="#ffd84d" stroke="#fff" stroke-width="3"/>`;
+  } else {
+    s = `<path d="M${x1} ${y1}h11" stroke="#ffd84d" stroke-width="3"/><path d="M${x1 + 11} ${y1 - 9}v18" stroke="#ffd84d" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  byId("leader").innerHTML = s;
+}
+makeSwitch("lines", (i) => {
+  picked = i;
+  ["code", "data", "stack"].forEach((z) => byId(`zone-${z}`).classList.toggle("on", numbers[i][0] === z));
+  byId("role").textContent = numbers[i][2];
+  byId("detail").innerHTML = numbers[i][3];
+  drawLeader();
+}, 3);
+new ResizeObserver(drawLeader).observe(byId("plan"));
+document.fonts.ready.then(drawLeader);
+
+const mix = [["Places in code", 14.41, 14, "#1c45d6"], ["Global data", 4.87, 5, "#00a1c9"], ["Temporary memory", 12.47, 13, "#ffc400"], ["Plain values", 12.11, 12, "#f2715a"], ["Other numbers", 1.87, 2, "#7d6be0"]];
+byId("hundred").innerHTML = mix.map(([, , n, c]) => `<i style="--c:${c}"></i>`.repeat(n)).join("") + '<i class="text"></i>'.repeat(54);
+byId("legend").innerHTML = mix.map(([name, v, , c]) => `<div style="--c:${c}"><b>${v.toFixed(1)}%</b>${name}</div>`).join("");
+
+// Three levels of zoom: program, function, block.
+drawToFit("address", (W) => {
+  const small = W < 640, H = 500, B = "#1c45d6", soft = "#e6ecff", h = 54;
+  const y = [44, 200, 356];
+  const fx = W * .27, fw = small ? 24 : 40;
+  const label = (row, text) => `<text x="0" y="${y[row] - 14}" font-size="${small ? 14 : 16}" font-weight="600" fill="#10183a">${text}</text>`;
+  const zoom = (a, b, r) => `<path d="M${a} ${y[r] + h}L${b} ${y[r] + h}L${W} ${y[r + 1]}L0 ${y[r + 1]}Z" fill="${B}" opacity=".07"/>`;
+  let s = zoom(fx, fx + fw, 0);
+  s += label(0, "The whole program") + `<rect y="${y[0]}" width="${W}" height="${h}" rx="6" fill="${soft}"/>`;
+  for (let x = 0; x < W - 6; x += small ? 24 : 40) s += `<rect x="${x + 3}" y="${y[0] + 9}" width="${(small ? 24 : 40) - 6}" height="${h - 18}" rx="3" fill="#b9c8fa"/>`;
+  s += `<rect x="${fx}" y="${y[0]}" width="${fw}" height="${h}" rx="5" fill="${B}"/><text x="${small ? W : fx + fw + 10}" y="${y[0] - 14}" text-anchor="${small ? "end" : "start"}" font-size="${small ? 14 : 16}" font-weight="700" fill="${B}">${small ? "Function position 0.27" : "Function position 0.27"}</text>`;
+  // Blocks of the function: the first holds the jump, and the one at 0.44 holds the target.
+  const blocks = [[0, .24], [.24, .44], [.44, .7], [.7, 1]];
+  const gap = 6;
+  s += label(1, "Inside that function");
+  blocks.forEach(([a, b], i) => { s += `<rect x="${a * W + (i ? gap / 2 : 0)}" y="${y[1]}" width="${(b - a) * W - gap}" height="${h}" rx="6" fill="${i === 0 ? B : i === 2 ? "#ffd84d" : "#d3ddfb"}"/>`; });
+  s += `<text x="14" y="${y[1] + 33}" font-size="${small ? 14 : 17}" font-weight="700" fill="#fff">${small ? "0.00" : "Block position 0.00"}</text><text x="${.44 * W + 16}" y="${y[1] + 33}" font-size="${small ? 14 : 17}" font-weight="700" fill="#10183a">${small ? "0.44" : "Block position 0.44"}</text>`;
+  const half = W / 2 - (small ? 8 : 20), x2 = W - half;
+  s += `<path d="M0 ${y[1] + h}H${.24 * W - gap}L${half} ${y[2]}H0Z" fill="${B}" opacity=".09"/><path d="M${.44 * W} ${y[1] + h}H${.7 * W - gap}L${W} ${y[2]}H${x2}Z" fill="#ffd84d" opacity=".3"/>`;
+  const cells = (x, on, color, ink) => { const n = 5, w = half / n; return Array.from({ length: n }, (_, i) => `<rect x="${x + i * w + 2}" y="${y[2]}" width="${w - 4}" height="${h}" rx="5" fill="${i === on ? color : "#e9edf9"}"/>`).join(""); };
+  s += cells(0, 4, B) + cells(x2, 0, "#ffd84d");
+  const from = half * .9, to = x2 + half * .1;
+  s += `<path d="M${from} ${y[2] + h + 4}C${from} ${y[2] + h + 46} ${to} ${y[2] + h + 46} ${to} ${y[2] + h + 9}" fill="none" stroke="#10183a" stroke-width="3" marker-end="url(#tip)"/>`;
+  s += `<text x="0" y="${y[2] + h + 28}" font-size="${small ? 14 : 17}" font-weight="700" fill="#10183a">${small ? "Jump" : "The jump, at 0x1176"}</text><text x="0" y="${y[2] + h + 50}" font-size="${small ? 13 : 16}" fill="#3e4663">${small ? "0.92" : "Instruction position 0.92"}</text>`;
+  s += `<text x="${W}" y="${y[2] + h + 28}" text-anchor="end" font-size="${small ? 14 : 17}" font-weight="700" fill="#10183a">${small ? "Target" : "Its target, at 0x1185"}</text><text x="${W}" y="${y[2] + h + 50}" text-anchor="end" font-size="${small ? 13 : 16}" fill="#3e4663">${small ? "0.00" : "Instruction position 0.00"}</text>`;
+  return `<svg width="${W}" height="${H}" role="img" aria-label="The jump at 0x1176 has position 0.27, 0.00, 0.92. Its target at 0x1185 has position 0.27, 0.44, 0.00."><defs><marker id="tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#10183a"/></marker></defs>${s}</svg>`;
+});
+
+byId("triple").innerHTML = [["Where in the program?", 28.3, 83.0, 91.3], ["Where in the function?", 30.1, 31.2, 95.7], ["Where in the block?", 42.6, 44.1, 98.7]].map(([name, a, b, c]) => `
+  <div><h3>${name}</h3><div class="rail"><b style="left:${a}%"></b><b class="mid" style="left:${b}%"></b><b class="new" style="left:${c}%"></b><span style="left:${a}%">${a.toFixed(1)}</span><span class="mid" style="left:${b}%">${b.toFixed(1)}</span><span class="new" style="left:${c}%">${c.toFixed(1)}</span></div></div>`).join("");
+
+// Four small slope charts on one scale.
+const models = [["PalmTree", 20.3, 27.4], ["TREX", 28, 31], ["jTrans-CLAP", 49.5, 60.7], ["jTrans", 53.7, 61.9]];
+drawToFit("slopes", (W) => {
+  const small = W < 760, cols = small ? 2 : 4, cw = W / cols, ch = 300, H = ch * (4 / cols);
+  let s = "";
+  models.forEach(([name, a, b], i) => {
+    const x = (i % cols) * cw, top = Math.floor(i / cols) * ch, floor = top + 262, Y = (v) => floor - v * 2.75;
+    const xa = x + cw * .2, xb = x + cw * .74, digits = name === "TREX" ? 0 : 1;
+    s += `<text x="${x + cw * .47}" y="${top + 22}" text-anchor="middle" font-size="18" font-weight="600" fill="#10183a">${name}</text><path d="M${xa} ${floor}V${Y(a)}L${xb} ${Y(b)}V${floor}Z" fill="#1c45d6" opacity=".14"/><line x1="${x + cw * .08}" x2="${x + cw * .88}" y1="${floor}" y2="${floor}" stroke="#aebbe4" stroke-width="2"/><line x1="${xa}" y1="${Y(a)}" x2="${xb}" y2="${Y(b)}" stroke="#1c45d6" stroke-width="5"/><circle cx="${xa}" cy="${Y(a)}" r="9" fill="#fff" stroke="#8b94b3" stroke-width="4"/><circle cx="${xb}" cy="${Y(b)}" r="11" fill="#ffd84d" stroke="#1c45d6" stroke-width="4"/><text x="${xa}" y="${Y(a) - 18}" text-anchor="middle" font-size="17" fill="#3e4663">${a.toFixed(digits)}</text><text x="${xb}" y="${Y(b) - 20}" text-anchor="middle" font-size="${small ? 22 : 26}" font-weight="700" fill="#10183a">${b.toFixed(digits)}</text><text x="${xa}" y="${floor + 23}" text-anchor="middle" font-size="14" fill="#3e4663">Before</text><text x="${xb}" y="${floor + 23}" text-anchor="middle" font-size="14" fill="#3e4663">${small ? "After" : "NumAnchor"}</text>`;
+  });
+  return `<svg width="${W}" height="${H}" role="img" aria-label="${models.map(([n, a, b]) => `${n}: ${a} to ${b}`).join("; ")}">${s}</svg>`;
+});
+</script>
+</body>
+</html>
