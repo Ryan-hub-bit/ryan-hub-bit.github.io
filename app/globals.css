@@ -730,7 +730,7 @@ body:has(.image-dialog[open]) { overflow: hidden; }
   vertical-align: baseline;
 }
 
-/* One line under the title: the badge, if any, then the links. */
+/* One line under the title: the links, then the badge, if any. */
 #publications .publication { margin-bottom: 18px; }
 #publications .paper-details h3 { font-size: 15px; font-weight: 600; }
 #publications .paper-details .paper-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-bottom: 4px; }
