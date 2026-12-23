@@ -206,9 +206,9 @@ const cities = {
 const streets = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [6, 8], [7, 9], [8, 9]];
 const acts = [
   { name: "A map with gaps", seconds: 5.5, reached: 0, title: "The program map is incomplete", text: "Each dot is a small piece of code, and each line is a way to get to the next one. But this call does not say where it goes. The marked places are all possible, and the map cannot tell which one is right." },
-  { name: "Message passing", seconds: 6, reached: 1, title: "GNN message passing: clues travel one step at a time", text: "In a graph neural network (GNN), each piece of code passes its clues to its neighbors, round by round. The call and every possible target do this together. After four rounds, the call and its real target still have not heard from each other." },
-  { name: "Add the code hub", seconds: 5, reached: 2, title: "A code hub joins the places that matter", text: "The code hub works like an airport. The call and all possible targets send their clues there, so they meet at once. The long trip becomes two steps." },
-  { name: "Add the data hub", seconds: 5, reached: 3, title: "A data hub brings in the evidence", text: "Pieces of data near those places send their clues to a second hub, which passes them on to the code hub. This helps even when a link between code and data is missing." },
+  { name: "Message passing", seconds: 6, reached: 1, title: "GNN message passing: clues travel one step at a time", text: "In a graph neural network (GNN), each piece of code passes its clues to its neighbors, round by round. The call and every possible target do this together. After four rounds, the call has still not heard from any of them." },
+  { name: "Add the code hub", seconds: 5, reached: 2, title: "A code hub joins the places that matter", text: "The code hub works like an airport. The call and all possible targets send their clues there, so they meet at once. The long trip becomes two steps. But which target is the right one?" },
+  { name: "Add the data hub", seconds: 6.5, reached: 3, title: "A data hub brings the evidence that reveals the real target", text: "Pieces of data near those places send their clues to a second hub, which passes them on to the code hub. With this evidence, one possible target stands out as the real one." },
   { name: "Share one model", seconds: 5.5, reached: 4, title: "One model learns four kinds of jumps", text: "Calls, tail calls and returns travel through the same hubs. Jump tables stay inside one function and keep their own short route. Learning them together makes each one better." },
 ];
 // act is -1 for the incomplete map, and then counts the ways to complete it.
@@ -248,8 +248,8 @@ function buildCity(W) {
     return steps;
   };
   const target = 9 * plan.blocks, others = [5, 7, 8].map((d) => d * plan.blocks), steps = stepsFrom([0]);
-  // Who sends clues, in which color, and how far each block is from them.
-  const senders = [["#dfe2ff", stepsFrom(others)], ["#7be0b5", stepsFrom([target])], ["#ff8a6b", steps]];
+  // Who sends clues, in which color, and how far each block is from them. Nothing gives away the real target yet.
+  const senders = [["#dfe2ff", stepsFrom([...others, target])], ["#ff8a6b", steps]];
   return { ...plan, nodes, edges, steps, senders, target, others };
 }
 
@@ -276,7 +276,9 @@ const drawMap = drawToFit("map", (W) => {
     const dx = data.x - x * W, dy = data.y - y * H, l = Math.hypot(dx, dy);
     return { x: x * W + dx / l * (c.radius + 14), y: y * H + dy / l * (c.radius + 14) };
   });
-  const senders = [[0, "#ff8a6b", -46], ...c.others.map((i) => [i, "#dfe2ff", -24]), [c.target, "#7be0b5", -46]];
+  const senders = [[0, "#ff8a6b", -46], ...c.others.map((i) => [i, "#dfe2ff", -24]), [c.target, "#dfe2ff", -46]];
+  // The data hub reveals which possible target is the real one.
+  const reveal = 4.7;
 
   if (act >= 2) {
     s += `<circle class="${first(2, "fade")}" ${css(.6)} cx="${data.x}" cy="${data.y}" r="${tall ? 90 : 130}" fill="url(#glow-data)"/>`;
@@ -291,11 +293,12 @@ const drawMap = drawToFit("map", (W) => {
   if (act >= 1) {
     s += `<circle class="${first(1, "fade")}" ${css(.6)} cx="${code.x}" cy="${code.y}" r="${tall ? 100 : 150}" fill="url(#glow-code)"/>`;
     senders.forEach(([i, color, bend]) => {
-      const main = i === 0 || i === c.target;
+      const main = i === 0;
       s += road(curve(P(i), code, bend), main ? "#ffd166" : "#b8995a", main ? 6 : 3, .9, act === 1, act === 3 ? .35 : 1);
       if (act === 1) balls += ball(curve(P(i), code, bend), color, 1.8, 1);
     });
-    if (act === 1) balls += ring(code, "#fff", 2.7) + ring(code, "#ffd166", 3) + ball(curve(code, P(c.target), -46), "#ff8a6b", 3.1, .9, fat * 1.2) + ball(curve(code, P(0), -46), "#7be0b5", 3.1, .9, fat * 1.2) + ring(P(c.target), "#ff8a6b", 3.95) + ring(P(0), "#7be0b5", 3.95);
+    if (act === 1) balls += ring(code, "#fff", 2.7) + ring(code, "#ffd166", 3) + senders.map(([i, , bend]) => ball(curve(code, P(i), bend), i ? "#ff8a6b" : "#dfe2ff", 3.1, .9) + ring(P(i), i ? "#ff8a6b" : "#dfe2ff", 3.95)).join("");
+    if (act === 2) s += road(curve(code, P(c.target), -46), "#7be0b5", 7, reveal - .8, true);
   }
 
   // Blocks of code. In the first step, clues from the call and from every possible target spread at the same time.
@@ -353,8 +356,10 @@ const drawMap = drawToFit("map", (W) => {
       places += words(tall ? ["GNN", "message", "passing"] : ["GNN message passing"], H * (tall ? .33 : .47), ts, "#fff");
       places += `<g class="pop" ${css(4.3)}>${words(tall ? ["Too far", "to reach"] : ["Too far to reach"], H * (tall ? .5 : .47) + (tall ? 0 : ts * 1.6), ts * 1.2, "#ff8a6b")}</g>`;
     }
-    c.others.forEach((i, k) => { places += `<circle cx="${P(i).x}" cy="${P(i).y}" r="11" fill="#14152d" stroke="#dfe2ff" stroke-width="4"/>` + (act < 2 && (!tall || !k) ? name(P(i).x, P(i).y + (P(i).y < H / 2 ? -30 : 44), "#dfe2ff", "Possible target") : ""); });
-    places += place(P(0), "#ff8a6b", "This call", tall ? 42 : -32) + place(P(c.target), "#7be0b5", "Real target", tall ? -28 : 44);
+    [...c.others, c.target].forEach((i, k) => { places += `<g class="${act === 2 && i === c.target ? "out" : ""}" ${css(reveal - .2)}><circle cx="${P(i).x}" cy="${P(i).y}" r="11" fill="#14152d" stroke="#dfe2ff" stroke-width="4"/>` + (!tall || !k || i === c.target ? name(P(i).x, P(i).y + (tall && i === c.target ? -28 : P(i).y < H / 2 ? -30 : 44), "#dfe2ff", "Possible target") : "") + "</g>"; });
+    places += place(P(0), "#ff8a6b", "This call", tall ? 42 : -32);
+    if (act === 2) places += `<g class="pop" ${css(reveal)}>${place(P(c.target), "#7be0b5", "Real target", tall ? -28 : P(c.target).y < H / 2 ? -30 : 44)}</g>`;
+    if (act === 2) balls += ring(P(c.target), "#7be0b5", reveal);
   }
   s += places;
 
@@ -368,12 +373,12 @@ const drawMap = drawToFit("map", (W) => {
   if (act >= 2) s += hub(data, "#7cc8ff", "Data", 2);
 
   // What this step achieves, in one line.
-  const by = H + 16, far = c.steps[c.target], big = tall ? 21 : 30, text = (x, t, fill) => `<text x="${x}" y="${by + bar / 2 + 6}" font-size="${tall ? 14 : 18}" font-weight="600" fill="${fill}">${t}</text>`;
+  const by = H + 16, far = Math.min(...[...c.others, c.target].map((i) => c.steps[i])), big = tall ? 21 : 30, text = (x, t, fill) => `<text x="${x}" y="${by + bar / 2 + 6}" font-size="${tall ? 14 : 18}" font-weight="600" fill="${fill}">${t}</text>`;
   const readout = (what, values, d, t, color) => `<rect y="${by}" width="${W}" height="${bar}" rx="14" fill="${color || "#1d1f3e"}"/>${text(20, what, color ? "#14152d" : "#cfd1e6")}` + counter(W - 20 - values[0].length * big * .6, by + bar / 2 + big * .34, values, big, { style: `--d:${d}s;--t:${t}s`, fill: color ? "#14152d" : "#ffb39c" });
   const pad = (n, unit) => `${String(n).padStart(2)} ${unit}`;
   if (act < 0) s += readout("Where does this call go?", ["?"], 0, 1);
-  if (act === 0) s += readout(tall ? "Clues have traveled" : `Clues have traveled. The real target is ${far} steps away.`, [0, 1, 2, 3, 4].map((n) => tall ? `${n} of ${far}` : pad(n, "steps")), .3, 3.7);
-  if (act === 1) s += readout(tall ? "Call to real target" : "From the call to its real target", [far, 9, 6, 4, 2].map((n) => pad(n, "steps")), 2.6, 1.2, "#ffd166");
+  if (act === 0) s += readout(tall ? "Clues have traveled" : `Clues have traveled. Even the nearest possible target is ${far} steps away.`, [0, 1, 2, 3, 4].map((n) => tall ? `${n} of ${far}` : pad(n, "steps")), .3, 3.7);
+  if (act === 1) s += readout(tall ? "Call to nearest target" : "From the call to the nearest possible target", [far, 9, 6, 4, 2].map((n) => pad(n, "steps")), 2.6, 1.2, "#ffd166");
   if (act === 2) s += readout(tall ? "Data clues collected" : "Clues collected from nearby data", Array.from({ length: 11 }, (_, n) => pad(n, "")), 2.2, 1.6, "#7cc8ff");
   if (act === 3) [["call", "Calls"], ["tail", "Tail calls"], ["return", "Returns"], ["table", "Jump tables"]].forEach(([key, word], i) => {
     const w = (W - 3 * 8) / 4, x = i * (w + 8), t = `<text x="${x + w / 2}" y="${by + bar / 2 + 6}" text-anchor="middle" font-size="${tall ? Math.min(12.5, W * .035) : 18}" font-weight="700"`;
