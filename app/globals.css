@@ -730,11 +730,11 @@ body:has(.image-dialog[open]) { overflow: hidden; }
   vertical-align: baseline;
 }
 
-/* One line under each first-author paper: its topic, then its links. */
+/* One line under the title: the badge, if any, then the links. */
 #publications .publication { margin-bottom: 18px; }
 #publications .paper-details h3 { font-size: 15px; font-weight: 600; }
-#publications .paper-details .paper-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-top: 4px; }
-.paper-links strong { color: var(--heading); }
+#publications .paper-details .paper-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin-bottom: 4px; }
+.paper-links .artifact-badge { margin: 0; }
 .paper-links a { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; }
 .paper-links a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 .paper-links svg { width: 14px; height: 14px; }
@@ -859,7 +859,6 @@ footer p { margin: 0; }
   .photo-gallery-dialog .image-dialog-toolbar { flex-wrap: nowrap; }
   .photo-gallery-dialog .image-dialog-title { flex-basis: auto; }
   .photo-gallery-grid { gap: 8px; padding: 10px; }
-  .paper-links strong { flex-basis: 100%; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 0; }
   footer { gap: 12px; }
 }
