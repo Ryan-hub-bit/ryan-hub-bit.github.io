@@ -222,7 +222,7 @@ const drawPlan = drawToFit("plan", (W) => {
     s += text(x, before);
     s += `<g class="${act === 1 || act === 2 ? "pop" : twin ? "pop" : ""}" ${delay(act === 0 ? 1.2 : .3 + i * (act === 2 ? .45 : .18))}><rect x="${nx - 2}" y="${ty - mono - 1}" width="${nw + 4}" height="${mono + 8}" rx="3" fill="${back}"/>${text(nx, shown, 'font-weight="600"')}</g>`;
     const swap = act === 1 || act === 2, wait = .2 + i * (act === 2 ? .45 : .18);
-    if (after) s += text(nx + nw + 2, after, swap ? `class="fade" ${delay(wait + .1)}` : "");
+    if (after) s += `<g class="${swap ? "fade" : ""}" ${delay(wait + .2)}>${text(nx + nw + 2, after)}</g>`;
     // The word it replaces stays until the new one appears.
     if (swap) {
       const old = act === 1 ? number : "&lt;value&gt;", ow = (act === 1 ? number.length : 7) * cw;
