@@ -25,18 +25,6 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
 .intro .button.primary { border-color: var(--pin); }
 .intro :focus-visible { outline-color: var(--pin); }
 #numbers { padding-bottom: 44px; --p-bg: #10183a; --p-ink: #fff; --p-body: #e1e8ff; --p-soft: #5b7cf0; --p-mark: #ffd84d; }
-.roll { animation: roll var(--t) both; }
-.slide { animation: slide var(--t) both; }
-.spin { animation: spin 1s cubic-bezier(.3, .1, .2, 1) both; animation-delay: var(--d, 0s); }
-.fly { animation: fly 1s cubic-bezier(.45, 0, .3, 1) both; animation-delay: var(--d, 0s); }
-.ring { transform-box: fill-box; transform-origin: center; opacity: 0; animation: ring .8s ease-out; animation-delay: var(--d, 0s); }
-.glow { animation: glow 1s ease-in-out infinite alternate; }
-@keyframes roll { 0%, 16% { transform: translateY(0); } 30%, 50% { transform: translateY(var(--one)); } 64%, 100% { transform: translateY(var(--two)); } }
-@keyframes slide { 0%, 14% { transform: translateX(0); } 32%, 48% { transform: translateX(var(--one)); } 66%, 100% { transform: translateX(var(--two)); } }
-@keyframes spin { from { transform: translateY(0); } }
-@keyframes fly { from { transform: translate(var(--x), var(--y)); } 45% { transform: translate(calc(var(--x) * .5), calc(var(--y) * .5 - 46px)) scale(1.12); } }
-@keyframes ring { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(2.6); } }
-@keyframes glow { from { stroke-opacity: .25; } }
 .hundred { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 6px; }
 .hundred i { aspect-ratio: 1.35; border-radius: 4px; background: var(--c); }
 .hundred i.text { background: #fff; border: 1.5px solid #ccd4ea; }
@@ -201,14 +189,9 @@ const drawPlan = drawToFit("plan", (W) => {
   const map = small ? { x: 0, y: card.h + 26, w: W, h: 262 } : { x: card.w + 70, y: 0, w: W - card.w - 70, h: card.h };
   const H = small ? map.y + map.h : card.h;
   const css = (o) => `style="${Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(";")}"`;
-  const word = (x, y, t, size, fill = "#10183a", extra = "") => `<text x="${x}" y="${y}" font-size="${size}" textLength="${t.length * size * .6}" style="font-family:var(--mono)" font-weight="600" fill="${fill}" xml:space="preserve" ${extra}>${t}</text>`;
+  const word = (x, y, t, size, fill = "#10183a") => monoText(x, y, t, size, fill);
+  const rolling = { cls: "roll", style: `--t:${time}s` };
   const label = (x, y, t, size = small ? 13 : 15, fill = "#fff", anchor = "start") => `<text x="${x}" y="${y}" font-size="${size}" font-weight="600" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
-  let clips = 0;
-  // A counter: its values stand below each other behind a small window, and the column moves up.
-  const counter = (x, y, values, size, cls, vars, fill) => {
-    const id = `window-${clips++}`, high = size * 1.5, width = Math.max(...values.map((v) => v.length)) * size * .6;
-    return `<clipPath id="${id}"><rect x="${x - 1}" y="${y - size * 1.08}" width="${width + 2}" height="${size * 1.42}"/></clipPath><g clip-path="url(#${id})"><g class="${cls}" style="transform:translateY(${-high * (values.length - 1)}px);--one:${-high}px;--two:${-high * 2}px;--t:${time}s;${vars || ""}">${values.map((v, i) => word(x, y + i * high, v, size, fill)).join("")}</g></g>`;
-  };
   let s = "";
 
   // The code.
@@ -225,14 +208,14 @@ const drawPlan = drawToFit("plan", (W) => {
     // In the last step, the jump's number and the line it points to share one position.
     const match = act === 3 && (role === "addr" || i === 4);
     if (match) s += `<rect class="glow" x="6" y="${y + 3}" width="${card.w - 12}" height="${rh - 6}" rx="7" fill="#e3f7ff" stroke="#1c9fd0" stroke-width="3"/>`;
-    s += moving ? counter(pad, mid, moved(address), mono * .82, "roll", "", "#8b94b3") : word(pad, mid, address, mono * .82, "#8b94b3");
+    s += moving ? counter(pad, mid, moved(address), mono * .82, { ...rolling, fill: "#8b94b3" }) : word(pad, mid, address, mono * .82, "#8b94b3");
     s += word(codeX, mid, before, mono);
     const nx = codeX + before.length * cw;
     const shown = act === 0 ? number : role, room = (act === 0 && code ? 8 : shown.length) * cw;
     const d = .2 + spots.length * .75;
     spots.push({ x: nx, y: mid, number, role, d, i });
     const back = (w, fill) => `<rect x="${nx - 3}" y="${mid - mono - 1}" width="${w + 6}" height="${mono + 9}" rx="4" fill="${fill}"/>`;
-    if (act === 0) s += back(room, code ? "#ffd3c9" : "#e6ecff") + (code ? counter(nx, mid, moved(number), mono, "roll", "") : word(nx, mid, number, mono));
+    if (act === 0) s += back(room, code ? "#ffd3c9" : "#e6ecff") + (code ? counter(nx, mid, moved(number), mono, { ...rolling, fill: "#10183a" }) : word(nx, mid, number, mono));
     else s += `<g class="${act === 1 ? "pop" : ""}" ${css({ d: `${d + .5}s` })}>${back(room, roles[role])}${word(nx, mid, role, mono)}</g>`;
     s += word(nx + room + 3, mid, after, mono);
     // The positions, once they are known.
@@ -265,10 +248,10 @@ const drawPlan = drawToFit("plan", (W) => {
     const ry = ty + th + (small ? 42 : 54), rest = my + mh - ry, big = small ? 25 : 38;
     const row = (y, h, name, body, on) => `<rect x="${mx}" y="${y}" width="${mw}" height="${h}" rx="8" fill="${on ? "#ffd84d" : "#10226f"}"/>${label(mx + 16, y + h / 2 + 5, name, small ? 13 : 16, on ? "#10183a" : "#dfe7ff")}${body}`;
     const rx = mx + mw - 16 - 8 * big * .6;
-    if (act === 0) s += row(ry, rest, small ? "The model reads" : "What the model reads", counter(rx, ry + rest / 2 + big * .35, moved("0x1185"), big, "roll", "", "#ffb3a3"));
+    if (act === 0) s += row(ry, rest, small ? "The model reads" : "What the model reads", counter(rx, ry + rest / 2 + big * .35, moved("0x1185"), big, { ...rolling, fill: "#ffb3a3" }));
     else {
       const h = (rest - 10) / 2, b2 = small ? 19 : 27, t = "0.27 0.44 0.00";
-      s += row(ry, h, "Raw number", counter(mx + mw - 16 - 8 * b2 * .6, ry + h / 2 + b2 * .35, moved("0x1185"), b2, "roll", "", "#ffb3a3"));
+      s += row(ry, h, "Raw number", counter(mx + mw - 16 - 8 * b2 * .6, ry + h / 2 + b2 * .35, moved("0x1185"), b2, { ...rolling, fill: "#ffb3a3" }));
       s += row(ry + h + 10, h, "Position", anchor(mx + (small ? 86 : 104), ry + h * 1.5 + 10 + (small ? 10 : 14), "#10183a", small ? .7 : .95) + word(mx + mw - 16 - t.length * b2 * .6, ry + h * 1.5 + 10 + b2 * .35, t, b2), true);
     }
   }
@@ -312,7 +295,7 @@ const drawPlan = drawToFit("plan", (W) => {
       // A marker runs along the bar while the counter turns.
       const from = k === 2 ? mw * .5 : -(a - mx) - 1;
       s += `<g class="fly" ${css({ d: `${d + .1}s`, x: `${from}px`, y: "0px" })}><g class="fade" ${css({ d: `${d}s` })}><path d="M${a + 2} ${y - 5}V${y + h + 5}" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g>`;
-      s += `<g class="fade" ${css({ d: `${d}s` })}>${counter(mx + mw - 4 * size * .6, y - 8, count, size, "spin", `--d:${d + .1}s`, "#ffd84d")}</g>`;
+      s += `<g class="fade" ${css({ d: `${d}s` })}>${counter(mx + mw - 4 * size * .6, y - 8, count, size, { style: `--d:${d + .1}s`, fill: "#ffd84d" })}</g>`;
     });
     // The finished position travels back into the code.
     const p = spots.addr, sx = mx + mw / 2, sy = my + mh - 20;

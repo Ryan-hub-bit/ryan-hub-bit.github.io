@@ -51,19 +51,16 @@ section { padding-top: clamp(76px, 9vw, 116px); }
 
 /* An animation that plays by itself, with its buttons, its steps, a text for each step and the scores so far */
 .player-bar { display: flex; align-items: center; gap: 14px 28px; margin-bottom: 22px; }
-.player-buttons { display: flex; flex: none; gap: 8px; }
-.player-buttons button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 16px; border: 2px solid var(--p-soft); border-radius: 10px; background: transparent; color: var(--p-ink); font-size: 16px; font-weight: 700; }
-.player-buttons button:hover { border-color: var(--p-ink); }
-.player-buttons .player-toggle { width: 118px; border-color: var(--p-mark); background: var(--p-mark); color: #10183a; }
-.player-buttons button::before, .player-next::after { content: ""; flex: none; width: 11px; height: 13px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.player-back::before { transform: scaleX(-1); }
-.player-buttons .player-next::before { content: none; }
-.player-buttons .is-playing::before { width: 12px; clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+.player-toggle { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 9px; width: 124px; min-height: 54px; border: 0; border-radius: 10px; background: var(--p-mark); color: #10183a; font-size: 17px; font-weight: 700; }
+.player-toggle:hover { filter: brightness(1.08); }
+.player-toggle::before { content: ""; flex: none; width: 12px; height: 14px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.player-toggle.is-playing::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
 .chapters { display: grid; flex: 1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-.chapters button { position: relative; align-self: start; min-height: 44px; padding: 12px 0 4px; border: 0; background: linear-gradient(var(--p-soft), var(--p-soft)) 0 4px / 100% 4px no-repeat; color: var(--p-body); font-size: 15px; font-weight: 600; line-height: 1.3; text-align: left; }
-.chapters i { position: absolute; top: 4px; left: 0; width: 0; height: 4px; background: var(--p-mark); }
-.chapters span { opacity: .8; }
-.chapters [aria-current="step"] span { color: var(--p-ink); opacity: 1; }
+.chapters button { position: relative; min-height: 54px; padding: 8px 14px 12px; overflow: hidden; border: 1.5px solid var(--p-soft); border-radius: 10px; background: transparent; color: var(--p-body); font-size: 15.5px; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; transition: background .2s, border-color .2s; }
+.chapters button:hover { border-color: var(--p-ink); background: color-mix(in srgb, var(--p-soft) 45%, transparent); color: var(--p-ink); }
+.chapters button::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: var(--p-soft); }
+.chapters i { position: absolute; z-index: 1; bottom: 0; left: 0; width: 0; height: 5px; background: var(--p-mark); }
+.chapters [aria-current="step"] { border-color: var(--p-mark); background: color-mix(in srgb, var(--p-soft) 45%, transparent); color: var(--p-ink); }
 .player-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 18px 56px; margin-top: 20px; }
 .player-text { display: grid; max-width: 42em; }
 .player-text > div { grid-area: 1 / 1; visibility: hidden; }
@@ -87,6 +84,25 @@ section { padding-top: clamp(76px, 9vw, 116px); }
 .out { opacity: 0; animation: out .4s both; }
 .pulse { stroke-dasharray: 5 200; stroke-dashoffset: 5; animation: pulse 2s linear infinite both; }
 .draw, .fade, .pop, .out, .pulse { animation-delay: var(--d, 0s); }
+.ball { stroke-dasharray: .01 300; stroke-linecap: round; animation: ball var(--t, 1s) linear both; animation-delay: var(--d, 0s); }
+@keyframes ball { 0% { stroke-dashoffset: 0; opacity: 0; } 8%, 92% { opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+.ball { stroke-dashoffset: -100; opacity: 0; }
+.roll { animation: roll var(--t) both; }
+.slide { animation: slide var(--t) both; }
+.spin { animation: spin var(--t, 1s) cubic-bezier(.3, .1, .2, 1) both; animation-delay: var(--d, 0s); }
+.fly { animation: fly 1s cubic-bezier(.45, 0, .3, 1) both; animation-delay: var(--d, 0s); }
+.ring { transform-box: fill-box; transform-origin: center; opacity: 0; animation: ring .8s ease-out; animation-delay: var(--d, 0s); }
+.glow { animation: glow 1s ease-in-out infinite alternate; }
+@keyframes roll { 0%, 16% { transform: translateY(0); } 30%, 50% { transform: translateY(var(--one)); } 64%, 100% { transform: translateY(var(--two)); } }
+@keyframes slide { 0%, 14% { transform: translateX(0); } 32%, 48% { transform: translateX(var(--one)); } 66%, 100% { transform: translateX(var(--two)); } }
+@keyframes spin { from { transform: translateY(0); } }
+@keyframes fly { from { transform: translate(var(--x), var(--y)); } 45% { transform: translate(calc(var(--x) * .5), calc(var(--y) * .5 - 46px)) scale(1.12); } }
+@keyframes ring { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(2); } }
+.drop { animation: drop .6s cubic-bezier(.3, 1.3, .6, 1) both; }
+.cross { animation: cross var(--t) linear both; animation-delay: var(--d, 0s); }
+@keyframes drop { from { opacity: 0; transform: translateY(-150px); } }
+@keyframes cross { from { transform: translateX(var(--x)); } }
+@keyframes glow { from { stroke-opacity: .25; } }
 @keyframes draw { from { stroke-dashoffset: 1; } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: scale(.4); } }
@@ -120,7 +136,7 @@ footer { margin-top: 100px; padding: 28px 0 44px; border-top: 1px solid var(--li
   .three { grid-template-columns: minmax(0, 1fr); }
   body { font-size: 16px; }
   .chapters { gap: 5px; }
-  .chapters button { font-size: 12.5px; line-height: 1.25; }
+  .chapters button { padding: 7px 7px 11px; font-size: 12.5px; line-height: 1.25; }
   .scores dl { gap: 14px; }
   .scores dt { font-size: 13px; }
   .site-nav .wrap { display: block; padding-top: 10px; }

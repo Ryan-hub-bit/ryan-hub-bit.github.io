@@ -23,7 +23,7 @@ h1, h2 { font-weight: 700; letter-spacing: -0.02em; }
 .venue { color: var(--link); }
 .board { padding: 26px 0 46px; background: var(--board); color: #dfeae5; }
 .board h2 { margin-bottom: 22px; color: #fff; font-size: 27px; }
-.board { --p-bg: #1b2421; --p-ink: #fff; --p-body: #dfeae5; --p-soft: #3f7163; --p-mark: #ffe08a; }
+.board { --p-bg: #1b2421; --p-ink: #fff; --p-body: #dfeae5; --p-soft: #5d9483; --p-mark: #ffe08a; }
 .trail { padding: 30px; border-radius: 6px; background: #f1f4f2; }
 .waffles, .alarms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; }
 .waffle { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 5px; margin: 16px 0; }
@@ -81,7 +81,7 @@ h1, h2 { font-weight: 700; letter-spacing: -0.02em; }
   </div></div>
 
   <div class="wrap">
-    <p class="caption">Based on a real case in Apache HTTP Server (Figure 2 in the paper), where the shared data is <code>module_ssl_proxy_enable</code>. The graph around it, the three candidate functions and their verdicts are simplified. The position colors are computed from the graph drawn here, with the same method as in the paper.</p>
+    <p class="caption">Based on a real case in Apache HTTP Server (Figure 2 in the paper), where the shared data is <code>module_ssl_proxy_enable</code>. The other setup code, the graph, the three candidate functions and their verdicts are simplified. The position colors are computed from the graph drawn here, with the same method as in the paper.</p>
 
     <section class="ai-for" aria-labelledby="ai-for">
       <h2 id="ai-for"><b>AI for</b> finding call targets</h2>
@@ -157,121 +157,173 @@ h1, h2 { font-weight: 700; letter-spacing: -0.02em; }
 
 <script src="../project-pages/page.js"></script>
 <script>
-// The evidence board. Places are fractions of the width and pixels from the top, for wide and for narrow screens.
+// The program, as cards on the evidence board: [key, title, rows]. Each row can hold one address.
+const cards = [
+  ["call", "The call", ["mov rdx,[0x0D6368]", "call rdx"]],
+  ["setup", "Setup code, far away", ["mov [0x0D6368],rax"]],
+  ["setup2", "Other setup code", ["mov [0x0D7120],rax"]],
+];
+// The graph. Places are fractions of its width and height.
 // tag: the first three Laplacian eigenvectors of this graph, each scaled to run from 0 to 1.
 const spots = {
-  before: { wide: [.115, 118], tall: [.09, 46], tag: [1, 0, .17] },
-  call: { wide: [.115, 250], tall: [.5, 46], tag: [.93, .18, .22] },
-  after: { wide: [.115, 382], tall: [.91, 46], tag: [1, 0, .17] },
-  k1: { wide: [.275, 250], tall: [.5, 122], tag: [.88, .55, .06] },
-  k2: { wide: [.35, 250], tall: [.5, 168], tag: [.79, .87, 0] },
-  k3: { wide: [.425, 250], tall: [.5, 214], tag: [.65, 1, .06] },
-  k4: { wide: [.5, 250], tall: [.5, 260], tag: [.5, .89, .22] },
-  k5: { wide: [.575, 250], tall: [.5, 306], tag: [.36, .58, .4] },
-  setup: { wide: [.68, 96], tall: [.22, 372], tag: [.56, .42, .69] },
-  setup2: { wide: [.68, 404], tall: [.78, 372], tag: [.09, .25, .16] },
-  A: { wide: [.925, 250], tall: [.5, 494], tag: [.32, .69, .49] },
-  B: { wide: [.925, 96], tall: [.15, 494], tag: [.56, .42, 1] },
-  C: { wide: [.925, 404], tall: [.85, 494], tag: [0, .12, .06] },
-  data: { wide: [.4, 110], tall: [.2, 214], tag: [.76, .27, .5] },
-  data2: { wide: [.4, 390], tall: [.82, 214], tag: [0, .12, .06] },
+  before: { at: [.09, .2], tag: [1, 0, .17] },
+  call: { at: [.09, .5], tag: [.93, .18, .22] },
+  after: { at: [.09, .8], tag: [1, 0, .17] },
+  k1: { at: [.215, .5], tag: [.88, .55, .06] },
+  k2: { at: [.295, .5], tag: [.79, .87, 0] },
+  k3: { at: [.375, .5], tag: [.65, 1, .06] },
+  k4: { at: [.455, .5], tag: [.5, .89, .22] },
+  k5: { at: [.535, .5], tag: [.36, .58, .4] },
+  setup: { at: [.655, .25], tag: [.56, .42, .69] },
+  setup2: { at: [.655, .75], tag: [.09, .25, .16] },
+  A: { at: [.89, .5], tag: [.32, .69, .49] },
+  B: { at: [.89, .25], tag: [.56, .42, 1] },
+  C: { at: [.89, .75], tag: [0, .12, .06] },
+  data: { at: [.36, .25], tag: [.76, .27, .5] },
+  data2: { at: [.36, .75], tag: [0, .12, .06] },
 };
 const flow = [["before", "call"], ["call", "after"], ["call", "k1"], ["k1", "k2"], ["k2", "k3"], ["k3", "k4"], ["k4", "k5"], ["k5", "setup"], ["k5", "setup2"], ["k5", "A"], ["setup", "B"], ["setup2", "C"]];
-const refs = [["call", "data"], ["data", "setup"], ["setup2", "data2"]];
 const acts = [
-  { name: "Code only", seconds: 6, reached: 0, title: "Which function will this call run?", text: "The call only says “run whatever rdx points to”. Another piece of code, far away, stored the answer. Read as plain text, the address they share is just one more word." },
-  { name: "Build the graph", seconds: 9, reached: 1, title: "Turn the program into a graph", text: "Each block of code becomes a node, and each possible next step becomes a link. The model listens three steps out from the call and from each function. Here they are seven steps apart, so the clues never meet." },
-  { name: "Add data nodes", seconds: 9, reached: 2, title: "Give shared data a node of its own", text: "Both pieces of code use address 0x0D6368, so NeuCall adds that data as a node and links it to both. The path shrinks from seven steps to three. But Function C has the same kind of surroundings as Function B." },
-  { name: "Add positions", seconds: 9, reached: 3, title: "Tell every node where it sits", text: "Positional encoding gives each node a tag that depends on the whole graph. Functions B and C look alike up close, but their tags differ. Now the model can tell them apart and raises fewer false alarms." },
+  { name: "Lose the clue", seconds: 4.5, reached: 0, title: "Which function will this call run?", text: "The call only says “run whatever rdx points to”. The address is the clue, but earlier learning-based tools turn it into a generic word. All that is left is a guess." },
+  { name: "Build the graph", seconds: 5.5, reached: 1, title: "Turn the program into a graph", text: "Each piece of code becomes a node, and each possible next step becomes a link. Clues travel three links from both ends. The call and Function B are seven links apart, so their clues never meet." },
+  { name: "Add data nodes", seconds: 5.5, reached: 2, title: "The shared address becomes a node", text: "The call and the setup code use the same address. NeuCall turns it into one data node, linked to both. The trail shrinks from seven links to three." },
+  { name: "Add positions", seconds: 5.5, reached: 3, title: "Tell every node where it sits", text: "Functions B and C have the same kind of neighbors, so they look alike up close. Positional encoding gives every node a tag for its place in the whole graph, and the two tags differ." },
 ];
 let act = 0;
-const drawGraph = drawToFit("graph", (full) => {
-  const tall = full < 900, W = tall ? Math.min(full, 460) : full, H = tall ? 566 : 480, left = (full - W) / 2;
-  const P = Object.fromEntries(Object.entries(spots).map(([name, s]) => { const [x, y] = tall ? s.tall : s.wide; return [name, [left + x * W, y]]; }));
-  const delay = (d) => `style="--d:${d}s"`;
-  const line = ([a, b], cls, d, color, width, extra = "") => `<path class="${cls}" ${delay(d)} pathLength="1" d="M${P[a]}L${P[b]}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" ${extra}/>`;
-  const steps = (names) => "M" + names.map((n) => P[n]).join("L");
-  const later = (from) => act === from ? "fade" : "";
-  let s = "";
+const drawGraph = drawToFit("graph", (W) => {
+  const small = W < 760, time = acts[act].seconds, ink = "#1b2421", red = "#ff5a68", yellow = "#ffe08a";
+  const mono = small ? 13.5 : 17, cw = mono * .6, left = small ? W : Math.min(390, W * .37), gap = small ? 18 : 40;
+  const row = small ? 23 : 38, head = small ? 26 : 42, space = small ? 8 : 18;
+  const bar = small ? 50 : 66;
+  const css = (d, more = "") => `style="--d:${d}s;${more}"`;
+  const label = (x, y, t, size, fill = "#fff", anchor = "middle") => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
+  let s = "", y = 0;
 
-  // Step 1: the call could lead anywhere.
-  if (act === 0) ["A", "B", "C"].forEach((f, i) => {
-    const [a, b] = [P.call, P[f]], at = tall ? .62 : .5, x = a[0] + (b[0] - a[0]) * at, y = a[1] + (b[1] - a[1]) * at;
-    s += `<g class="fade" ${delay(.6 + i * .4)}><path d="M${a}L${b}" stroke="#8fb5a9" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="16" fill="#1f5144" stroke="#8fb5a9" stroke-width="2"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">?</text></g>`;
-  });
-  // Step 2: links between code blocks.
-  if (act >= 1) flow.forEach((e, i) => { s += line(e, act === 1 ? "draw" : "", .7 + i * .1, act === 1 ? "#a9c9bf" : "#6f9c90", 2.5); });
-  // Step 2: three rounds of listening from each end do not meet.
-  const heard = [["k1", 1], ["k2", 2], ["k3", 3], ["setup", 1], ["k5", 2], ["k4", 3]];
-  // Step 3: the shared data ties the two pieces of code together.
-  if (act >= 2) {
-    refs.forEach((e, i) => {
-      const main = i < 2;
-      s += line(e, act === 2 ? "draw" : "", main ? 1.4 + i * .7 : 2.8, main ? "#ff5a68" : "#e3b9a0", main ? 5 : 2.5);
+  // The code cards. In the first step, their addresses turn into a generic word.
+  const clue = {};
+  cards.forEach(([key, title, rows]) => {
+    const h = head + rows.length * row + (small ? 4 : 18);
+    s += `<rect x="3" y="${y + 6}" width="${left - 3}" height="${h}" rx="5" fill="#0b2a21" opacity=".4"/><rect y="${y}" width="${left}" height="${h}" rx="5" fill="#fff"/>` + label(16, y + (small ? 19 : 31), title, small ? 13 : 16, "#66716c", "start");
+    rows.forEach((text, i) => {
+      const ty = y + head + row * i + row * .62, at = text.search("0x"), address = text.slice(at, at + 8), x = 16 + at * cw;
+      if (at < 0) { s += monoText(16, ty, text, mono, ink); return; }
+      const shared = key !== "setup2";
+      clue[key] = { x, y: ty, address };
+      s += monoText(16, ty, text.slice(0, at), mono, ink) + monoText(x + 8 * cw, ty, text.slice(at + 8), mono, ink);
+      s += `<rect x="${x - 2}" y="${ty - mono - 1}" width="${8 * cw + 4}" height="${mono + 8}" rx="3" fill="${act === 0 ? "#dce3df" : shared ? yellow : "#ead9a6"}"/>`;
+      if (act === 0) s += `<rect class="out" ${css(1.1)} x="${x - 2}" y="${ty - mono - 1}" width="${8 * cw + 4}" height="${mono + 8}" rx="3" fill="${shared ? yellow : "#ead9a6"}"/>` + counter(x, ty, [address, "address "], mono, { style: "--d:1.1s;--t:.6s", fill: ink });
+      else s += monoText(x, ty, address, mono, ink);
     });
-    s += line(["setup", "B"], act === 2 ? "draw" : "", 2.8, "#ff5a68", 5);
-    s += `<path class="pulse" ${delay(act === 2 ? 3.8 : .4)} pathLength="100" d="${steps(["B", "setup", "data", "call"])}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
-  }
+    y += h + space;
+  });
+  const cardsEnd = y - space;
 
-  // The position tag of a node: three cells, colored by where the node sits in the whole graph.
-  const shade = (v) => `rgb(${[[222, 240, 255], [40, 52, 168]].reduce((a, b) => a.map((n, i) => Math.round(n + (b[i] - n) * v)))})`;
-  const tag = (name, x, y, d, size) => {
-    return `<g class="${act === 3 ? "pop" : ""}" ${delay(d)}><rect x="${x - size * 1.5 - 3}" y="${y - 3}" width="${size * 3 + 6}" height="${size + 6}" rx="4" fill="#fff"/>${spots[name].tag.map((v, i) => `<rect x="${x + (i - 1.5) * size + .5}" y="${y}" width="${size - 1}" height="${size}" rx="2" fill="${shade(v)}"/>`).join("")}</g>`;
+  // The graph, beside the code or below it.
+  const gx = small ? 0 : left + gap, gy = small ? cardsEnd + 20 : 0, gw = W - gx, gh = small ? 270 : cardsEnd - bar - 18, H = gy + gh + 18 + bar;
+  const P = Object.fromEntries(Object.entries(spots).map(([name, { at }]) => [name, [gx + at[0] * gw, gy + at[1] * gh]]));
+  const path = (names) => "M" + names.map((n) => P[n]).join("L");
+  const line = (names, color, width, d, isNew) => `<path class="${isNew ? "draw" : ""}" ${css(d)} pathLength="1" d="${path(names)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // A clue: a bright ball that runs along the links.
+  const ball = (names, color, d, t) => `<path class="ball" ${css(d, `--t:${t}s`)} pathLength="100" d="${path(names)}" fill="none" stroke="${color}" stroke-width="${small ? 13 : 18}" stroke-linejoin="round"/>`;
+  const ring = (name, color, d) => `<circle class="ring" ${css(d)} cx="${P[name][0]}" cy="${P[name][1]}" r="28" fill="none" stroke="${color}" stroke-width="5"/>`;
+  // An address or a card leaves the code and lands in the graph.
+  const fly = (from, name, text, d, color) => {
+    const [tx, ty] = P[name], w = text.length * cw, x = Math.min(Math.max(tx - w / 2, gx + 8), W - w - 8), y2 = ty + mono * .35;
+    return `<g class="out" ${css(d + 1, "")}><g class="fly" ${css(d, `--x:${from.x - x}px;--y:${from.y - y2}px`)}><rect x="${x - 5}" y="${y2 - mono - 3}" width="${w + 10}" height="${mono + 12}" rx="5" fill="${color}" stroke="#fff" stroke-width="2.5"/>${monoText(x, y2, text, mono, ink)}</g></g>`;
   };
+  const pillW = small ? 50 : 76, funcW = small ? 74 : 128, funcH = small ? 46 : 60;
 
-  // Small code blocks.
-  ["before", "after", "k1", "k2", "k3", "k4", "k5"].forEach((name, i) => {
-    if (act < 1) return;
-    const [x, y] = P[name], r = tall ? 11 : 15;
-    s += `<rect class="${act === 1 ? "pop" : ""}" ${delay(.2 + i * .08)} x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" rx="5" fill="#f1f4f2"/>`;
-    const round = heard.find(([n]) => n === name);
-    if (act === 1 && round) s += `<rect class="pop" ${delay(2.4 + round[1] * .7)} x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" rx="5" fill="${i < 5 ? "#ffb38a" : "#9fd8ff"}"/>`;
-  });
-  if (act === 1) {
-    const mid = [(P.k3[0] + P.k4[0]) / 2, (P.k3[1] + P.k4[1]) / 2];
-    s += `<g class="fade" ${delay(5)}><path d="${tall ? `M${mid[0] - 30} ${mid[1]}h60` : `M${mid[0]} ${mid[1] - 34}v68`}" stroke="#ff5a68" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/><text x="${tall ? mid[0] + 40 : mid[0]}" y="${tall ? mid[1] + 5 : mid[1] + 60}" text-anchor="${tall ? "start" : "middle"}" font-size="${tall ? 14 : 16}" font-weight="700" fill="#fff">They never meet</text></g>`;
-  }
-
-  // Paper cards: code, data and candidate functions.
-  const card = (name, w, h, color, body) => { const [x, y] = P[name]; return `<rect x="${x - w / 2 + 2}" y="${y - h / 2 + 7}" width="${w}" height="${h}" rx="4" fill="#0b2a21" opacity=".4"/><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="4" fill="${color}"/>${body(x, y, w, h)}`; };
-  const small = tall ? 12 : 14, mono = tall ? 11.5 : 14.5;
-  const code = (name, title, rows) => card(name, tall ? (name === "call" ? 176 : 146) : 208, 34 + rows.length * 21, "#fff", (x, y, w, h) => {
-    let t = `<text x="${x - w / 2 + 12}" y="${y - h / 2 + 20}" font-size="${small}" font-weight="700" fill="#1b2421">${title}</text>`;
-    rows.forEach((row, i) => {
-      const ty = y - h / 2 + 41 + i * 21, at = row.indexOf("0x0D6368"), cw = mono * .6;
-      if (at >= 0) t += `<rect class="${act === 2 ? "fade" : ""}" ${delay(.2)} x="${x - w / 2 + 11 + at * cw}" y="${ty - 14}" width="${8 * cw + 2}" height="19" rx="2" fill="${act >= 2 ? "#ffe08a" : "#e6ebe8"}"/>`;
-      t += `<text x="${x - w / 2 + 12}" y="${ty}" font-size="${mono}" textLength="${row.length * cw}" style="font-family:var(--mono)" fill="#1b2421" xml:space="preserve">${row}</text>`;
+  if (act === 0) {
+    // A search beam swings from function to function and finds nothing.
+    const [cx, cy] = P.call;
+    ["A", "B", "C"].forEach((f, i) => {
+      const [fx, fy] = P[f], ex = fx - funcW / 2, mx = cx + (ex - cx) * .55, my = cy + (fy - cy) * .55;
+      s += `<path d="M${cx} ${cy}L${ex} ${fy}" stroke="#8fb5a9" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+      [0, 1].forEach((k) => { s += `<path class="ball" ${css(1.5 + (i + k * 3) * .4, "--t:.55s")} pathLength="100" d="M${cx} ${cy}L${ex} ${fy}" stroke="${yellow}" stroke-width="${small ? 13 : 18}" fill="none"/>`; });
+      s += `<g class="pop" ${css(3.6 + i * .12)}><circle cx="${mx}" cy="${my}" r="${small ? 14 : 19}" fill="#1f5144" stroke="${yellow}" stroke-width="2.5"/>${label(mx, my + (small ? 6 : 8), "?", small ? 17 : 23, yellow)}</g>`;
     });
-    return t;
-  });
-  s += code("call", "The call", ["mov rdx,[0x0D6368]", "call rdx"]);
-  s += code("setup", "Setup code, far away", ["mov [0x0D6368],rax"]);
-  if (act === 1) { const [x, y] = P.setup, w = tall ? 146 : 208; s += `<rect class="fade" ${delay(3.1)} x="${x - w / 2}" y="${y - 27.5}" width="${w}" height="55" rx="4" fill="none" stroke="#9fd8ff" stroke-width="4"/>`; }
-  if (act >= 1) s += `<g class="${later(1)}" ${delay(.5)}>${code("setup2", "Other setup code", ["mov [0x0D7120],rax"])}</g>`;
+  } else {
+    flow.forEach((e, i) => { s += line(e, act === 1 ? "#a9c9bf" : "#6f9c90", 3, 1.1 + i * .07, act === 1); });
+  }
   if (act >= 2) {
-    const dw = tall ? 118 : 172;
-    s += `<g class="${act === 2 ? "pop" : ""}" ${delay(.8)}>${card("data", dw, 58, "#ffe08a", (x, y) => `<text x="${x}" y="${y - 5}" text-anchor="middle" font-size="${small + 1}" font-weight="700" fill="#3d3208">Data node</text><text x="${x}" y="${y + 16}" text-anchor="middle" font-size="${mono}" style="font-family:var(--mono)" fill="#3d3208">0x0D6368</text>`)}</g>`;
-    s += `<g class="${act === 2 ? "pop" : ""}" ${delay(2.5)}>${card("data2", dw, 58, "#ead9a6", (x, y) => `<text x="${x}" y="${y - 5}" text-anchor="middle" font-size="${small + 1}" font-weight="700" fill="#3d3208">Data node</text><text x="${x}" y="${y + 16}" text-anchor="middle" font-size="${mono}" style="font-family:var(--mono)" fill="#3d3208">0x0D7120</text>`)}</g>`;
+    const isNew = act === 2;
+    s += line(["data", "call"], red, 6, 1.3, isNew) + line(["data", "setup"], red, 6, 1.7, isNew) + line(["setup", "B"], red, 6, 2.2, isNew) + line(["data2", "setup2"], "#e3b9a0", 3.5, 2.6, isNew);
   }
-  const verdicts = { A: ["possible", "possible", "unlikely", "unlikely"], B: ["possible", "possible", "possible", "likely"], C: ["possible", "possible", "possible", "unlikely"] };
-  const looks = { possible: ["#e6ebe8", "#1b2421"], likely: ["#d92b3a", "#fff"], unlikely: ["#fff", "#66716c"] };
+
+  // Small pieces of code between the call and the setup code.
+  const r = small ? 8 : 13;
+  ["before", "after", "k1", "k2", "k3", "k4", "k5"].forEach((name, i) => {
+    if (!act) return;
+    const [x, y2] = P[name], box = (cls, d, fill) => `<rect class="${cls}" ${css(d)} x="${x - r}" y="${y2 - r}" width="${r * 2}" height="${r * 2}" rx="4" fill="${fill}"/>`;
+    s += box(act === 1 ? "pop" : "", .9 + i * .08, "#f1f4f2");
+    // Three rounds of clues from each end. They stop before they meet.
+    const round = { k1: 1, k2: 2, k3: 3, k5: 2, k4: 3 }[name];
+    if (act === 1 && round) s += box("pop", 2.3 + round * .5, name < "k4" ? "#ffb38a" : "#9fd8ff");
+  });
+  const node = (name, text, d, fill, color, cls) => { const [x, y2] = P[name], h = small ? 30 : 40; return `<g class="${cls}" ${css(d)}><rect x="${x - pillW / 2}" y="${y2 - h / 2}" width="${pillW}" height="${h}" rx="7" fill="${fill}"/>${label(x, y2 + (small ? 4 : 6), text, small ? 13 : 17, color)}</g>`; };
+  s += node("call", "Call", 1, act === 1 ? "#ffb38a" : "#fff", ink, act === 1 ? "pop" : "");
+  if (act) {
+    const cls = act === 1 ? "pop" : "";
+    s += node("setup", "Setup", 1.2, "#fff", ink, cls) + node("setup2", "Setup", 1.4, "#fff", ink, cls);
+    if (act === 1) s += node("setup", "Setup", 2.8, "#9fd8ff", ink, "fade");
+  }
+  if (act === 1) {
+    cards.forEach(([key, title, rows], i) => { s += fly({ x: 16, y: clue[key].y }, key, rows[0], i * .2, "#fff") + ring(key, "#fff", 1 + i * .2); });
+    s += ball(["call", "k1", "k2", "k3"], "#ffb38a", 2.3, 1.6) + ball(["B", "setup", "k5", "k4"], "#9fd8ff", 2.3, 1.6);
+    const mx = (P.k3[0] + P.k4[0]) / 2, my = P.k3[1], l = small ? 26 : 38;
+    s += `<g class="pop" ${css(4)}><path d="M${mx} ${my - l}V${my + l}" stroke="${red}" stroke-width="6" stroke-linecap="round"/>${label(mx, my + l + (small ? 20 : 26), "They never meet", small ? 14 : 18)}</g>`;
+  }
+  if (act >= 2) {
+    const isNew = act === 2, dw = small ? 84 : 128, dh = small ? 40 : 54;
+    [["data", yellow, "0x0D6368", 1.05], ["data2", "#ead9a6", "0x0D7120", 2.4]].forEach(([name, fill, address, d]) => {
+      const [x, y2] = P[name], size = small ? 12 : 15;
+      s += `<g class="${isNew ? "pop" : ""}" ${css(d)}><rect x="${x - dw / 2}" y="${y2 - dh / 2}" width="${dw}" height="${dh}" rx="${dh / 2}" fill="${fill}"/>${label(x, y2 - (small ? 3 : 5), "Data node", small ? 12 : 15, "#3d3208")}${monoText(x - address.length * size * .3, y2 + (small ? 12 : 15), address, size, "#3d3208")}</g>`;
+    });
+    if (isNew) {
+      s += fly(clue.call, "data", clue.call.address, .1, yellow) + fly(clue.setup, "data", clue.setup.address, .1, yellow) + ring("data", yellow, 1.1) + fly(clue.setup2, "data2", clue.setup2.address, 1.4, "#ead9a6");
+      s += ball(["call", "data", "setup", "B"], "#fff", 3.1, 1.5) + ring("B", "#fff", 4.5);
+    }
+  }
+
+  // The functions this call could run.
+  const verdict = { A: ["", "", "", "Unlikely"], B: ["", "", "", "Likely"], C: ["", "", "", "Unlikely"] };
   ["A", "B", "C"].forEach((f) => {
-    const now = verdicts[f][act], was = verdicts[f][Math.max(0, act - 1)], w = tall ? 92 : 140;
-    const pill = (word, cls, x, y) => `<g class="${cls}" ${delay(act === 3 ? 3.6 : 3.8)}><rect x="${x - 40}" y="${y}" width="80" height="24" rx="12" fill="${looks[word][0]}"/><text x="${x}" y="${y + 17}" text-anchor="middle" font-size="14" font-weight="700" fill="${looks[word][1]}">${word}</text></g>`;
-    s += card(f, w, 72, "#fff", (x, y) => (now === "likely" ? `<rect class="fade" ${delay(3.6)} x="${x - w / 2}" y="${y - 36}" width="${w}" height="72" rx="4" fill="#fdeeee" stroke="#ff5a68" stroke-width="4"/>` : "") + `<text x="${x}" y="${y - 10}" text-anchor="middle" font-size="${tall ? 14 : 16}" font-weight="700" fill="#1b2421">Function ${f}</text>` + (now === was ? pill(now, "", x, y + 3) : pill(was, "out", x, y + 3) + pill(now, "fade", x, y + 3)));
+    const [x, y2] = P[f], final = verdict[f][act], hit = final === "Likely", d = 4;
+    s += `<rect x="${x - funcW / 2}" y="${y2 - funcH / 2}" width="${funcW}" height="${funcH}" rx="7" fill="#fff"/>`;
+    if (act === 1 && f === "B") s += `<rect class="fade" ${css(2.3)} x="${x - funcW / 2}" y="${y2 - funcH / 2}" width="${funcW}" height="${funcH}" rx="7" fill="#9fd8ff"/>`;
+    if (act === 2 && f === "B") s += `<rect class="fade" ${css(4.4)} x="${x - funcW / 2}" y="${y2 - funcH / 2}" width="${funcW}" height="${funcH}" rx="7" fill="#fff" stroke="${red}" stroke-width="6"/>`;
+    if (final) s += `<g class="fade" ${css(d)}><rect x="${x - funcW / 2}" y="${y2 - funcH / 2}" width="${funcW}" height="${funcH}" rx="7" fill="${hit ? "#d92b3a" : "#b9c6c0"}"/></g>`;
+    const name = `Function ${f}`, size = small ? 13 : 18;
+    if (!final) s += label(x, y2 + size * .35, name, size, ink);
+    else s += `<g class="out" ${css(d)}>${label(x, y2 + size * .35, name, size, ink)}</g><g class="fade" ${css(d)}>${label(x, y2 - (small ? 3 : 4), name, size, hit ? "#fff" : ink)}${label(x, y2 + (small ? 14 : 19), final, small ? 13 : 16, hit ? "#fff" : ink)}</g>`;
   });
 
-  // Step 4: every node gets its position.
   if (act === 3) {
-    const under = { call: 40, setup: 30, setup2: 30, data: 31, data2: 31, A: 39, B: 39, C: 39 };
-    Object.keys(spots).forEach((name, i) => {
-      const [x, y] = P[name], end = name === "B" || name === "C", block = !under[name], side = tall && block && name[0] === "k";
-      const size = end ? (tall ? 17 : 22) : tall ? 9 : 13;
-      s += tag(name, side ? x + 29 : x, side ? y - size / 2 : y + (block ? (tall ? 18 : 22) : under[name] + (tall && name === "call" ? 4 : 0)), end ? 2 : .3 + i * .08, size);
+    // A scanner crosses the graph and leaves a tag on every node: three cells, colored by its place in the whole graph.
+    const shade = (v) => `rgb(${[[222, 240, 255], [40, 52, 168]].reduce((a, b) => a.map((n, i) => Math.round(n + (b[i] - n) * v)))})`;
+    const sweep = 2.2;
+    s += `<g class="out" ${css(sweep + .2)}><g class="cross" ${css(.2, `--t:${sweep}s;--x:${-gw}px`)}><path d="M${W - 3} ${gy}V${gy + gh}" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M${W - 3} ${gy}h-46v${gh}h46z" fill="#9fc4ff" opacity=".3"/></g></g>`;
+    Object.entries(spots).forEach(([name, { at, tag }]) => {
+      // Function A has no room below it on wide screens, so its tag sits on the link before it.
+      const x = P[name][0] - (name === "A" && !small ? funcW / 2 + 34 : 0), y2 = P[name][1], end = name === "B" || name === "C", size = end ? (small ? 17 : 26) : small ? 7.5 : 14;
+      const below = { call: small ? 20 : 26, setup: small ? 20 : 26, setup2: small ? 20 : 26, data: small ? 25 : 32, data2: small ? 25 : 32, A: small ? funcH / 2 + 4 : -7, B: -funcH / 2 - size - 8, C: funcH / 2 + 8 }[name] ?? r + 6;
+      s += `<g class="pop" ${css((.2 + at[0] * sweep).toFixed(2))}><rect x="${x - size * 1.5 - 3}" y="${y2 + below - 3}" width="${size * 3 + 6}" height="${size + 6}" rx="4" fill="#fff"/>${tag.map((v, i) => `<rect x="${x + (i - 1.5) * size + .5}" y="${y2 + below}" width="${size - 1}" height="${size}" rx="2" fill="${shade(v)}"/>`).join("")}</g>`;
+      if (end) s += `<rect class="pop" ${css(2.8)} x="${x - size * 1.5 - 7}" y="${y2 + below - 7}" width="${size * 3 + 14}" height="${size + 14}" rx="7" fill="none" stroke="${yellow}" stroke-width="4"/>`;
     });
+    s += `<g class="out" ${css(3.9)}>${ball(["call", "data", "setup", "B"], "#fff", 3, 1)}</g>`;
   }
-  if (act === 1 || act === 2) s += `<text class="fade" ${delay(act === 1 ? 1.9 : 3.6)} x="${tall ? P.k2[0] + 24 : left + W * .4}" y="${tall ? P.k1[1] + 6 : act === 1 ? 206 : 196}" text-anchor="${tall ? "start" : "middle"}" font-size="${tall ? 14 : 17}" font-weight="700" fill="#fff">${act === 1 ? "7 steps" : "Now 3 steps"}${tall ? "" : " from the call to Function B"}</text>`;
-  return `<svg width="${full}" height="${H}" role="img" aria-label="${acts[act].title}">${s}</svg>`;
+
+  // What is known at the end of this step.
+  const by = H - bar, big = small ? 21 : 30, x1 = W - 18;
+  const [what, values, d, t] = [
+    ["The call runs", ["Function A", "Function B", "Function C", "Function A", "Function B", "Function C", "         ?"], 1.5, 2.3],
+    [small ? "Call to Function B" : "From the call to Function B", ["0 links", "1 links", "2 links", "3 links", "4 links", "5 links", "6 links", "7 links"], 1.4, 1.6],
+    [small ? "Call to Function B" : "From the call to Function B", ["7 links", "6 links", "5 links", "4 links", "3 links"], 3.1, 1.4],
+    ["The call runs", ["         ?", "Function A", "Function C", "Function B"], 3.4, .9],
+  ][act];
+  const good = act >= 2, width = values[0].length * big * .6;
+  s += `<rect x="${gx}" y="${by}" width="${gw}" height="${bar}" rx="7" fill="${good ? yellow : "#12352b"}"/>` + label(gx + 18, by + bar / 2 + (small ? 5 : 6), what, small ? 14 : 18, good ? ink : "#dfeae5", "start") + counter(x1 - width, by + bar / 2 + big * .34, values, big, { style: `--d:${d}s;--t:${t}s`, fill: good ? ink : "#ffb3a3" });
+  return `<svg width="${W}" height="${H}" role="img" aria-label="${acts[act].title}">${s}</svg>`;
 });
 makePlayer("case", {
   steps: acts,

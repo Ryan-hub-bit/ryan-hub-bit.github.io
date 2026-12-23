@@ -56,8 +56,8 @@ test("each project page tells its idea as a self-playing animation that readers 
   const player = await readFile(out("project-pages/page.js"), "utf8");
   assert.match(player, /auto \? "Pause" : "Play"/);
   assert.match(player, /prefers-reduced-motion/);
-  assert.match(player, />Back<\/button>/);
-  assert.match(player, />Next<\/button>/);
+  assert.doesNotMatch(player, />(Back|Next)<\/button>/);
+  assert.match(player, /chapters\.forEach\(\(c, i\) => c\.addEventListener\("click", \(\) => pick\(i\)\)\)/);
   for (const [slug, steps] of [["neucall", ["Build the graph", "Add data nodes", "Add positions"]], ["icflownet", ["Add the code hub", "Add the data hub", "Share one model"]], ["numanchor", ["Find their homes", "The anchor holds"]]]) {
     const page = await readFile(out(`${slug}/index.html`), "utf8");
     assert.ok(page.includes("makePlayer("), slug);
