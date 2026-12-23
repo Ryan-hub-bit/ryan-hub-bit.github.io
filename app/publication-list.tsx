@@ -1,10 +1,15 @@
-import { Code2, FileText, Globe } from "lucide-react";
+import { Code2, FileText, Globe, Newspaper } from "lucide-react";
+
+export const primaryNewsUrl = "https://theprimary.com/ai-tech/2026-11-24/icflownet-stripped-binaries";
 
 const linkIcons = { paper: FileText, code: Code2 };
 
 type Project = {
   slug: string;
   links: { kind: keyof typeof linkIcons; label: string; labelZh: string; url: string }[];
+  mediaUrl?: string;
+  // A photo of the certificate until the official list of winners is online.
+  awardUrl?: string;
 };
 
 type Publication = {
@@ -130,6 +135,8 @@ const publications: Publication[] = [
         { kind: "paper", label: "Paper", labelZh: "论文", url: "https://dl.acm.org/doi/pdf/10.1145/3830454.3846662" },
         { kind: "code", label: "Code", labelZh: "代码", url: "https://github.com/Ryan-hub-bit/icflownet_artifact" },
       ],
+      mediaUrl: primaryNewsUrl,
+      awardUrl: "/news/RSTCON.jpg",
     },
     artifact: {
       label: "🎀 ACM Artifact Badges: Available, Functional",
@@ -200,6 +207,18 @@ export default function PublicationList({ language = "en", detailed = false }: {
                   <a className="project-page-link" href={`${basePath}/${publication.project.slug}/`}>
                     <Globe aria-hidden="true" />
                     {t("Project Page", "项目主页")}
+                  </a>
+                )}
+                {publication.project?.mediaUrl && (
+                  <a href={publication.project.mediaUrl} target="_blank" rel="noreferrer">
+                    <Newspaper aria-hidden="true" />
+                    {t("Media Coverage", "媒体报道")}
+                  </a>
+                )}
+                {publication.project?.awardUrl && (
+                  <a href={`${basePath}${publication.project.awardUrl}`} target="_blank" rel="noreferrer">
+                    <span aria-hidden="true">🏆</span>
+                    {t("Research Award", "科研奖项")}
                   </a>
                 )}
                 {publication.artifact && <span lang="en" className="artifact-badge">{publication.artifact.label}</span>}

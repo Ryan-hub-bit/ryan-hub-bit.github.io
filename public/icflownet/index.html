@@ -23,6 +23,15 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 24px 64px; padding: 46px 0 26px; }
 .venue { color: var(--link); }
 .tagline { color: var(--ink); }
+.icf-highlights { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; margin-bottom: 14px; }
+.icf-card { display: grid; align-content: center; gap: 4px; min-width: 0; padding: 12px 18px; border-left: 4px solid var(--accent); border-radius: 12px; background: var(--tint); color: #17253b; font-size: 16px; line-height: 1.4; text-decoration: none; }
+.icf-card strong { color: inherit; }
+.icf-award { --accent: #895600; --tint: #fff8e7; }
+.icf-press { --accent: #1854a0; --tint: #eef6ff; }
+.icf-label { color: var(--accent); font-size: 14px; font-weight: 600; }
+.icf-label time { white-space: nowrap; }
+.icf-press:hover strong, .icf-press:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
+.icf-press:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 .map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; padding: 18px 0 40px; }
 .map-bar p { flex: 1 1 360px; max-width: 42em; min-height: 56px; }
 .switch { background: var(--raise); }
@@ -48,7 +57,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
 .siblings p { margin-top: 8px; }
 @media (max-width: 960px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
-  .intro, .siblings { grid-template-columns: minmax(0, 1fr); }
+  .intro, .siblings, .icf-highlights { grid-template-columns: minmax(0, 1fr); }
   .intro { padding-top: 34px; }
 }
 @media (max-width: 560px) {
@@ -84,6 +93,16 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
       </div>
     </div>
     <div class="wrap">
+      <aside class="icf-highlights" aria-label="Research award and media coverage">
+        <div class="icf-card icf-award">
+          <span class="icf-label"><span aria-hidden="true">🏆</span> First Place · Kun Liu</span>
+          <strong>RSTCON 2026 Student Research Competition</strong>
+        </div>
+        <a class="icf-card icf-press" href="https://theprimary.com/ai-tech/2026-11-24/icflownet-stripped-binaries" target="_blank" rel="noopener noreferrer">
+          <span class="icf-label"><span aria-hidden="true">📰</span> Featured in Primary News · <time datetime="2026-11-24">November 24, 2026</time></span>
+          <strong>Virtual routing hubs map hidden execution routes across stripped software <span aria-hidden="true">↗</span></strong>
+        </a>
+      </aside>
       <div id="map"></div>
       <div class="map-bar">
         <p id="map-text" aria-live="polite"></p>

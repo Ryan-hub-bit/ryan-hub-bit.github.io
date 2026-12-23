@@ -7,13 +7,12 @@ import {
   UserRound,
 } from "lucide-react";
 import NewsList from "./news-list";
-import PublicationList from "./publication-list";
+import PublicationList, { primaryNewsUrl } from "./publication-list";
 import TalkPhotoGallery from "./talk-photo-gallery";
 import ThemeToggle from "./theme-toggle";
 import { formatLastUpdated } from "./site-updated.mjs";
 
 const tulaneSpotlightUrl = "https://lnkd.in/p/eXuZrkP8";
-const primaryNewsUrl = "https://theprimary.com/ai-tech/2026-11-24/icflownet-stripped-binaries";
 
 const news = [
   {
