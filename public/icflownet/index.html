@@ -206,7 +206,7 @@ const cities = {
 const streets = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [6, 8], [7, 9], [8, 9]];
 const acts = [
   { name: "A map with gaps", seconds: 5.5, reached: 0, title: "The program map is incomplete", text: "Each dot is a small piece of code, and each line is a way to get to the next one. But this call does not say where it goes. The marked places are all possible, and the map cannot tell which one is right." },
-  { name: "Street by street", seconds: 5, reached: 1, title: "Clues travel one street at a time", text: "The call and every possible target send out their clues together. After four rounds, all of them are still close to home. The call and its real target never hear about each other." },
+  { name: "Message passing", seconds: 6, reached: 1, title: "GNN message passing: clues travel one step at a time", text: "In a graph neural network (GNN), each piece of code passes its clues to its neighbors, round by round. The call and every possible target do this together. After four rounds, the call and its real target still have not heard from each other." },
   { name: "Add the code hub", seconds: 5, reached: 2, title: "A code hub joins the places that matter", text: "The code hub works like an airport. The call and all possible targets send their clues there, so they meet at once. The long trip becomes two steps." },
   { name: "Add the data hub", seconds: 5, reached: 3, title: "A data hub brings in the evidence", text: "Pieces of data near those places send their clues to a second hub, which passes them on to the code hub. This helps even when a link between code and data is missing." },
   { name: "Share one model", seconds: 5.5, reached: 4, title: "One model learns four kinds of jumps", text: "Calls, tail calls and returns travel through the same hubs. Jump tables stay inside one function and keep their own short route. Learning them together makes each one better." },
@@ -347,6 +347,12 @@ const drawMap = drawToFit("map", (W) => {
     const words = tall ? ["Incomplete", "program", "map"] : ["Incomplete program map"], ts = tall ? 25 : Math.min(54, W * .047);
     places += `<g class="pop" ${css(.3)}>${words.map((t, i) => `<text x="${W * (tall ? .5 : .53)}" y="${H * (tall ? .45 : .5) + ts * .35 + i * ts * 1.15}" text-anchor="middle" font-size="${ts}" font-weight="700" style="font-family:var(--display)" fill="#ffd166">${t}</text>`).join("")}</g>`;
   } else {
+    if (act === 0) {
+      // What is going on, in the middle of the map. The outcome appears only after the last round.
+      const ts = tall ? 21 : Math.min(42, W * .037), words = (lines, y, size, color) => lines.map((t, i) => `<text x="${W * .5}" y="${y + i * size * 1.15}" text-anchor="middle" font-size="${size}" font-weight="700" style="font-family:var(--display)" fill="${color}">${t}</text>`).join("");
+      places += words(tall ? ["GNN", "message", "passing"] : ["GNN message passing"], H * (tall ? .33 : .47), ts, "#fff");
+      places += `<g class="pop" ${css(4.3)}>${words(tall ? ["Too far", "to reach"] : ["Too far to reach"], H * (tall ? .5 : .47) + (tall ? 0 : ts * 1.6), ts * 1.2, "#ff8a6b")}</g>`;
+    }
     c.others.forEach((i, k) => { places += `<circle cx="${P(i).x}" cy="${P(i).y}" r="11" fill="#14152d" stroke="#dfe2ff" stroke-width="4"/>` + (act < 2 && (!tall || !k) ? name(P(i).x, P(i).y + (P(i).y < H / 2 ? -30 : 44), "#dfe2ff", "Possible target") : ""); });
     places += place(P(0), "#ff8a6b", "This call", tall ? 42 : -32) + place(P(c.target), "#7be0b5", "Real target", tall ? -28 : 44);
   }
