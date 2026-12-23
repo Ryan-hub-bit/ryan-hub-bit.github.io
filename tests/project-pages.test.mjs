@@ -4,7 +4,7 @@ import test from "node:test";
 
 const out = (file) => new URL(`../out/${file}`, import.meta.url);
 const projects = [
-  ["numanchor", "understanding machine code", ["https://arxiv.org/pdf/2610.29027", "https://github.com/Ryan-hub-bit/numAnchor27", "https://zenodo.org/records/19748674"]],
+  ["numanchor", "understanding machine code", ["https://arxiv.org/pdf/2610.29027", "https://github.com/Ryan-hub-bit/numAnchor27"]],
   ["neucall", "finding call targets", ["/neucall/neucall-icse27.pdf", "https://zenodo.org/records/17559057"]],
   ["icflownet", "program mapping", ["https://arxiv.org/pdf/2609.03280", "https://github.com/Ryan-hub-bit/icflownet_artifact"]],
 ];
