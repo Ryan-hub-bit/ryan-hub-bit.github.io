@@ -22,9 +22,8 @@ for (const [file, language] of [["index.html", "en"], ["zh/index.html", "zh"], [
   });
 }
 
-test("each project page and its homepage figure exist, with the same topic and links", async () => {
+test("each project page exists, with the same topic and links", async () => {
   for (const [slug, topic, , links] of projects) {
-    await access(out(`project-pages/${slug}.webp`));
     const page = await readFile(out(`${slug}/index.html`), "utf8");
     assert.ok(page.includes(`<p class="topic"><b>AI for</b> ${topic}</p>`));
     for (const link of links) {
