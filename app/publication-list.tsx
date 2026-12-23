@@ -1,6 +1,6 @@
-import { Code2, Database, FileText, Globe } from "lucide-react";
+import { Code2, FileText, Globe } from "lucide-react";
 
-const linkIcons = { paper: FileText, code: Code2, data: Database };
+const linkIcons = { paper: FileText, code: Code2 };
 
 type Project = {
   slug: string;
@@ -36,7 +36,6 @@ const publications: Publication[] = [
       links: [
         { kind: "paper", label: "Paper", labelZh: "论文", url: "https://arxiv.org/pdf/2610.29027" },
         { kind: "code", label: "Code", labelZh: "代码", url: "https://github.com/Ryan-hub-bit/numAnchor27" },
-        { kind: "data", label: "Data", labelZh: "数据", url: "https://zenodo.org/records/19748674" },
       ],
     },
     authors: [
