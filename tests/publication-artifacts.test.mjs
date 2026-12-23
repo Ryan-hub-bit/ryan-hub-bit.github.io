@@ -49,7 +49,7 @@ test("uses consistent borderless publication and poster spacing", async () => {
 });
 
 for (const [locale, file] of [["English", "index.html"], ["Chinese", "zh/index.html"]]) {
-  test(`${locale} adds a noninteractive English artifact badge only after the CCS title`, async () => {
+  test(`${locale} adds a noninteractive English artifact badge only below the CCS title`, async () => {
     const html = await readFile(new URL(`../out/${file}`, import.meta.url), "utf8");
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert.ok(main, "Missing homepage main content");
@@ -72,9 +72,9 @@ for (const [locale, file] of [["English", "index.html"], ["Chinese", "zh/index.h
 
     const heading = ccs.match(/(<h3\b[^>]*>)([\s\S]*?)<\/h3>/);
     assert.ok(heading, "Missing CCS publication heading");
-    assert.equal(attributes(heading[1]).lang, "en", "The title and artifact badge text stay English in both locales");
-    const badges = artifactBadges(heading[2]);
-    assert.equal(badges.length, 1, "The artifact badge span must be inside the same heading as the CCS title");
+    assert.equal(attributes(heading[1]).lang, "en", "The title stays English in both locales");
+    const badges = artifactBadges(ccs);
+    assert.equal(badges.length, 1, "The CCS publication must have one artifact badge span");
     const [badge] = badges;
     assert.equal(badge.text, ARTIFACT_TEXT);
     assert.equal(badge.attributes.href, undefined, "The badge must not have an href");
@@ -83,14 +83,13 @@ for (const [locale, file] of [["English", "index.html"], ["Chinese", "zh/index.h
     assert.doesNotMatch(badge.attributes.role ?? "", /(?:^|\s)(?:link|button)(?:\s|$)/i, "The badge must not have an interactive role");
     assert.doesNotMatch(badge.content, /<(?:a|button)\b/i, "The badge must not contain links or buttons");
 
-    const titleIndex = heading[2].indexOf(CCS_TITLE);
-    assert.ok(titleIndex >= 0, "The original CCS title must remain in its heading");
-    const titleEnd = titleIndex + CCS_TITLE.length;
-    assert.ok(badge.index >= titleEnd, "The artifact badge must follow the CCS title");
-    assert.equal(withoutComments(heading[2].slice(titleEnd, badge.index)).trim(), "", "Only inline whitespace may separate the CCS title and artifact badge");
+    assert.ok(visibleText(heading[2]).endsWith(CCS_TITLE), "The CCS title must remain unchanged");
+    const headingEnd = heading.index + heading[0].length;
+    assert.match(ccs.slice(headingEnd, badge.index), /^<div class="paper-links">$/, "The badge must open the line below the title");
+    assert.ok(badge.index < ccs.indexOf("<a "), "The links must follow the badge");
     const authors = ccs.match(/<p\b[^>]*class="authors"[^>]*>/);
     assert.ok(authors, "Missing CCS authors");
-    assert.ok(authors.index >= heading.index + heading[0].length, "The artifact badge and title must precede the authors");
+    assert.ok(authors.index > badge.index, "The title and artifact badge must precede the authors");
 
     const icseHeading = icse.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/)?.[1];
     assert.ok(icseHeading && visibleText(icseHeading).endsWith(ICSE_TITLE), "The ICSE title must remain unchanged");
