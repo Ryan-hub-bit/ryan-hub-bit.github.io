@@ -6,7 +6,7 @@ const out = (file) => new URL(`../out/${file}`, import.meta.url);
 const projects = [
   ["numanchor", "understanding machine code", ["https://arxiv.org/pdf/2610.29027", "https://github.com/Ryan-hub-bit/numAnchor27"]],
   ["neucall", "finding call targets", ["/neucall/neucall-icse27.pdf", "https://zenodo.org/records/17559057"]],
-  ["icflownet", "program mapping", ["https://arxiv.org/pdf/2609.03280", "https://github.com/Ryan-hub-bit/icflownet_artifact"]],
+  ["icflownet", "program mapping", ["https://dl.acm.org/doi/pdf/10.1145/3830454.3846662", "https://github.com/Ryan-hub-bit/icflownet_artifact"]],
 ];
 
 for (const file of ["index.html", "zh/index.html", "publications/index.html", "zh/publications/index.html"]) {
