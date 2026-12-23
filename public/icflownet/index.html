@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICFlowNet · ACM CCS 2026</title>
+<meta name="description" content="ICFlowNet finds the hidden jumps in compiled programs, even when the clue is far from the jump.">
+<link rel="canonical" href="https://ryan-hub-bit.github.io/icflownet/">
+<link rel="icon" href="/portrait-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../project-pages/page.css">
+<style>
+.share { display: flex; height: 44px; overflow: hidden; margin-bottom: 20px; border-radius: 9px; }
+.share span { border-right: 2px solid #fff; background: #cfd6d9; }
+.share span.on { background: var(--accent); }
+.kind { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 24px; }
+.kind .big { color: var(--ink); font-size: 40px; font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; }
+.kind small { display: block; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.kind p + p { margin-top: 10px; }
+@media (max-width: 640px) { .kind { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+</style>
+</head>
+<body>
+<header class="site-nav"><div class="wrap">
+  <a class="brand" href="#top">ICFlowNet</a>
+  <nav aria-label="Page sections"><a href="#problem">Problem</a><a href="#jumps">Hidden jumps</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limits</a><a href="#cite">Cite</a></nav>
+</div></header>
+
+<main id="top" class="wrap">
+  <div class="masthead">
+    <p class="venue">ACM CCS 2026</p>
+    <h1>ICFlowNet</h1>
+    <p class="tagline">Finding the hidden jumps in compiled programs, even when the clue is far away</p>
+    <p class="summary">Security analysts often have only a compiled program, not its source code. To understand it, they need a map of where the program can go next. Some of its jumps are decided only while it runs, so the map has gaps. ICFlowNet learns to fill them in.</p>
+    <p class="authors"><span class="me">Kun Liu<sup>1</sup></span><span>Zhengming Ding<sup>1</sup></span><span>Chenke Luo<sup>1</sup></span><span>Tianyi Xu<sup>1</sup></span><span>Zizhan Zheng<sup>1</sup></span><span>Haotian Zhang<sup>2</sup></span><span>Jiang Ming<sup>1</sup></span></p>
+    <p class="affiliations"><sup>1</sup>Tulane University &nbsp; <sup>2</sup>New Jersey Institute of Technology</p>
+    <div class="actions">
+      <a class="button primary" href="https://arxiv.org/abs/2609.03280">Paper</a>
+      <a class="button" href="https://github.com/Ryan-hub-bit/icflownet_artifact">Code</a>
+      <a class="button" href="#cite">BibTeX</a>
+      <span class="badge">ACM Artifact Badges: Available, Functional</span>
+    </div>
+  </div>
+
+  <div class="panel hero-panel">
+    <div class="panel-head"><h3>Where does this call go?</h3><div class="tabs" id="map-tabs" role="group" aria-label="Choose a view of the program map"></div></div>
+    <div class="figure" id="map"></div>
+    <p class="explain" id="map-text" aria-live="polite"></p>
+  </div>
+  <p class="caption">A simplified illustration. Circles are blocks of code, diamonds are pieces of data, and the boxes on the far side are functions the call might reach.</p>
+
+  <section id="problem">
+    <div class="section-title"><span>01</span><h2>A program map with missing roads</h2></div>
+    <div class="two">
+      <p>Most jumps in a program name their destination: “go to this address”. An <strong>indirect jump</strong> does not. It says “go to whatever address is stored here”, and that value is worked out only when the program runs.</p>
+      <p>Released programs are usually <strong>stripped</strong>: names, types and other hints are removed. The clue that explains a jump may be many steps away from the jump itself, or not connected to it on the map at all.</p>
+    </div>
+    <dl class="stats">
+      <div><dt>F1 score on far-away indirect calls</dt><dd>95.5%</dd></div>
+      <div><dt>points higher than earlier learning-based tools on those calls</dt><dd>13+</dd></div>
+      <div><dt>kinds of hidden jumps handled by one model</dt><dd>4</dd></div>
+      <div><dt>unique stripped programs in our dataset</dt><dd>15,901</dd></div>
+      <div><dt>of them also have jumps recorded from real runs</dt><dd>1,351</dd></div>
+      <div><dt>extra connections added to the map</dt><dd>11.4%</dd></div>
+    </dl>
+    <p class="caption">F1 runs from 0 to 100. It is high only when a tool finds most of the real targets and raises few false ones.</p>
+  </section>
+
+  <section id="jumps">
+    <div class="section-title"><span>02</span><h2>Four kinds of hidden jumps</h2></div>
+    <p class="prose">Earlier learning-based tools studied indirect calls alone. ICFlowNet covers all four kinds together. Pick one to see what it does and how common it was in our recorded runs.</p>
+    <div class="panel after">
+      <div class="panel-head"><div class="tabs" id="kind-tabs" role="group" aria-label="Choose a kind of jump"></div></div>
+      <div class="panel-body"><div class="share" id="share" aria-hidden="true"></div><div class="kind" id="kind" aria-live="polite"></div></div>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="section-title"><span>03</span><h2>Two shortcuts and one shared model</h2></div>
+    <ol class="steps">
+      <li><strong>Draw the map</strong>We turn the stripped program into a graph of code blocks, data, and the known links between them.</li>
+      <li><strong>Add two hubs</strong>A code hub links the possible starts and ends of jumps. A data hub links the data near them. The two hubs also talk to each other.</li>
+      <li><strong>Learn together</strong>One shared model learns all four kinds of jumps, so common kinds help with rare ones.</li>
+      <li><strong>Score each pair</strong>For every possible start and end, the model gives the chance that a real jump connects them.</li>
+    </ol>
+    <div class="two after">
+      <div><h3>Why hubs help</h3><p>A graph model passes information one step at a time, and the message fades with distance. Hubs work like an airport: two distant places become a short trip apart. We connect only the places that matter, so the map stays small.</p></div>
+      <div><h3>Why learning together helps</h3><p>The four kinds are related. A return depends on an earlier call, and a tail call is part call, part jump. Sharing one model is also faster: 1.57 seconds per program graph instead of 3.79 for four separate models.</p></div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="section-title"><span>04</span><h2>Each idea adds accuracy</h2></div>
+    <p class="prose">These are the hard cases: the start and end are more than four steps apart on the original map, or not connected at all.</p>
+    <div class="panel after">
+      <div class="panel-head"><div class="tabs" id="gain-tabs" role="group" aria-label="Choose a kind of jump"></div></div>
+      <div class="panel-body"><p class="chart-note">F1 score (%) on far-away cases. Higher is better.</p><div class="bars" id="gain"></div><p class="chart-foot" id="gain-text" aria-live="polite"></p></div>
+    </div>
+
+    <h3 class="after">Compared with earlier tools</h3>
+    <div class="panel" style="margin-top:14px">
+      <div class="panel-head"><div class="tabs" id="prior-tabs" role="group" aria-label="Choose a comparison"></div></div>
+      <div class="panel-body"><p class="chart-note">F1 score (%) on our dataset. Higher is better.</p><div class="bars" id="prior"></div></div>
+    </div>
+    <p class="caption">CupidCall is the name used in an earlier preprint of <a href="https://arxiv.org/abs/2507.18801">NeuCall</a>.</p>
+
+    <div class="cards after">
+      <div class="card"><h3>More data was not the answer</h3><p>Ten times more training data raised the average F1 by only 0.27%. Changing the map and sharing the model did far more.</p></div>
+      <div class="card"><h3>No peeking at the test</h3><p>Programs often share code. We keep each software package on one side of the train and test split, then remove repeated functions from the test.</p></div>
+      <div class="card"><h3>Why that matters</h3><p>With this stricter check, an earlier tool’s score on its own dataset fell from the reported 94.6% to 90.92%.</p></div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="section-title"><span>05</span><h2>What it does not promise</h2></div>
+    <div class="callout"><p>ICFlowNet makes predictions, not proofs. It can miss a real target, so it should support, not replace, methods that must never miss one, such as strict control-flow protection. Our dataset covers x86-64 programs, and very large programs can still need a lot of memory.</p></div>
+  </section>
+
+  <section id="cite">
+    <div class="section-title"><span>06</span><h2>Read it, run it, cite it</h2></div>
+    <p class="prose">The full title is <em>Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning</em>. The <a href="https://arxiv.org/abs/2609.03280">paper</a> and the <a href="https://github.com/Ryan-hub-bit/icflownet_artifact">code</a> are online.</p>
+    <div class="cite after"><button class="button" id="copy" type="button">Copy</button><pre id="bibtex">@inproceedings{ICFlowNet,
+  author    = {Kun Liu and Zhengming Ding and Chenke Luo and Tianyi Xu and
+               Zizhan Zheng and Haotian Zhang and Jiang Ming},
+  title     = {{Long-Range Indirect Control-Flow Prediction in Stripped Binaries
+               via Dual Virtual Hubs and Multi-Task Graph Learning}},
+  booktitle = {Proceedings of the 33rd ACM Conference on Computer and
+               Communications Security (CCS '26)},
+  year      = {2026}
+}</pre></div>
+  </section>
+</main>
+<footer><div class="wrap"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a> · Tulane University · ACM CCS 2026</div></footer>
+
+<script src="../project-pages/page.js"></script>
+<script>
+// Hero map. Two layouts share the same graph: wide for desktop, tall for phones.
+const layouts = {
+  wide: { box: "0 0 880 380", S: [80, 190], n: [[180, 190], [265, 190], [350, 190], [435, 190], [520, 190], [605, 190]], C: [[785, 80], [785, 190], [785, 300]], code: [392, 46], data: [392, 334], d: [[222, 290], [605, 290]] },
+  tall: { box: "0 0 360 510", S: [180, 30], n: [[180, 92], [180, 150], [180, 208], [180, 266], [180, 324], [180, 382]], C: [[62, 475], [180, 475], [298, 475]], code: [62, 237], data: [298, 237], d: [[275, 121], [275, 353]] },
+};
+const mapSteps = [
+  ["The gap", "The call reads its destination from a register, so the map shows no road out of it. Three functions are possible. Which one is real?"],
+  ["Step by step", "An ordinary graph model passes clues between neighbors. With four rounds, information from the call reaches only the green blocks. The real target is seven steps away."],
+  ["With two hubs", "The code hub joins the call and every possible target in two steps. The data hub adds nearby data as extra evidence. ICFlowNet can now compare the call with each function and pick one."],
+];
+let mapStep = 2;
+function drawMap() {
+  const L = phone.matches ? layouts.tall : layouts.wide;
+  const on = "var(--accent)", off = "#aab4b8";
+  const line = (a, b, color, width = 2, dash = "") => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+  const box = ([x, y], w, text, fill, ink, stroke) => `<rect x="${x - w / 2}" y="${y - 19}" width="${w}" height="38" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="600" fill="${ink}">${text}</text>`;
+  const hubs = mapStep === 2;
+  let svg = "";
+  const chain = [L.S, ...L.n];
+  chain.slice(1).forEach((p, i) => { svg += line(chain[i], p, mapStep === 1 && i < 4 ? on : off, mapStep === 1 && i < 4 ? 4 : 2); });
+  svg += line(L.n[4], L.C[0], off) + line(L.n[5], L.C[1], off) + line(L.n[5], L.C[2], off);
+  svg += line(L.n[0], L.d[0], off, 2, "4 5") + line(L.n[5], L.d[1], off, 2, "4 5");
+  if (hubs) {
+    svg += line(L.code, L.data, on, 2, "3 5");
+    L.d.forEach((p) => { svg += line(L.data, p, on, 2, "3 5"); });
+    svg += line(L.code, L.C[0], on, 2, "3 5") + line(L.code, L.C[2], on, 2, "3 5");
+    svg += line(L.S, L.code, on, 5) + line(L.code, L.C[1], on, 5);
+  }
+  L.n.forEach(([x, y], i) => { const lit = mapStep === 1 && i < 4; svg += `<circle cx="${x}" cy="${y}" r="13" fill="${lit ? on : "#fff"}" stroke="${lit ? on : off}" stroke-width="2"/>`; });
+  L.d.forEach(([x, y]) => { svg += `<path d="M${x} ${y - 13}L${x + 13} ${y}L${x} ${y + 13}L${x - 13} ${y}Z" fill="#fff" stroke="${hubs ? on : off}" stroke-width="2"/>`; });
+  svg += box(L.S, 92, "call rax", "#101416", "#fff", "#101416");
+  ["Function A", "Function B", "Function C"].forEach((name, i) => {
+    const real = hubs && i === 1;
+    svg += box(L.C[i], 108, mapStep === 0 ? `${name} ?` : name, real ? on : "#fff", real ? "#fff" : "#0e1113", real ? on : off);
+  });
+  if (hubs) svg += box(L.code, 100, "Code hub", "#e7f3ef", "#0e1113", on) + box(L.data, 100, "Data hub", "#e7f3ef", "#0e1113", on);
+  byId("map").innerHTML = `<svg viewBox="${L.box}" role="img" aria-label="${mapSteps[mapStep][0]}: ${mapSteps[mapStep][1]}">${svg}</svg>`;
+  byId("map-text").textContent = mapSteps[mapStep][1];
+}
+makeTabs("map-tabs", mapSteps.map((s) => s[0]), (i) => { mapStep = i; drawMap(); }, 2);
+phone.addEventListener("change", drawMap);
+
+const kinds = [
+  ["Indirect call", 34.2, "Call a function chosen at run time.", "A program may keep the address of a function in memory, for example the action to run when a button is clicked. The call then goes wherever that address points.", "96.18%"],
+  ["Tail call", 3.3, "Hand over to another function as the last step.", "When a function ends by calling another one, the compiler can replace the call with a plain jump. It saves work, but the jump no longer looks like a call.", "96.80%"],
+  ["Jump table", 15.0, "Pick one of many cases.", "A long list of choices, like a menu, is often compiled into a table of addresses. The program looks up an entry and jumps there, usually inside the same function.", "98.48%"],
+  ["Return", 47.5, "Go back to the caller.", "When a function finishes, it goes back to the place that called it. That place depends on what happened earlier in the run.", "97.29%"],
+];
+makeTabs("kind-tabs", kinds.map((k) => k[0]), (index) => {
+  const [, share, title, text, score] = kinds[index];
+  byId("share").innerHTML = kinds.map((k, i) => `<span class="${i === index ? "on" : ""}" style="width:${k[1]}%"></span>`).join("");
+  byId("kind").innerHTML = `<div><div class="big">${share}%</div><small>of the start and end pairs in our recorded runs</small></div><div><h3>${title}</h3><p>${text}</p><p>ICFlowNet’s F1 score across the full test: <strong>${score}</strong></p></div>`;
+});
+
+const gains = [
+  ["Indirect call", [85.31, 89.63, 91.35, 95.51], "The hubs add 6.04 points, and learning together adds another 4.16."],
+  ["Tail call", [81.23, 87.53, 90.36, 96.17], "The rarest kind gains the most: 9.13 points from the hubs and 5.81 from learning together."],
+  ["Return", [86.34, 90.94, 91.38, 96.81], "The hubs add 5.04 points, and learning together adds another 5.43."],
+  ["Jump table", [97.51, 96.28, 95.37, 97.53], "Jump tables stay inside one function, so hubs only add noise. The final model keeps their targets off the hubs."],
+];
+makeTabs("gain-tabs", gains.map((g) => g[0]), (i) => {
+  const [, v, text] = gains[i];
+  drawBars("gain", [["No hubs", v[0]], ["Code hub", v[1]], ["Code hub and data hub", v[2]], ["ICFlowNet, all four kinds learned together", v[3], true]], { digits: 2 });
+  byId("gain-text").textContent = text;
+});
+
+const prior = [
+  ["Indirect calls, far away", [["Callee", 82.26], ["CupidCall", 82.48], ["ICFlowNet", 95.51, true]]],
+  ["Indirect calls, all", [["Callee", 88.37], ["CupidCall", 90.18], ["ICFlowNet", 96.18, true]]],
+  ["Jump tables, far away", [["SJA", 93.86], ["ICFlowNet", 97.53, true]]],
+  ["Jump tables, all", [["SJA", 94.83], ["ICFlowNet", 98.48, true]]],
+];
+makeTabs("prior-tabs", prior.map((p) => p[0]), (i) => drawBars("prior", prior[i][1], { digits: 2 }));
+</script>
+</body>
+</html>

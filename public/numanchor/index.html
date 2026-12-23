@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NumAnchor · ICSE 2027</title>
+<meta name="description" content="NumAnchor helps AI models for machine code understand what each number in a program means.">
+<link rel="canonical" href="https://ryan-hub-bit.github.io/numanchor/">
+<link rel="icon" href="/portrait-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../project-pages/page.css">
+<style>
+:root { --accent: #2453d4; --accent-soft: #eaf0ff; }
+.reader { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.listing { display: grid; align-content: start; padding: 18px; background: var(--dark); }
+.listing button { font-variant-ligatures: none; min-height: 46px; padding: 8px 14px; border: 0; border-radius: 8px; background: transparent; color: #aebbc0; font: 16px var(--mono); text-align: left; cursor: pointer; }
+.listing button:hover { background: #20272a; }
+.listing button[aria-pressed="true"] { background: #fff; color: #101416; }
+.listing mark { background: none; color: #9db8ff; }
+.listing button[aria-pressed="true"] mark { color: var(--accent); font-weight: 500; }
+.reading { display: grid; align-content: start; gap: 18px; padding: 24px; }
+.reading small { display: block; margin-bottom: 4px; color: var(--muted); font-size: 14px; }
+.reading .plain { padding: 12px 16px; border-radius: 9px; background: var(--soft); font-family: var(--mono); font-size: 16px; }
+.reading .anchored { padding: 16px; border-radius: 9px; background: var(--accent-soft); }
+.reading .anchored p { margin-top: 6px; font-size: 16px; line-height: 1.5; }
+.mix { display: flex; height: 58px; overflow: hidden; border-radius: 9px; }
+.mix span { border-right: 2px solid #fff; background: var(--accent); }
+.mix span.rest { background: #e5e9eb; }
+.mix-key { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.mix-key div { font-size: 15px; line-height: 1.4; }
+.mix-key b { display: block; color: var(--ink); font-size: 22px; letter-spacing: -0.02em; }
+.place { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.place code { color: var(--ink); font-size: 17px; }
+.ruler { display: grid; grid-template-columns: 78px minmax(0, 1fr) 44px; align-items: center; gap: 12px; margin-top: 14px; font-size: 15px; }
+.ruler i { position: relative; height: 8px; border-radius: 4px; background: #e5e9eb; }
+.ruler i::after { content: ""; position: absolute; top: -5px; left: calc(var(--at) * (100% - 18px)); width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
+.ruler b { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .reader { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .place { grid-template-columns: minmax(0, 1fr); }
+  .mix-key { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .listing button { padding-inline: 10px; font-size: 14.5px; }
+}
+</style>
+</head>
+<body>
+<header class="site-nav"><div class="wrap">
+  <a class="brand" href="#top">NumAnchor</a>
+  <nav aria-label="Page sections"><a href="#problem">Problem</a><a href="#method">Method</a><a href="#memory">What it keeps</a><a href="#results">Results</a><a href="#cost">Cost and limits</a><a href="#cite">Cite</a></nav>
+</div></header>
+
+<main id="top" class="wrap">
+  <div class="masthead">
+    <p class="venue">ICSE 2027, to appear</p>
+    <h1>NumAnchor</h1>
+    <p class="tagline">Teaching AI models what the numbers in machine code mean</p>
+    <p class="summary">In a compiled program, a number may be a place in the code, a piece of data, a slot in temporary memory, or just a number. AI models that read machine code often cannot tell which. NumAnchor tells them, before the model starts reading.</p>
+    <p class="authors"><span class="me">Kun Liu<sup>1</sup></span><span>Keith Mitchell<sup>1</sup></span><span>Xin Hu<sup>1</sup></span><span>Jiangcheng Yu<sup>3</sup></span><span>Chenke Luo<sup>1</sup></span><span>Zhengming Ding<sup>1</sup></span><span>Haotian Zhang<sup>2</sup></span><span>Jiang Ming<sup>1</sup></span></p>
+    <p class="affiliations"><sup>1</sup>Tulane University &nbsp; <sup>2</sup>New Jersey Institute of Technology &nbsp; <sup>3</sup>Independent Researcher</p>
+    <div class="actions">
+      <a class="button primary" href="https://arxiv.org/abs/2610.29027">Paper</a>
+      <a class="button" href="https://github.com/Ryan-hub-bit/numAnchor27">Code</a>
+      <a class="button" href="https://zenodo.org/records/19748674">Data and models</a>
+      <a class="button" href="#cite">BibTeX</a>
+    </div>
+  </div>
+
+  <div class="panel hero-panel">
+    <div class="panel-head"><h3>What does this number mean?</h3><span class="badge">Pick a line</span></div>
+    <div class="reader">
+      <div class="listing" id="listing" role="group" aria-label="Choose an instruction"></div>
+      <div class="reading" aria-live="polite">
+        <div><small>A model that swaps numbers for placeholders sees</small><div class="plain" id="plain"></div></div>
+        <div><small>With NumAnchor, the model gets</small><div class="anchored"><h3 id="role"></h3><p id="detail"></p></div></div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">The instructions come from the main function of openssl (Figure 1 in the paper). The placeholder view is a simplified illustration; real models differ in detail.</p>
+
+  <section id="problem">
+    <div class="section-title"><span>01</span><h2>Numbers are everywhere, and they are confusing</h2></div>
+    <div class="two">
+      <p>Look at the two lines with <code>0x4d0</code> above. In one, it marks a slot in temporary memory. In the other, it is a plain value. The digits are the same, but the meaning is not.</p>
+      <p>Keeping every raw number does not help, because addresses can change each time a program is built. Replacing them all with one placeholder does not help either, because the meaning is lost.</p>
+    </div>
+    <h3 class="after" id="mix-title"></h3>
+    <div class="tabs" id="mix-tabs" role="group" aria-label="Choose a dataset" style="margin:14px 0 18px"></div>
+    <div class="mix" id="mix" aria-hidden="true"></div>
+    <div class="mix-key" id="mix-key"></div>
+    <p class="caption">Share of all operands, the inputs that instructions work on. The gray part is operands that are not numbers. StateFormer and jTrans are two public collections of compiled programs.</p>
+  </section>
+
+  <section id="method">
+    <div class="section-title"><span>02</span><h2>Give each number a type and a place</h2></div>
+    <ol class="steps">
+      <li><strong>Sort</strong>A standard analysis tool tells us whether a number points to code, data or temporary memory, or is a plain value.</li>
+      <li><strong>Simplify</strong>The raw number becomes a short word such as <code>addr</code> or <code>var</code>, so the model’s vocabulary stays small.</li>
+      <li><strong>Locate</strong>We attach its position in the program as a few small numbers, like a street address.</li>
+      <li><strong>Add</strong>This goes in just before the model’s first layer. The model’s own design does not change.</li>
+    </ol>
+    <h3 class="after">A jump and its target, on the same map</h3>
+    <p class="prose">Take the instruction <code>jle 0x1185</code>, found at address <code>0x1176</code>. NumAnchor describes both ends with the same three positions, each from 0 (start) to 1 (end).</p>
+    <div class="panel after"><div class="panel-body"><div class="place">
+      <div><small>The jump, at</small> <code>0x1176</code>
+        <div class="ruler"><span>Function</span><i style="--at:.27"></i><b>0.27</b></div><div class="ruler"><span>Block</span><i style="--at:0"></i><b>0.00</b></div><div class="ruler"><span>Instruction</span><i style="--at:.92"></i><b>0.92</b></div></div>
+      <div><small>Its target, at</small> <code>0x1185</code>
+        <div class="ruler"><span>Function</span><i style="--at:.27"></i><b>0.27</b></div><div class="ruler"><span>Block</span><i style="--at:.44"></i><b>0.44</b></div><div class="ruler"><span>Instruction</span><i style="--at:0"></i><b>0.00</b></div></div>
+    </div><p class="chart-foot">The function position matches, so the jump stays inside one function. It leaves near the end of the first block and lands at the start of a later one.</p></div></div>
+    <p class="caption">Function is measured within the program, block within the function, and instruction within the block.</p>
+  </section>
+
+  <section id="memory">
+    <div class="section-title"><span>03</span><h2>The model keeps its sense of place</h2></div>
+    <p class="prose">We froze a trained model (PalmTree) and asked a simple question: from its internal representation of one instruction, can we tell where that instruction sits?</p>
+    <div class="panel after">
+      <div class="panel-head"><div class="tabs" id="probe-tabs" role="group" aria-label="Choose a question"></div></div>
+      <div class="panel-body"><p class="chart-note" id="probe-note"></p><div class="bars" id="probe"></div></div>
+    </div>
+    <p class="caption">This shows that the added information survives training. It does not by itself show that the model learned new facts, so we also test real tasks below.</p>
+  </section>
+
+  <section id="results">
+    <div class="section-title"><span>04</span><h2>Better results across six models</h2></div>
+    <p class="prose">The main test is a search. Given one function, find the same function compiled in a different way among 10,000 candidates. We count how often the right one comes first.</p>
+    <div class="panel after">
+      <div class="panel-head"><div class="tabs" id="search-tabs" role="group" aria-label="Choose a model"></div></div>
+      <div class="panel-body"><p class="chart-note">Right answer ranked first (%). Higher is better.</p><div class="bars" id="search"></div><p class="chart-foot" id="search-text" aria-live="polite"></p></div>
+    </div>
+    <p class="caption">Compare each model only with its own NumAnchor version, because the models use different data and settings. BERT, a fifth model, improved by about 21% on the same measure.</p>
+    <div class="two after">
+      <div><h3>It also helps recover types</h3><p>A second test asks what type each value has, such as an integer or a pointer. With the StateFormer model, the F1 score rose at every compiler optimization level, by 5.2 points at O0, 3.6 at O1, 2.9 at O2 and 2.0 at O3.</p></div>
+      <div><h3>Every part contributes</h3><p>For PalmTree, code positions alone add 4.2 points to the search result. Adding data brings it to 5.3, and the full design reaches 7.1. Type labels without positions add only 2.6.</p></div>
+    </div>
+  </section>
+
+  <section id="cost">
+    <div class="section-title"><span>05</span><h2>Small cost, clear limits</h2></div>
+    <dl class="stats" style="margin-top:0">
+      <div><dt>more model parameters (PalmTree)</dt><dd>5.5%</dd></div>
+      <div><dt>more training time</dt><dd>2.3%</dd></div>
+      <div><dt>more peak memory in training</dt><dd>11.3%</dd></div>
+    </dl>
+    <div class="callout after"><p>Running the model takes at most about 7.5 milliseconds longer per function. We tested x86 programs only, not ARM or MIPS. NumAnchor also depends on the analysis tool: if the tool gets a function boundary wrong, or the program is heavily disguised, the positions can mislead the model. Part of the search gain may come from similar code layout between builds.</p></div>
+  </section>
+
+  <section id="cite">
+    <div class="section-title"><span>06</span><h2>Read it, run it, cite it</h2></div>
+    <p class="prose">The full title is <em>Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models</em>. The <a href="https://arxiv.org/abs/2610.29027">paper</a>, <a href="https://github.com/Ryan-hub-bit/numAnchor27">code</a>, and <a href="https://zenodo.org/records/19748674">data and trained models</a> are online.</p>
+    <div class="cite after"><button class="button" id="copy" type="button">Copy</button><pre id="bibtex">@inproceedings{NumAnchor,
+  author    = {Kun Liu and Keith Mitchell and Xin Hu and Jiangcheng Yu and
+               Chenke Luo and Zhengming Ding and Haotian Zhang and Jiang Ming},
+  title     = {{Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand
+               Representation in Assembly Language Models}},
+  booktitle = {Proceedings of the 49th IEEE/ACM International Conference on
+               Software Engineering (ICSE '27)},
+  year      = {2027}
+}</pre></div>
+  </section>
+</main>
+<footer><div class="wrap"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a> · Tulane University · ICSE 2027</div></footer>
+
+<script src="../project-pages/page.js"></script>
+<script>
+// [before, number, after, placeholder view, meaning, detail]
+const lines = [
+  ["mov [rbp-", "0x4d0", "], rsi", "mov [rbp-&lt;IMM&gt;], rsi", "A slot in temporary memory", "Word: <code>var</code>. Extra: its distance from the frame base, so two uses of the same slot match."],
+  ["mov eax, ", "0x4d0", "", "mov eax, &lt;IMM&gt;", "A plain value", "Word: <code>imm</code>. No position is attached, because it does not point anywhere."],
+  ["mov rax, [", "0x4e33d0", "]", "mov rax, [&lt;ADDR&gt;]", "A piece of global data", "Word: <code>daddr</code>. Extra: which data section it is in, and where in that section."],
+  ["call ", "0x772e5", "", "call &lt;ADDR&gt;", "Another function in the program", "Word: <code>addr</code>. Extra: the position of the function, block and instruction it leads to."],
+  ["jmp ", "0x3ccd4", "", "jmp &lt;ADDR&gt;", "A place in the code", "Word: <code>addr</code>. Extra: the position of the function, block and instruction it leads to."],
+  ["mov [rax+", "0x20", "], rdx", "mov [rax+&lt;IMM&gt;], rdx", "Not known from the file alone", "Word: <code>num</code>. The base address exists only at run time, so NumAnchor does not guess."],
+];
+makeTabs("listing", lines.map((l) => l[0] + l[1] + l[2]), (i) => {
+  byId("plain").innerHTML = lines[i][3];
+  byId("role").textContent = lines[i][4];
+  byId("detail").innerHTML = lines[i][5];
+});
+[...byId("listing").children].forEach((button, i) => { button.innerHTML = `${lines[i][0]}<mark>${lines[i][1]}</mark>${lines[i][2]}`; });
+
+const mixes = [
+  ["StateFormer programs", 45.73, [14.41, 4.87, 12.47, 12.11, 1.87]],
+  ["jTrans programs", 40.93, [9.97, 8.22, 9.17, 7.63, 5.94]],
+];
+const roles = ["Places in code", "Global data", "Temporary memory", "Plain values", "Other"];
+makeTabs("mix-tabs", mixes.map((m) => m[0]), (i) => {
+  const [, total, parts] = mixes[i];
+  byId("mix-title").textContent = `${total.toFixed(1)}% of all instruction inputs are numbers`;
+  byId("mix").innerHTML = parts.map((p, n) => `<span style="width:${p}%;opacity:${1 - n * 0.17}"></span>`).join("") + `<span class="rest" style="width:${100 - total}%"></span>`;
+  byId("mix-key").innerHTML = parts.map((p, n) => `<div><b>${p.toFixed(1)}%</b>${roles[n]}</div>`).join("");
+});
+
+const probes = [
+  ["Where in the block?", [42.6, 44.1, 98.7]],
+  ["Where in the function?", [30.1, 31.2, 95.7]],
+  ["Where in the program?", [28.3, 83.0, 91.3]],
+  ["Which jump target?", [0.496, 0.821, 0.932]],
+  ["Which call target?", [0.504, 0.784, 0.907]],
+];
+makeTabs("probe-tabs", probes.map((p) => p[0]), (i) => {
+  const v = probes[i][1], auc = i > 2;
+  byId("probe-note").textContent = auc ? "Matching score (AUROC). 1.0 is perfect, and 0.5 is a coin flip." : "Correct answers (%). Higher is better.";
+  drawBars("probe", [["Original model", v[0]], ["With a generic number encoder", v[1]], ["With NumAnchor", v[2], true]], auc ? { max: 1, digits: 3 } : {});
+});
+
+const searches = [
+  ["PalmTree", 20.3, 27.4, "About seven more correct first answers in every 100 searches, a 35.0% relative gain."],
+  ["jTrans", 53.7, 61.9, "jTrans already tracks jump targets. Data and memory positions still help. Average over six pairs of compiler settings."],
+  ["jTrans-CLAP", 49.5, 60.7, "This is our version of CLAP’s address handling on top of jTrans, because the full CLAP training data is not public. Average over six pairs of compiler settings."],
+  ["TREX", 28, 31, "TREX also learns from running code, and NumAnchor still adds to it."],
+];
+makeTabs("search-tabs", searches.map((s) => s[0]), (i) => {
+  const [name, before, after, text] = searches[i];
+  drawBars("search", [[name, before], [`${name} with NumAnchor`, after, true]], { digits: name === "TREX" ? 0 : 1 });
+  byId("search-text").textContent = text;
+});
+</script>
+</body>
+</html>
