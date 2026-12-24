@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NeuCall · ICSE 2027</title>
-<meta name="description" content="NeuCall solves one mystery at a time: which function will this call run? It follows the data that connects distant code.">
+<meta name="description" content="NeuCall predicts the targets of indirect calls in stripped binaries by following cross-references between code and data.">
 <link rel="canonical" href="https://ryan-hub-bit.github.io/neucall/">
 <link rel="icon" href="/portrait-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;600&display=swap">
@@ -56,8 +56,8 @@
 <main id="top">
   <div class="wrap intro">
     <h1>NeuCall</h1>
-    <p class="topic"><b>AI for</b> finding call targets</p>
-    <p class="tagline">We predict which function a call will run.<br>ICSE 2027, to appear</p>
+    <p class="topic"><b>AI for</b> resolving indirect calls</p>
+    <p class="tagline">We predict the targets of indirect calls in stripped binaries.<br>ICSE 2027, to appear</p>
     <p class="authors"><span class="me">Kun Liu<sup>1,*</sup></span><span>Haotian Zhang<sup>2,*</sup></span><span>Cristian Garces<sup>1</sup></span><span>Chenke Luo<sup>1</sup></span><span>Yu Lei<sup>3</sup></span><span>Jiang Ming<sup>1</sup></span></p>
     <p class="affiliations"><sup>1</sup>Tulane University &nbsp; <sup>2</sup>New Jersey Institute of Technology &nbsp; <sup>3</sup>The University of Texas at Arlington &nbsp; <sup>*</sup>Equal contribution</p>
     <div class="actions">
@@ -75,30 +75,30 @@
     <p class="caption">Simplified from a real case in Apache HTTP Server, Figure 2 in the paper.</p>
 
     <section>
-      <h2><b>AI for</b> finding call targets</h2>
+      <h2><b>AI for</b> resolving indirect calls</h2>
       <div class="three">
-        <div><h3>Problem</h3>Some calls do not say which function they run.</div>
-        <div><h3>AI</h3>A graph model follows links between code and data.</div>
-        <div><h3>Result</h3>A short list of likely functions.</div>
+        <div><h3>Problem</h3>An indirect call does not name the function it runs.</div>
+        <div><h3>AI</h3>A graph model follows cross-references between code and data.</div>
+        <div><h3>Result</h3>A more precise set of likely targets.</div>
       </div>
     </section>
 
     <section>
-      <h2>An address is a link, not a word</h2>
+      <h2>An address is a link, not a token</h2>
       <div class="figure links">
-        <div><h3>Earlier tools</h3><code>call [ADDR]</code>The address becomes a generic word. The clue is lost.</div>
-        <div class="new"><h3>NeuCall</h3><code>call [0x0D6368]</code>The address links code and data. The clue is kept.</div>
+        <div><h3>Earlier tools</h3><code>mov rdx, [addr]</code>The address becomes a generic token. The clue is lost.</div>
+        <div class="new"><h3>NeuCall</h3><code>mov rdx, [0x0D6368]</code>The address links code and data. The clue is kept.</div>
       </div>
     </section>
 
     <section>
-      <h2>It learns from an answer key</h2>
-      <div class="stats"><div><b>704K</b>labeled pairs</div><div><b>2,680</b>real programs</div><div><b>98.6%</b>of targets seen in real runs were in the key</div></div>
-      <p class="caption">Checked on 54 programs. After training, NeuCall needs only the program, with no source code.</p>
+      <h2>It learns from compiler-made labels</h2>
+      <div class="stats"><div><b>704K</b>labeled pairs of a call and a function</div><div><b>2,680</b>real-world binaries</div><div><b>98.6%</b>of the pairs seen in real runs are covered by the labels</div></div>
+      <p class="caption">Coverage was checked on 54 binaries. After training, NeuCall needs only the stripped binary, with no source code.</p>
     </section>
 
     <section>
-      <h2>Shared data halves the distance</h2>
+      <h2>Cross-references halve the distance</h2>
       <div class="figure" id="trail"></div>
       <p class="caption">Average number of steps from a call to its true target.</p>
       <div class="figure waffles" id="waffles"></div>
@@ -126,7 +126,7 @@
     <section>
       <h2>It helps other tools too</h2>
       <div class="bars" id="ladder"></div>
-      <p class="caption">How well DeepBinDiff matches two builds of a program with each kind of link added, F1 score (%).</p>
+      <p class="caption">How well DeepBinDiff matches two builds of a program with each set of call links added, F1 score (%).</p>
     </section>
 
     <section>
@@ -178,7 +178,7 @@ const tags = { call: [0.08, 0.31, 0.98], k1: [0.0, 0.63, 0.92], k2: [0.06, 0.91,
 // The links between pieces of code, in the order they are drawn.
 const flow = [["call", "k1"], ["k1", "k2"], ["k2", "k3"], ["k3", "k4"], ["k4", "k5"], ["k5", "setupA"], ["k5", "setupB"], ["setupA", "A"], ["setupB", "B"]];
 const acts = [
-  { name: "The mystery", seconds: 4, title: "This call runs the function saved at an address. Which one is it?" },
+  { name: "The mystery", seconds: 4, title: "This indirect call runs the function saved at an address. Which one is it?" },
   { name: "Build the graph", seconds: 5, title: "Drawn as a graph, the call and Function A are seven links apart." },
   { name: "Add a data node", seconds: 4.5, title: "The shared address becomes a data node. Now they are only three links apart." },
   { name: "Add positions", seconds: 4.5, title: "Positional encoding tags every node with its place, like a seat number." },
