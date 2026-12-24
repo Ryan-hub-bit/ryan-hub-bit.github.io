@@ -5,17 +5,15 @@ const byId = (id) => document.getElementById(id);
 const pace = .8;
 
 // An animation told in steps. It plays by itself while it is on screen. Readers can pause it, or click a step to see it.
-// steps: { name, seconds, title, text, reached }, where reached is how many of the scores are known by then.
+// steps: { name, seconds, title }, where title is the one sentence that explains the step.
 // draw(step) redraws the stage. Its entrances are CSS animations, so a frozen stage that is redrawn shows its end state.
-function makePlayer(id, { steps, scores, scoreNote, draw }) {
+function makePlayer(id, { steps, draw }) {
   const root = byId(id);
   root.insertAdjacentHTML("afterbegin", `
     <div class="player-bar"><button class="player-toggle" type="button"></button><div class="chapters">${steps.map((s, i) => `<button type="button"><i></i><span>${i + 1}. ${s.name}</span></button>`).join("")}</div></div>
-    <div class="player-text">${steps.map((s) => `<div><h3>${s.title}</h3><p>${s.text}</p></div>`).join("")}</div>`);
-  root.insertAdjacentHTML("beforeend", `
-    <div class="scores"><dl>${scores.map(([name, value]) => `<div><dt>${name}</dt><dd>${(value + 1e-9).toFixed(1)}</dd></div>`).join("")}</dl><p>${scoreNote}</p></div>`);
+    <div class="player-text">${steps.map((s) => `<p>${s.title}</p>`).join("")}</div>`);
   const toggle = root.querySelector(".player-toggle");
-  const chapters = [...root.querySelectorAll(".chapters button")], texts = [...root.querySelectorAll(".player-text > div")], points = [...root.querySelectorAll(".scores dl > div")];
+  const chapters = [...root.querySelectorAll(".chapters button")], texts = [...root.querySelectorAll(".player-text p")];
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // auto: move on to the next step by itself. moving: the drawing of this step is in motion.
   let step = 0, elapsed = 0, auto = !calm, moving = !calm, onScreen = false, last = 0;
@@ -35,7 +33,6 @@ function makePlayer(id, { steps, scores, scoreNote, draw }) {
       c.firstElementChild.style.width = i < step ? "100%" : "0";
     });
     texts.forEach((t, i) => t.classList.toggle("on", i === step));
-    points.forEach((p, i) => { p.classList.toggle("known", i < steps[step].reached); p.classList.toggle("now", i === steps[step].reached - 1); });
     redraw();
   };
   const tick = (now) => {
@@ -80,6 +77,9 @@ function counter(x, y, values, size, { style = "", fill = "#fff" } = {}) {
   return `<clipPath id="${id}"><rect x="${x - 1}" y="${y - size * 1.08}" width="${width + 2}" height="${size * 1.42}"/></clipPath><g clip-path="url(#${id})"><g class="spin" style="transform:translateY(${-high * (values.length - 1)}px);${style}">${values.map((v, i) => monoText(x, y + i * high, v, size, fill)).join("")}</g></g>`;
 }
 const monoText = (x, y, text, size, fill) => `<text x="${x}" y="${y}" font-size="${size}" textLength="${text.length * size * .6}" style="font-family:var(--mono)" font-weight="600" fill="${fill}" xml:space="preserve">${text}</text>`;
+
+// The text sizes of all drawings, for wide and for narrow screens.
+const sizes = (small) => small ? { text: 13, lead: 16, big: 24 } : { text: 16, lead: 20, big: 32 };
 
 // Draw an SVG at the element's real width, so text keeps its size on every screen.
 function drawToFit(id, draw) {

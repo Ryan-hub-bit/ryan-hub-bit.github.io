@@ -7,69 +7,39 @@
 <meta name="description" content="NumAnchor shows AI models where each number in machine code points.">
 <link rel="canonical" href="https://ryan-hub-bit.github.io/numanchor/">
 <link rel="icon" href="/portrait-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="../project-pages/page.css">
 <style>
 :root {
   color-scheme: light;
-  --bg: #fff; --blue: #1c45d6; --deep: #1636ad; --pin: #ffd84d; --ink: #10183a; --body: #3e4663; --muted: #666e8c; --line: #dbe1f3;
+  --bg: #fff; --blue: #1c45d6; --pin: #ffd84d; --ink: #10183a; --body: #3e4663; --muted: #666e8c; --line: #dbe1f3;
   --link: #1c45d6; --action: #ffd84d; --on-action: #10183a; --mark: #1c45d6; --old: #8b94b3; --code-bg: #10183a; --code-ink: #e6eaf8;
-  --display: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; --mono: "IBM Plex Mono", Menlo, monospace;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; --mono: "IBM Plex Mono", Menlo, monospace;
 }
 h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
 .top { background: var(--blue); color: #e1e8ff; }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 20px 60px; padding: 42px 0 30px; }
 .intro .topic b { color: var(--pin); }
-.intro h1, .intro .topic, .intro .tagline, .intro .venue, .intro strong, .intro .button:not(.primary) { color: #fff; }
+.intro h1, .intro .topic, .intro .tagline, .intro .me, .intro .button:not(.primary) { color: #fff; }
 .intro .button { border-color: #a9bcff; }
 .intro .button.primary { border-color: var(--pin); }
 .intro :focus-visible { outline-color: var(--pin); }
-#numbers { padding-bottom: 44px; --p-bg: #10183a; --p-ink: #fff; --p-body: #e1e8ff; --p-soft: #5b7cf0; --p-mark: #ffd84d; }
-.hundred { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 6px; }
-.hundred i { aspect-ratio: 1.35; border-radius: 4px; background: var(--c); }
-.hundred i.text { background: #fff; border: 1.5px solid #ccd4ea; }
-.legend { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 24px; font-size: 15px; line-height: 1.4; }
-.legend div { padding-top: 10px; border-top: 6px solid var(--c); }
-.legend b { display: block; color: var(--ink); font-size: 26px; letter-spacing: -0.03em; }
-.triple { display: grid; gap: 34px; }
-.triple > div { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: center; gap: 24px; }
-.triple .rail { position: relative; height: 54px; margin-right: 50px; background: linear-gradient(var(--line), var(--line)) 0 27px / 100% 2px no-repeat; }
-.triple .rail b { position: absolute; top: 18px; width: 20px; height: 20px; margin-left: -10px; border: 4px solid var(--old); border-radius: 50%; background: #fff; }
-.triple .rail b.mid { border-color: #7f97ea; background: #7f97ea; }
-.triple .rail b.new { border-color: var(--blue); background: var(--pin); }
-.triple .rail span { position: absolute; top: 40px; transform: translateX(-50%); font-size: 14.5px; }
-.triple .rail span.mid { top: -8px; }
-.triple .rail span.new { top: 17px; margin-left: 17px; transform: none; color: var(--ink); font-size: 18px; font-weight: 700; }
-.dots { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 26px; font-size: 15px; }
-.dots span::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 8px; border: 3px solid var(--old); border-radius: 50%; vertical-align: -1px; }
-.dots .mid::before { border-color: #7f97ea; background: #7f97ea; }
-.dots .new::before { border-color: var(--blue); background: var(--pin); }
-.band { margin-top: clamp(76px, 9vw, 116px); padding: 68px 0; background: #eef2ff; }
-.band section { padding-top: 0; }
-.cost { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
-.cost b { display: block; color: var(--blue); font-size: clamp(32px, 4.4vw, 48px); line-height: 1.15; letter-spacing: -0.04em; }
-@media (max-width: 980px) { .intro { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) {
-  .legend, .cost { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hundred { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  .triple > div { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .intro { padding-top: 34px; }
-}
+#numbers { padding-bottom: 44px; --p-ink: #fff; --p-body: #e1e8ff; --p-soft: #5b7cf0; --p-mark: #ffd84d; }
+@media (max-width: 760px) { .intro { grid-template-columns: minmax(0, 1fr); padding-top: 34px; } }
 </style>
 </head>
 <body>
 <header class="site-nav"><div class="wrap">
-  <div class="crumbs"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a><span aria-hidden="true">/</span><a class="brand" href="#top">NumAnchor</a></div>
-  <nav aria-label="Page sections"><a href="#problem">Problem</a><a href="#zoom">How it works</a><a href="#place">Sense of place</a><a href="#results">Results</a><a href="#cost">Cost and limits</a><a href="#cite">Cite</a></nav>
+  <a href="https://ryan-hub-bit.github.io/">Kun Liu</a>
+  <nav aria-label="Paper and citation"><a href="https://arxiv.org/pdf/2610.29027">Paper</a><a href="#cite">Cite</a></nav>
 </div></header>
 
 <main id="top">
   <div class="top"><div class="wrap intro">
     <div>
-      <p class="venue">ICSE 2027, to appear</p>
       <h1>NumAnchor</h1>
     <p class="topic"><b>AI for</b> understanding machine code</p>
-      <p class="tagline">Showing AI models where the numbers in machine code point</p>
+      <p class="tagline">We show AI models where the numbers in code point.<br>ICSE 2027, to appear</p>
     </div>
     <div>
       <p class="authors"><strong class="me">Kun Liu<sup>1</sup></strong><span>Keith Mitchell<sup>1</sup></span><span>Xin Hu<sup>1</sup></span><span>Jiangcheng Yu<sup>3</sup></span><span>Chenke Luo<sup>1</sup></span><span>Zhengming Ding<sup>1</sup></span><span>Haotian Zhang<sup>2</sup></span><span>Jiang Ming<sup>1</sup></span></p>
@@ -85,69 +55,22 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
   </div></div>
 
   <div class="wrap">
-    <p class="caption">The code and the position (0.27, 0.44, 0.00) are from the worked example in Figure 3 of the paper. The three spots in memory and the sizes of the boxes are illustrative.</p>
+    <p class="caption">Code and position are from Figure 3 in the paper. The places in memory are illustrative.</p>
 
-    <section class="ai-for" aria-labelledby="ai-for">
-      <h2 id="ai-for"><b>AI for</b> understanding machine code</h2>
-      <div class="three">
-        <div><h3>The problem</h3><p>AI models read machine code like text, but they cannot tell what its numbers point to.</p></div>
-        <div><h3>What we give the AI</h3><p>Each number comes with its role and its position, so the model knows where it leads.</p></div>
-        <div><h3>What you get</h3><p>Models that are better at finding the same function in another build and at recovering data types.</p></div>
-      </div>
+    <section>
+      <h2>AI models find the same function more often</h2>
+      <div class="figure" id="slopes"></div>
+      <p class="caption">Right function ranked first among 10,000 (%), for three of the models we tested. Compare each model only with itself. Some of the gain may come from similar code layout between builds.</p>
     </section>
 
-    <section id="problem">
-      <h2>Almost half of what a model reads is numbers</h2>
-      <div class="two">
-        <p>Take the number <code>0x4d0</code>. In <code>mov [rbp-0x4d0],rsi</code> it marks a slot in temporary memory. In <code>mov eax,0x4d0</code> it is a plain value. The digits match, but the meaning does not.</p>
-        <p>Keeping raw numbers does not help, because addresses can change each time a program is built. Swapping them all for one placeholder does not help either, because the meaning is lost.</p>
-      </div>
-      <div class="figure hundred" id="hundred" role="img" aria-label="Of 100 instruction inputs, about 46 are numbers."></div>
-      <div class="legend" id="legend"></div>
-      <p class="caption">Each box is one in 100 instruction inputs from the StateFormer programs, rounded. White boxes are not numbers. In total, 45.7% are numbers. In a second collection, jTrans, it is 40.9%.</p>
-    </section>
-
-    <section id="zoom">
-      <h2>Every number gets a street address</h2>
-      <p class="lead">A standard analysis tool finds what each number refers to. NumAnchor then writes its position in three steps: which function, which block, which instruction. Here is one real jump, <code>jle 0x1185</code>, and the place it lands.</p>
-      <div class="figure" id="address"></div>
-      <p class="caption">Each position runs from 0 (start) to 1 (end) of the level above it. Both ends share the function position 0.27, so the jump stays inside one function. Block widths are illustrative.</p>
-      <div class="two">
-        <div><h3>The number becomes a short word</h3><p>Instead of a raw address, the model sees <code>addr</code>, <code>daddr</code> or <code>var</code>. Its vocabulary stays small, and the position travels alongside.</p></div>
-        <div><h3>The model keeps its own design</h3><p>The extra information is added just before the first layer. That is why the same method fits six different models.</p></div>
-      </div>
-    </section>
-
-    <section id="place">
-      <h2>The model now knows where it is</h2>
-      <p class="lead">We froze a trained model, PalmTree, and asked where an instruction sits, using only the model’s internal view of it.</p>
-      <div class="figure"><div class="dots"><span>Original</span><span class="mid">Generic number encoder</span><span class="new">NumAnchor</span></div><div class="triple" id="triple"></div></div>
-      <p class="caption">Correct answers (%), on a scale from 0 to 100. This shows that the added information survives training. It does not by itself show that the model learned new facts, so we also test real tasks.</p>
-    </section>
-  </div>
-
-  <div class="band"><div class="wrap"><section id="results">
-    <h2>Finding one function among 10,000</h2>
-    <p class="lead">Given a function, find the same one compiled in a different way. How often does the right answer come first?</p>
-    <div class="figure" id="slopes"></div>
-    <p class="caption">Right answer ranked first (%). Compare each model only with itself, because data and settings differ. jTrans-CLAP is our version of CLAP’s address handling, built on jTrans. BERT, not drawn, improved by about 21% in relative terms.</p>
-    <div class="two">
-      <div><h3>It also helps recover types</h3><p>Is a value an integer or a pointer? With the StateFormer model, the F1 score rose by 5.2, 3.6, 2.9 and 2.0 points at compiler optimization levels O0, O1, O2 and O3.</p></div>
-      <div><h3>Position matters more than labels</h3><p>For PalmTree, type labels alone add 2.6 points to the search result. The full design, with positions for code, data and temporary memory, adds 7.1.</p></div>
-    </div>
-  </section></div></div>
-
-  <div class="wrap">
-    <section id="cost">
-      <h2>Small cost, clear limits</h2>
-      <div class="cost"><div><b>+5.5%</b>model parameters</div><div><b>+2.3%</b>training time</div><div><b>+11.3%</b>peak training memory</div><div><b>7.5 ms</b>extra per function at most, approximately</div></div>
-      <p class="caption">The first three are for PalmTree.</p>
-      <p class="lead">We tested x86 programs only, not ARM or MIPS. NumAnchor also depends on the analysis tool. If the tool gets a function boundary wrong, or the program is heavily disguised, the positions can mislead the model. Part of the search gain may come from similar code layout between builds.</p>
+    <section>
+      <h2>They also know where they are in a program</h2>
+      <div class="figure dumbbells" id="places"></div>
+      <p class="caption">Correct answers (%), from the original PalmTree model to PalmTree with NumAnchor, on a scale from 0 to 100.</p>
     </section>
 
     <section id="cite">
-      <h2>Read it, run it, cite it</h2>
-      <p class="lead">Full title: <em>Beyond Tokens: NumAnchor for Address-Grounded Numeric Operand Representation in Assembly Language Models</em>.</p>
+      <h2>Cite</h2>
       <div class="cite"><button class="button" id="copy" type="button">Copy</button><pre id="bibtex">@inproceedings{NumAnchor,
   author    = {Kun Liu and Keith Mitchell and Xin Hu and Jiangcheng Yu and
                Chenke Luo and Zhengming Ding and Haotian Zhang and Jiang Ming},
@@ -160,7 +83,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
     </section>
   </div>
 </main>
-<footer><div class="wrap"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a> · Tulane University · ICSE 2027</div></footer>
+<footer></footer>
 
 <script src="../project-pages/page.js"></script>
 <script>
@@ -174,18 +97,18 @@ const kinds = { code: "#8fe3ff", data: "#8df0b8", stack: "#ffd84d" };
 const bases = [0, 0x400000, 0x600000];
 const at = (address, base) => "0x" + (parseInt(address) + bases[base]).toString(16).padStart(4, "0");
 const acts = [
-  { name: "A number", seconds: 4, reached: 1, title: "This number says which line to jump to", text: "Code is full of numbers. Here, 0x1185 tells the computer to go to the line with that number." },
-  { name: "It changes", seconds: 5, reached: 1, title: "Put the program in a new spot, and the number changes", text: "The jump still goes to the same line. But an AI that only reads the new number cannot tell." },
-  { name: "What is it?", seconds: 5.5, reached: 2, title: "NumAnchor finds out what each number stands for", text: "One is a line of code, one is a stored value, and one is a short-term note." },
-  { name: "Where is it?", seconds: 5.5, reached: 3, title: "Then it gives the line a position, like a home address", text: "A home has a city, a street and a house number. A line of code has a function, a block and an instruction. Each value runs from 0 (start) to 1 (end)." },
-  { name: "It stays", seconds: 5.5, reached: 3, title: "The number changes again, but the position stays", text: "Now the AI knows it is the same line, wherever the program is." },
+  { name: "A number", seconds: 4, title: "This number says which line to jump to." },
+  { name: "It changes", seconds: 5, title: "When the program moves, the number changes." },
+  { name: "What is it?", seconds: 5.5, title: "NumAnchor finds what each number stands for." },
+  { name: "Where is it?", seconds: 5.5, title: "Then it gives the line a position, like a home address." },
+  { name: "It stays", seconds: 5.5, title: "The number changes again. The position stays." },
 ];
 let act = 0;
 const drawPlan = drawToFit("plan", (W) => {
   const small = W < 760, ink = "#10183a", grey = "#5c6688", blue = "#1636ad", edge = "#6f8df0", yellow = "#ffd84d";
   const css = (d, more = "") => `style="--d:${d}s;${more}"`;
   const label = (x, y, t, size, fill = "#fff", anchor = "start") => `<text x="${x}" y="${y}" font-size="${size}" font-weight="600" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
-  const mono = small ? 14 : 19, cw = mono * .6, rh = small ? 58 : 100, pad = small ? 12 : 20, top = small ? 8 : 16;
+  const type = sizes(small), mono = small ? 13 : 20, cw = mono * .6, rh = small ? 58 : 100, pad = small ? 12 : 20, top = small ? 8 : 16;
   const card = { w: small ? W : Math.max(425, W * .4), h: rh * 3 + top * 2 };
   const map = small ? { x: 0, y: card.h + 22, w: W, h: 268 } : { x: card.w + 50, y: 0, w: W - card.w - 50, h: card.h };
   const H = map.y + map.h, mx = map.x, my = map.y, mw = map.w, mh = map.h;
@@ -208,7 +131,7 @@ const drawPlan = drawToFit("plan", (W) => {
     if (act > 2) s += back("", 0, kinds[kind]);
     s += isAddress ? number(nx, base, value, mono, ink) : monoText(nx, base, value, mono, ink);
     // The bracket makes room when the number gets longer.
-    s += `<g class="${act === 1 && isAddress ? "cross" : ""}" ${css(turn, `--x:${-2 * cw}px;--t:.4s`)}>${monoText(nx + (isAddress && !now ? 6 * cw : room) + 1, base, last, mono, ink)}</g>` + label(codeX, base + (small ? 19 : 28), note, small ? 13 : 16, grey);
+    s += `<g class="${act === 1 && isAddress ? "cross" : ""}" ${css(turn, `--x:${-2 * cw}px;--t:.4s`)}>${monoText(nx + (isAddress && !now ? 6 * cw : room) + 1, base, last, mono, ink)}</g>` + label(codeX, base + (small ? 19 : 28), note, type.text, grey);
   });
   // The jump, from its number to the line it names.
   if (act < 2 || act === 4) {
@@ -221,16 +144,16 @@ const drawPlan = drawToFit("plan", (W) => {
     // It stays in the background while the first step explains the code.
     s += `<g opacity="${act ? 1 : .35}">`;
     const ty = my + (small ? 26 : 34), th = small ? 66 : 104, pw = mw * .3, stop = [0, .5, 1].map((f) => 5 + f * (mw - pw - 10)), cells = 9, ce = (pw - 12) / cells;
-    s += label(mx, ty - (small ? 9 : 12), "Inside the computer’s memory", small ? 14 : 17) + `<rect x="${mx}" y="${ty}" width="${mw}" height="${th}" rx="9" fill="${blue}" stroke="${edge}" stroke-width="1.5"/>`;
+    s += label(mx, ty - (small ? 9 : 12), "Memory", type.text) + `<rect x="${mx}" y="${ty}" width="${mw}" height="${th}" rx="9" fill="${blue}" stroke="${edge}" stroke-width="1.5"/>`;
     if (moves) s += `<rect x="${mx + stop[before]}" y="${ty + 5}" width="${pw}" height="${th - 10}" rx="7" fill="none" stroke="#a9bcff" stroke-width="2" stroke-dasharray="6 7"/>`;
-    s += `<g transform="translate(${mx + stop[now]} 0)"><g class="${moves ? "cross" : ""}" ${css(.5, `--x:${stop[before] - stop[now]}px;${slide}`)}><rect y="${ty + 5}" width="${pw}" height="${th - 10}" rx="7" fill="#fff"/>${label(pw / 2, ty + (small ? 27 : 42), "Program", small ? 14 : 18, ink, "middle")}${Array.from({ length: cells }, (_, i) => `<rect x="${6 + i * ce + 1}" y="${ty + th * .54}" width="${ce - 2}" height="${th * .3}" rx="2" fill="${i === 2 ? "#1c9fd0" : "#cfd9f7"}"/>`).join("")}</g></g>`;
+    s += `<g transform="translate(${mx + stop[now]} 0)"><g class="${moves ? "cross" : ""}" ${css(.5, `--x:${stop[before] - stop[now]}px;${slide}`)}><rect y="${ty + 5}" width="${pw}" height="${th - 10}" rx="7" fill="#fff"/>${label(pw / 2, ty + (small ? 27 : 42), "Program", type.text, ink, "middle")}${Array.from({ length: cells }, (_, i) => `<rect x="${6 + i * ce + 1}" y="${ty + th * .54}" width="${ce - 2}" height="${th * .3}" rx="2" fill="${i === 2 ? "#1c9fd0" : "#cfd9f7"}"/>`).join("")}</g></g>`;
     const ry = ty + th + (small ? 16 : 24), rest = my + mh - ry, gap = 12;
-    const row = (y, h, name, fill, color) => `<rect x="${mx}" y="${y}" width="${mw}" height="${h}" rx="9" fill="${fill}"/>${label(mx + (small ? 14 : 20), y + h / 2 + 6, name, small ? 14 : 18, color)}`;
+    const row = (y, h, name, fill, color) => `<rect x="${mx}" y="${y}" width="${mw}" height="${h}" rx="9" fill="${fill}"/>${label(mx + (small ? 14 : 20), y + h / 2 + 6, name, type.text, color)}`;
     if (act < 2) {
-      const big = small ? 25 : 42;
+      const big = type.big;
       s += row(ry, rest, "The AI reads", "#10226f", "#dfe7ff") + number(mx + mw - 20 - 8 * big * .6, ry + rest / 2 + big * .35, "0x1185", big, "#ffb3a3", 3.6);
     } else {
-      const h = (rest - gap) / 2, big = small ? 19 : 29, t = "0.27 0.44 0.00", y2 = ry + h + gap;
+      const h = (rest - gap) / 2, big = small ? 16 : 32, t = "0.27 0.44 0.00", y2 = ry + h + gap;
       s += row(ry, h, "Number", "#10226f", "#dfe7ff") + number(mx + mw - 20 - 8 * big * .6, ry + h / 2 + big * .35, "0x1185", big, "#ffb3a3");
       s += row(y2, h, "Position", yellow, ink) + `<g transform="translate(${mx + (small ? 90 : 122)} ${y2 + h / 2 + (small ? 10 : 13)}) scale(${small ? .7 : .9})" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cy="-27" r="4"/><path d="M0 -23V0M-7 -16H7M-12 -9C-11 -2 -6 0 0 0C6 0 11 -2 12 -9"/></g>` + monoText(mx + mw - 20 - t.length * big * .6, y2 + h / 2 + big * .35, t, big, ink);
       s += `<rect class="fade" ${css(4)} x="${mx + 3}" y="${y2 + 3}" width="${mw - 6}" height="${h - 6}" rx="7" fill="none" stroke="${ink}" stroke-width="4"/>`;
@@ -241,9 +164,9 @@ const drawPlan = drawToFit("plan", (W) => {
   // Each number flies to its home, one at a time.
   if (act === 2) {
     const gap = small ? 10 : 16, h = (mh - gap * 2) / 3;
-    [["code", "Code", "a line to jump to", .3, 11, 3], ["data", "Data", "a stored value", 1.9, 8, 1], ["stack", "Stack", "a short-term note", 3.5, 6, 2]].forEach(([kind, name, what, d, cells, on], k) => {
+    [["code", "Code", .3, 11, 3], ["data", "Data", 1.9, 8, 1], ["stack", "Stack", 3.5, 6, 2]].forEach(([kind, name, d, cells, on], k) => {
       const y = my + k * (h + gap), x0 = mx + (small ? 12 : 18), cell = (mw - (small ? 24 : 36)) / cells, cy = y + h * .46, ch = h * .42, p = spots[kind], w = p.text.length * cw, tx = x0 + (on + .5) * cell, ty = cy + ch / 2, x = tx - w / 2, ny = ty + mono * .35;
-      s += `<rect x="${mx}" y="${y}" width="${mw}" height="${h}" rx="9" fill="${blue}" stroke="${edge}" stroke-width="1.5"/>` + label(x0, y + h * .31, `${name}: ${what}`, small ? 14 : 18);
+      s += `<rect x="${mx}" y="${y}" width="${mw}" height="${h}" rx="9" fill="${blue}" stroke="${edge}" stroke-width="1.5"/>` + label(x0, y + h * .31, name, type.text);
       for (let i = 0; i < cells; i++) s += `<rect x="${x0 + i * cell + 2}" y="${cy}" width="${cell - 4}" height="${ch}" rx="4" fill="#5b7cf0" fill-opacity=".55"/>`;
       s += `<g class="fly" ${css(d, `--x:${p.x - x}px;--y:${p.y - ny}px`)}><g class="fade" ${css(d)}><rect x="${x - 7}" y="${ny - mono - 4}" width="${w + 14}" height="${mono + 14}" rx="6" fill="${kinds[kind]}" stroke="#fff" stroke-width="2.5"/>${monoText(x, ny, p.text, mono, ink)}</g></g>`;
     });
@@ -251,13 +174,13 @@ const drawPlan = drawToFit("plan", (W) => {
 
   // The position of the line: one question at a time.
   if (act === 3) {
-    const head = small ? 24 : 32, gap = small ? 20 : 26, h = (mh - head * 3 - gap * 2) / 3, size = small ? 18 : 26;
-    const levels = [["Which function?", [0, .09, .18, .27, .36, .46, .55, .65, .74, .83, .92, 1], 3, "0.27"], ["Which block in it?", [0, .3, .44, 1], 2, "0.44"], ["Which instruction in it?", [0, .11, .17, .32, .5, .66, .84, 1], 0, "0.00"]];
+    const head = small ? 24 : 32, gap = small ? 20 : 26, h = (mh - head * 3 - gap * 2) / 3, size = type.lead;
+    const levels = [["Function", [0, .09, .18, .27, .36, .46, .55, .65, .74, .83, .92, 1], 3, "0.27"], ["Block", [0, .3, .44, 1], 2, "0.44"], ["Instruction", [0, .11, .17, .32, .5, .66, .84, 1], 0, "0.00"]];
     levels.forEach(([name, edges, on, value], k) => {
       const y = my + head + k * (h + gap + head), d = .3 + k * 1.6, X = (f) => mx + f * mw;
       s += `<g class="fade" ${css(d)}>`;
       if (k) { const [, e, o] = levels[k - 1], py = y - gap - head; s += `<path d="M${X(e[o]) + 2} ${py}H${X(e[o + 1]) - 2}L${mx + mw} ${y}H${mx}Z" fill="${yellow}" opacity=".18"/>`; }
-      s += label(mx, y - (small ? 7 : 10), name, small ? 14 : 18) + edges.slice(0, -1).map((e, i) => `<rect x="${X(e) + 1.5}" y="${y}" width="${X(edges[i + 1]) - X(e) - 3}" height="${h}" rx="5" fill="#5b7cf0" fill-opacity=".75"/>`).join("") + "</g>";
+      s += label(mx, y - (small ? 7 : 10), name, type.text) + edges.slice(0, -1).map((e, i) => `<rect x="${X(e) + 1.5}" y="${y}" width="${X(edges[i + 1]) - X(e) - 3}" height="${h}" rx="5" fill="#5b7cf0" fill-opacity=".75"/>`).join("") + "</g>";
       s += `<g class="fade" ${css(d + .7)}><rect x="${X(edges[on]) + 1.5}" y="${y}" width="${X(edges[on + 1]) - X(edges[on]) - 3}" height="${h}" rx="5" fill="${yellow}"/>${monoText(mx + mw - 4 * size * .6, y - (small ? 6 : 9), value, size, yellow)}</g>`;
     });
   }
@@ -265,55 +188,20 @@ const drawPlan = drawToFit("plan", (W) => {
 });
 makePlayer("numbers", {
   steps: acts,
-  scores: [["Without NumAnchor", 20.3], ["Knows what it is", 22.9], ["Also knows where", 27.4]],
-  scoreNote: "How often the AI finds the right match first among 10,000 functions (%), PalmTree model",
   draw: (step) => { act = step; drawPlan(); },
 });
 
-const mix = [["Places in code", 14.41, 14, "#1c45d6"], ["Global data", 4.87, 5, "#00a1c9"], ["Temporary memory", 12.47, 13, "#ffc400"], ["Plain values", 12.11, 12, "#f2715a"], ["Other numbers", 1.87, 2, "#7d6be0"]];
-byId("hundred").innerHTML = mix.map(([, , n, c]) => `<i style="--c:${c}"></i>`.repeat(n)).join("") + '<i class="text"></i>'.repeat(54);
-byId("legend").innerHTML = mix.map(([name, v, , c]) => `<div style="--c:${c}"><b>${v.toFixed(1)}%</b>${name}</div>`).join("");
+drawDumbbells("places", [["Where in the program?", 28.3, 91.3], ["Where in the function?", 30.1, 95.7], ["Where in the block?", 42.6, 98.7]], { min: 0, max: 100 });
 
-// Three levels of zoom: program, function, block.
-drawToFit("address", (W) => {
-  const small = W < 640, H = 500, B = "#1c45d6", soft = "#e6ecff", h = 54;
-  const y = [44, 200, 356];
-  const fx = W * .27, fw = small ? 24 : 40;
-  const label = (row, text) => `<text x="0" y="${y[row] - 14}" font-size="${small ? 14 : 16}" font-weight="600" fill="#10183a">${text}</text>`;
-  const zoom = (a, b, r) => `<path d="M${a} ${y[r] + h}L${b} ${y[r] + h}L${W} ${y[r + 1]}L0 ${y[r + 1]}Z" fill="${B}" opacity=".07"/>`;
-  let s = zoom(fx, fx + fw, 0);
-  s += label(0, "The whole program") + `<rect y="${y[0]}" width="${W}" height="${h}" rx="6" fill="${soft}"/>`;
-  for (let x = 0; x < W - 6; x += small ? 24 : 40) s += `<rect x="${x + 3}" y="${y[0] + 9}" width="${(small ? 24 : 40) - 6}" height="${h - 18}" rx="3" fill="#b9c8fa"/>`;
-  s += `<rect x="${fx}" y="${y[0]}" width="${fw}" height="${h}" rx="5" fill="${B}"/><text x="${small ? W : fx + fw + 10}" y="${y[0] - 14}" text-anchor="${small ? "end" : "start"}" font-size="${small ? 14 : 16}" font-weight="700" fill="${B}">${small ? "Function position 0.27" : "Function position 0.27"}</text>`;
-  // Blocks of the function: the first holds the jump, and the one at 0.44 holds the target.
-  const blocks = [[0, .24], [.24, .44], [.44, .7], [.7, 1]];
-  const gap = 6;
-  s += label(1, "Inside that function");
-  blocks.forEach(([a, b], i) => { s += `<rect x="${a * W + (i ? gap / 2 : 0)}" y="${y[1]}" width="${(b - a) * W - gap}" height="${h}" rx="6" fill="${i === 0 ? B : i === 2 ? "#ffd84d" : "#d3ddfb"}"/>`; });
-  s += `<text x="14" y="${y[1] + 33}" font-size="${small ? 14 : 17}" font-weight="700" fill="#fff">${small ? "0.00" : "Block position 0.00"}</text><text x="${.44 * W + 16}" y="${y[1] + 33}" font-size="${small ? 14 : 17}" font-weight="700" fill="#10183a">${small ? "0.44" : "Block position 0.44"}</text>`;
-  const half = W / 2 - (small ? 8 : 20), x2 = W - half;
-  s += `<path d="M0 ${y[1] + h}H${.24 * W - gap}L${half} ${y[2]}H0Z" fill="${B}" opacity=".09"/><path d="M${.44 * W} ${y[1] + h}H${.7 * W - gap}L${W} ${y[2]}H${x2}Z" fill="#ffd84d" opacity=".3"/>`;
-  const cells = (x, on, color, ink) => { const n = 5, w = half / n; return Array.from({ length: n }, (_, i) => `<rect x="${x + i * w + 2}" y="${y[2]}" width="${w - 4}" height="${h}" rx="5" fill="${i === on ? color : "#e9edf9"}"/>`).join(""); };
-  s += cells(0, 4, B) + cells(x2, 0, "#ffd84d");
-  const from = half * .9, to = x2 + half * .1;
-  s += `<path d="M${from} ${y[2] + h + 4}C${from} ${y[2] + h + 46} ${to} ${y[2] + h + 46} ${to} ${y[2] + h + 9}" fill="none" stroke="#10183a" stroke-width="3" marker-end="url(#tip)"/>`;
-  s += `<text x="0" y="${y[2] + h + 28}" font-size="${small ? 14 : 17}" font-weight="700" fill="#10183a">${small ? "Jump" : "The jump, at 0x1176"}</text><text x="0" y="${y[2] + h + 50}" font-size="${small ? 13 : 16}" fill="#3e4663">${small ? "0.92" : "Instruction position 0.92"}</text>`;
-  s += `<text x="${W}" y="${y[2] + h + 28}" text-anchor="end" font-size="${small ? 14 : 17}" font-weight="700" fill="#10183a">${small ? "Target" : "Its target, at 0x1185"}</text><text x="${W}" y="${y[2] + h + 50}" text-anchor="end" font-size="${small ? 13 : 16}" fill="#3e4663">${small ? "0.00" : "Instruction position 0.00"}</text>`;
-  return `<svg width="${W}" height="${H}" role="img" aria-label="The jump at 0x1176 has position 0.27, 0.00, 0.92. Its target at 0x1185 has position 0.27, 0.44, 0.00."><defs><marker id="tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#10183a"/></marker></defs>${s}</svg>`;
-});
-
-byId("triple").innerHTML = [["Where in the program?", 28.3, 83.0, 91.3], ["Where in the function?", 30.1, 31.2, 95.7], ["Where in the block?", 42.6, 44.1, 98.7]].map(([name, a, b, c]) => `
-  <div><h3>${name}</h3><div class="rail"><b style="left:${a}%"></b><b class="mid" style="left:${b}%"></b><b class="new" style="left:${c}%"></b><span style="left:${a}%">${a.toFixed(1)}</span><span class="mid" style="left:${b}%">${b.toFixed(1)}</span><span class="new" style="left:${c}%">${c.toFixed(1)}</span></div></div>`).join("");
-
-// Four small slope charts on one scale.
-const models = [["PalmTree", 20.3, 27.4], ["TREX", 28, 31], ["jTrans-CLAP", 49.5, 60.7], ["jTrans", 53.7, 61.9]];
+// Three small slope charts on one scale.
+const models = [["PalmTree", 20.3, 27.4], ["TREX", 28, 31], ["jTrans", 53.7, 61.9]];
 drawToFit("slopes", (W) => {
-  const small = W < 760, cols = small ? 2 : 4, cw = W / cols, ch = 300, H = ch * (4 / cols);
+  const small = W < 760, cols = 3, cw = W / cols, ch = 290, H = ch;
   let s = "";
   models.forEach(([name, a, b], i) => {
     const x = (i % cols) * cw, top = Math.floor(i / cols) * ch, floor = top + 262, Y = (v) => floor - v * 2.75;
     const xa = x + cw * .2, xb = x + cw * .74, digits = name === "TREX" ? 0 : 1;
-    s += `<text x="${x + cw * .47}" y="${top + 22}" text-anchor="middle" font-size="18" font-weight="600" fill="#10183a">${name}</text><path d="M${xa} ${floor}V${Y(a)}L${xb} ${Y(b)}V${floor}Z" fill="#1c45d6" opacity=".14"/><line x1="${x + cw * .08}" x2="${x + cw * .88}" y1="${floor}" y2="${floor}" stroke="#aebbe4" stroke-width="2"/><line x1="${xa}" y1="${Y(a)}" x2="${xb}" y2="${Y(b)}" stroke="#1c45d6" stroke-width="5"/><circle cx="${xa}" cy="${Y(a)}" r="9" fill="#fff" stroke="#8b94b3" stroke-width="4"/><circle cx="${xb}" cy="${Y(b)}" r="11" fill="#ffd84d" stroke="#1c45d6" stroke-width="4"/><text x="${xa}" y="${Y(a) - 18}" text-anchor="middle" font-size="17" fill="#3e4663">${a.toFixed(digits)}</text><text x="${xb}" y="${Y(b) - 20}" text-anchor="middle" font-size="${small ? 22 : 26}" font-weight="700" fill="#10183a">${b.toFixed(digits)}</text><text x="${xa}" y="${floor + 23}" text-anchor="middle" font-size="14" fill="#3e4663">Before</text><text x="${xb}" y="${floor + 23}" text-anchor="middle" font-size="14" fill="#3e4663">${small ? "After" : "NumAnchor"}</text>`;
+    s += `<text x="${x + cw * .47}" y="${top + 22}" text-anchor="middle" font-size="${sizes(small).text}" font-weight="600" fill="#10183a">${name}</text><path d="M${xa} ${floor}V${Y(a)}L${xb} ${Y(b)}V${floor}Z" fill="#1c45d6" opacity=".14"/><line x1="${x + cw * .08}" x2="${x + cw * .88}" y1="${floor}" y2="${floor}" stroke="#aebbe4" stroke-width="2"/><line x1="${xa}" y1="${Y(a)}" x2="${xb}" y2="${Y(b)}" stroke="#1c45d6" stroke-width="5"/><circle cx="${xa}" cy="${Y(a)}" r="9" fill="#fff" stroke="#8b94b3" stroke-width="4"/><circle cx="${xb}" cy="${Y(b)}" r="11" fill="#ffd84d" stroke="#1c45d6" stroke-width="4"/><text x="${xa}" y="${Y(a) - 18}" text-anchor="middle" font-size="${sizes(small).text}" fill="#3e4663">${a.toFixed(digits)}</text><text x="${xb}" y="${Y(b) - 20}" text-anchor="middle" font-size="${sizes(small).lead}" font-weight="600" fill="#10183a">${b.toFixed(digits)}</text><text x="${xa}" y="${floor + 23}" text-anchor="middle" font-size="${sizes(small).text}" fill="#3e4663">Before</text><text x="${xb}" y="${floor + 23}" text-anchor="middle" font-size="${sizes(small).text}" fill="#3e4663">${small ? "After" : "With NumAnchor"}</text>`;
   });
   return `<svg width="${W}" height="${H}" role="img" aria-label="${models.map(([n, a, b]) => `${n}: ${a} to ${b}`).join("; ")}">${s}</svg>`;
 });
