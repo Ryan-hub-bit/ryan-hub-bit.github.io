@@ -13,7 +13,7 @@
 :root {
   color-scheme: light;
   --bg: #fff; --board: #1f5144; --red: #d92b3a; --ink: #1b2421; --body: #414b47; --muted: #66716c; --line: #dce3df;
-  --link: #b81f2e; --action: #d92b3a; --on-action: #fff; --mark: #d92b3a; --old: #87928d; --code-bg: #1b2421; --code-ink: #e8eeeb;
+  --bar: #dce3df; --on-mark: #fff; --link: #b81f2e; --action: #d92b3a; --on-action: #fff; --mark: #d92b3a; --old: #87928d; --code-bg: #1b2421; --code-ink: #e8eeeb;
   --sans: "Public Sans", "Helvetica Neue", Arial, sans-serif; --mono: "Courier Prime", "Courier New", monospace;
 }
 .intro { padding: 54px 0 40px; text-align: center; }
@@ -30,12 +30,27 @@
   .alarms { grid-template-columns: minmax(0, 1fr); }
   .intro { padding-top: 38px; }
 }
+.links, .waffles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 64px; }
+.links div { padding: 22px 24px; border: 1px solid var(--line); border-radius: 8px; }
+.links .new { border: 2px solid var(--red); }
+.links code { display: block; margin: 10px 0; color: var(--ink); font-size: var(--lead); }
+.links .new code { color: var(--link); }
+.waffles b { display: block; color: var(--ink); font-size: var(--head); font-weight: 600; }
+.waffle { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
+.waffle i { aspect-ratio: 1; border-radius: 50%; background: var(--red); }
+.waffle i.far { background: #a9b5af; }
+.waffle i.none { border: 2px solid #87928d; background: #fff; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px; font-size: var(--small); }
+.key span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--red); vertical-align: -1px; }
+.key .far::before { background: #a9b5af; }
+.key .none::before { border: 2px solid #87928d; background: #fff; }
+@media (max-width: 760px) { .links, .waffles { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
 <header class="site-nav"><div class="wrap">
   <a href="https://ryan-hub-bit.github.io/">Kun Liu</a>
-  <nav aria-label="Paper and citation"><a href="neucall-icse27.pdf">Paper</a><a href="#cite">Cite</a></nav>
+  <nav aria-label="Page sections"><a href="#results">Results</a><a href="neucall-icse27.pdf">Paper</a><a href="#cite">Cite</a></nav>
 </div></header>
 
 <main id="top">
@@ -60,15 +75,63 @@
     <p class="caption">Simplified from a real case in Apache HTTP Server, Figure 2 in the paper.</p>
 
     <section>
-      <h2>Shared data halves the distance</h2>
-      <div class="figure" id="trail"></div>
-      <p class="caption">Average number of steps from a call to its true target.</p>
+      <h2><b>AI for</b> finding call targets</h2>
+      <div class="three">
+        <div><h3>Problem</h3>Some calls do not say which function they run.</div>
+        <div><h3>AI</h3>A graph model follows links between code and data.</div>
+        <div><h3>Result</h3>A short list of likely functions.</div>
+      </div>
     </section>
 
     <section>
+      <h2>An address is a link, not a word</h2>
+      <div class="figure links">
+        <div><h3>Earlier tools</h3><code>call [ADDR]</code>The address becomes a generic word. The clue is lost.</div>
+        <div class="new"><h3>NeuCall</h3><code>call [0x0D6368]</code>The address links code and data. The clue is kept.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>It learns from an answer key</h2>
+      <div class="stats"><div><b>704K</b>labeled pairs</div><div><b>2,680</b>real programs</div><div><b>98.6%</b>of targets seen in real runs were in the key</div></div>
+      <p class="caption">Checked on 54 programs. After training, NeuCall needs only the program, with no source code.</p>
+    </section>
+
+    <section>
+      <h2>Shared data halves the distance</h2>
+      <div class="figure" id="trail"></div>
+      <p class="caption">Average number of steps from a call to its true target.</p>
+      <div class="figure waffles" id="waffles"></div>
+      <div class="key"><span>Within six steps</span><span class="far">Farther away</span><span class="none">No path</span></div>
+    </section>
+
+    <section id="results">
       <h2>Fewer false alarms</h2>
       <div class="figure alarms" id="alarms"></div>
-      <p class="caption">Wrong functions flagged per call, out of about 51 on average. Callee is the closest earlier tool. NeuCall can still miss a real target.</p>
+      <p class="caption">Wrong functions flagged per call, out of about 51 on average. Callee is the closest earlier tool, trained on the same programs.</p>
+    </section>
+
+    <section>
+      <h2>More accurate in every test</h2>
+      <div class="figure dumbbells" id="tests"></div>
+      <p class="caption">F1 score (%), from Callee to NeuCall, on a scale from 70 to 100. F1 combines how many real targets are found and how few are wrong.</p>
+    </section>
+
+    <section>
+      <h2>Every part helps</h2>
+      <div class="bars" id="parts"></div>
+      <p class="caption">F1 score (%). Across optimization levels O0 to O3, it stays between 93.6 and 96.8.</p>
+    </section>
+
+    <section>
+      <h2>It helps other tools too</h2>
+      <div class="bars" id="ladder"></div>
+      <p class="caption">How well DeepBinDiff matches two builds of a program with each kind of link added, F1 score (%).</p>
+    </section>
+
+    <section>
+      <h2>Limits</h2>
+      <div class="three"><p>It can miss a real target.</p><p>Complex pointers and heavily optimized code are hard.</p><p>Data shared by very many calls is hard too.</p></div>
     </section>
 
     <section id="cite">
@@ -86,7 +149,7 @@
     </section>
   </div>
 </main>
-<footer></footer>
+<footer><div class="wrap"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a> · Tulane University · ICSE 2027</div></footer>
 
 <script src="../project-pages/page.js"></script>
 <script>
@@ -198,6 +261,13 @@ drawToFit("trail", (W) => {
 
 byId("alarms").innerHTML = [["Callee", 7.5, ""], ["NeuCall", 2.06, "new"]].map(([name, n, cls]) => `
   <article class="${cls}">${name}<strong>${n.toFixed(2)}</strong><div class="phones" aria-hidden="true">${Array.from({ length: 51 }, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, n - i)) * 100}%"></i>`).join("")}</div></article>`).join("");
+
+byId("waffles").innerHTML = [["Code only", "39.5%", 40, 45, 15], ["With code and data links", "79.1%", 79, 18, 3]].map(([title, share, near, far, none]) => `
+  <div>${title}<b>${share}</b><div class="waffle" aria-hidden="true">${"<i></i>".repeat(near)}${'<i class="far"></i>'.repeat(far)}${'<i class="none"></i>'.repeat(none)}</div></div>`).join("");
+
+drawDumbbells("tests", [["One wrong for each right function", 89.9, 95.5], ["Every candidate function", 79.7, 91.8], ["Look-alike functions only", 78.6, 90.2]], { min: 70, max: 100 });
+drawBars("parts", [["Code links only", 83.8], ["Clues travel both ways", 90.7], ["All links added", 93.4], ["Positions added", 95.5]]);
+drawBars("ladder", [["Random links", 42.7], ["No added links", 44.6], ["Links from Callee", 58.3], ["Links from NeuCall", 63.8]]);
 </script>
 </body>
 </html>

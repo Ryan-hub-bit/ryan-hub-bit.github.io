@@ -36,6 +36,7 @@ h3 { font-size: var(--text); }
 .badge { font-size: var(--small); }
 
 section { padding-top: clamp(64px, 7vw, 96px); }
+h2 + p { margin-top: 12px; }
 .figure { margin-top: 32px; }
 .caption { max-width: 60em; margin-top: 16px; color: var(--muted); font-size: var(--small); }
 
@@ -82,6 +83,18 @@ section { padding-top: clamp(64px, 7vw, 96px); }
 .paused .stage * { animation-play-state: paused; }
 .still .stage * { animation: none; }
 
+/* Small blocks that say a lot with few words: three short points, big numbers, bars */
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; margin-top: 28px; }
+.three > * { padding-top: 14px; border-top: 3px solid var(--link); }
+.three code { display: block; margin-bottom: 6px; color: var(--ink); overflow-wrap: anywhere; }
+h2 b { color: var(--link); font-weight: inherit; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 24px clamp(20px, 3vw, 40px); margin-top: 32px; }
+.stats b { display: block; color: var(--stat, var(--link)); font-size: var(--head); font-weight: 600; line-height: 1.3; }
+.bars { display: grid; gap: 10px; margin-top: 32px; }
+.bars div { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: center; gap: 24px; }
+.bars span { display: flex; align-items: center; justify-content: flex-end; height: 38px; padding-right: 12px; border-radius: 6px; background: var(--bar); color: var(--ink); font-weight: 600; }
+.bars .new span { background: var(--mark); color: var(--on-mark); }
+
 /* Before and after, on one line */
 .dumbbells { display: grid; gap: 24px; }
 .dumbbell { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: center; gap: 24px; }
@@ -96,14 +109,14 @@ section { padding-top: clamp(64px, 7vw, 96px); }
 .cite { position: relative; margin-top: 24px; }
 pre { margin: 0; padding: 24px; overflow-x: auto; border-radius: 12px; background: var(--code-bg); color: var(--code-ink); font-size: var(--small); line-height: 1.7; }
 .cite .button { position: absolute; top: 14px; right: 14px; border-color: #fff; background: #fff; color: #111; }
-footer { height: 80px; }
+footer { margin-top: 72px; padding: 24px 0 40px; color: var(--muted); font-size: var(--small); }
 
 @media (max-width: 900px) { .player-bar { flex-direction: column; align-items: stretch; } .chapters { flex: none; } }
-@media (max-width: 760px) { .dumbbell { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+@media (max-width: 760px) { .dumbbell, .bars div, .three { grid-template-columns: minmax(0, 1fr); } .dumbbell, .bars div { gap: 2px; } }
 @media (max-width: 640px) {
   :root { --lead: 18px; }
   .chapters { gap: 5px; }
-  .chapters button { padding: 7px 6px 11px; font-size: 12.5px; }
+  .chapters button { padding: 7px 4px 11px 5px; font-size: 12px; }
   pre { padding-top: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
