@@ -81,6 +81,11 @@ const monoText = (x, y, text, size, fill) => `<text x="${x}" y="${y}" font-size=
 // The text sizes of all drawings, for wide and for narrow screens.
 const sizes = (small) => small ? { text: 13, lead: 16, big: 24 } : { text: 16, lead: 20, big: 32 };
 
+// Horizontal bars: rows of [name, value], with the last one highlighted. Bars are drawn from zero up to max.
+function drawBars(id, rows, { max = 100, unit = "" } = {}) {
+  byId(id).innerHTML = rows.map(([name, value], i) => `<div class="${i === rows.length - 1 ? "new" : ""}">${name}<span style="width:${value / max * 100}%">${value}${unit}</span></div>`).join("");
+}
+
 // Draw an SVG at the element's real width, so text keeps its size on every screen.
 function drawToFit(id, draw) {
   const el = byId(id);

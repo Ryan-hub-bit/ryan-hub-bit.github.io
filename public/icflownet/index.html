@@ -13,7 +13,7 @@
 :root {
   color-scheme: dark;
   --bg: #14152d; --raise: #1d1f3e; --ink: #fff; --body: #cfd1e6; --muted: #a2a5c6; --line: #33365e;
-  --link: #ffd166; --action: #ffd166; --on-action: #14152d; --mark: #ffd166; --old: #8286b4;
+  --bar: #34386a; --on-mark: #14152d; --link: #ffd166; --action: #ffd166; --on-action: #14152d; --mark: #ffd166; --old: #8286b4;
   --call: #ff8a6b; --tail: #ffd166; --table: #7cc8ff; --return: #7be0b5;
   --code-bg: #0e0f22; --code-ink: #dfe1f3;
   --sans: "Figtree", "Avenir Next", Arial, sans-serif; --mono: "JetBrains Mono", Menlo, monospace;
@@ -46,12 +46,16 @@
   .intro { padding-top: 34px; }
 }
 @media (max-width: 560px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.strip { display: flex; gap: 3px; height: 26px; }
+.strip i { border-radius: 4px; background: var(--c); }
+.shares { display: flex; flex-wrap: wrap; gap: 12px 40px; margin-top: 14px; }
+.shares b { display: block; color: var(--c); font-size: var(--head); font-weight: 600; line-height: 1.3; }
 </style>
 </head>
 <body>
 <header class="site-nav"><div class="wrap">
   <a href="https://ryan-hub-bit.github.io/">Kun Liu</a>
-  <nav aria-label="Paper and citation"><a href="https://dl.acm.org/doi/pdf/10.1145/3830454.3846662">Paper</a><a href="#cite">Cite</a></nav>
+  <nav aria-label="Page sections"><a href="#results">Results</a><a href="https://dl.acm.org/doi/pdf/10.1145/3830454.3846662">Paper</a><a href="#cite">Cite</a></nav>
 </div></header>
 
 <main id="top">
@@ -94,14 +98,55 @@
 
   <div class="wrap">
     <section>
+      <h2><b>AI for</b> program mapping</h2>
+      <div class="three">
+        <div><h3>Problem</h3>Many jumps hide where they go.</div>
+        <div><h3>AI</h3>A graph model finds clues from far away.</div>
+        <div><h3>Result</h3>A more complete map of the program.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>A program is a city with missing streets</h2>
+      <p>Some jumps pick their target only while the program runs. Two hubs work like airports and bring distant places close.</p>
+      <div class="stats"><div><b>15,901</b>stripped programs in our dataset</div><div><b>1,351</b>with jumps recorded from real runs</div><div><b>+11.4%</b>links added by the two hubs</div></div>
+    </section>
+
+    <section>
       <h2>Four kinds of hidden jumps</h2>
       <div class="figure kinds" id="kind-cards"></div>
+      <div class="figure strip" id="strip" aria-hidden="true"></div>
+      <div class="shares" id="shares"></div>
+      <p class="caption">How often each kind appeared in our recorded runs.</p>
+    </section>
+
+    <section>
+      <h2>One model learns all four together</h2>
+      <div class="figure" id="lines"></div>
+      <div class="figure bars" id="speed"></div>
+      <p class="caption">F1 combines how many real targets are found and how few are wrong. Bars show seconds per program graph.</p>
+    </section>
+
+    <section id="results">
+      <h2>Far-away cases improve the most</h2>
+      <div class="figure" id="chart"></div>
+      <p class="caption">F1 score (%) when the two ends are more than four steps apart or not connected. The scale starts at 80. Jump tables stay inside one function, so hubs do not help them.</p>
     </section>
 
     <section>
       <h2>More accurate than earlier tools</h2>
       <div class="figure dumbbells" id="prior"></div>
-      <p class="caption">F1 score (%), higher is better, from the best earlier tool to ICFlowNet, on a scale from 75 to 100. ICFlowNet predicts, so it can still miss a real target.</p>
+      <p class="caption">F1 score (%), from the best earlier tool to ICFlowNet, on a scale from 75 to 100.</p>
+    </section>
+
+    <section>
+      <h2>A strict test</h2>
+      <div class="stats"><div><b>+0.27%</b>average F1, from ten times more training data</div><div><b>94.6% to 90.92%</b>F1 of one earlier tool on its own data, once shared code was removed</div></div>
+    </section>
+
+    <section>
+      <h2>Limits</h2>
+      <div class="three"><p>It can miss a real target.</p><p>Tested on x86-64 programs only.</p><p>Very large programs need a lot of memory.</p></div>
     </section>
 
     <section id="cite">
@@ -121,7 +166,7 @@
     </section>
   </div>
 </main>
-<footer></footer>
+<footer><div class="wrap"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a> · Tulane University · ACM CCS 2026</div></footer>
 
 <script src="../project-pages/page.js"></script>
 <script>
@@ -322,12 +367,49 @@ makePlayer("story", {
 const block = (x, y, w = 46, h = 30, on = false) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${on ? "var(--c)" : "#3d416f"}"/>`;
 const arrow = (d, id) => `<path d="${d}" fill="none" stroke="var(--c)" stroke-width="4" stroke-linecap="round" marker-end="url(#${id})"/>`;
 const kinds = [
-  ["call", "Indirect call", "Run a function chosen on the spot.", (a) => block(24, 24) + block(24, 100) + block(24, 62, 46, 30, true) + block(168, 20, 50, 36) + block(168, 62, 50, 36, true) + block(168, 104, 50, 36) + arrow("M76 77H156", a) + `<path d="M76 77Q120 77 158 38M76 77Q120 77 158 122" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
-  ["tail", "Tail call", "Hand over the work and never return.", (a) => block(24, 20) + block(24, 58) + block(24, 96, 46, 30, true) + block(170, 34, 46, 30, true) + block(170, 72) + block(170, 110) + arrow("M76 111C130 111 110 49 158 49", a)],
-  ["table", "Jump table", "Pick one case from a list.", (a) => `<rect x="12" y="12" width="216" height="136" rx="12" fill="none" stroke="#3d416f" stroke-width="2"/>` + block(28, 64, 46, 30, true) + [24, 53, 82, 111].map((y, i) => block(168, y, 46, 23, i === 2)).join("") + arrow("M80 79C120 79 124 93 156 93", a) + `<path d="M80 79Q124 79 162 36M80 79Q124 79 162 65M80 79Q124 79 162 122" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
-  ["return", "Return", "Go back to whoever called.", (a) => block(24, 34) + block(24, 82, 46, 30, true) + block(170, 34) + block(170, 82, 46, 30, true) + `<path d="M76 49H160" stroke="#7b80b8" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>` + arrow("M164 97H84", a)],
+  ["call", "Indirect call", 34.2, 96.18, "Run a function chosen on the spot.", (a) => block(24, 24) + block(24, 100) + block(24, 62, 46, 30, true) + block(168, 20, 50, 36) + block(168, 62, 50, 36, true) + block(168, 104, 50, 36) + arrow("M76 77H156", a) + `<path d="M76 77Q120 77 158 38M76 77Q120 77 158 122" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
+  ["tail", "Tail call", 3.3, 96.80, "Hand over the work and never return.", (a) => block(24, 20) + block(24, 58) + block(24, 96, 46, 30, true) + block(170, 34, 46, 30, true) + block(170, 72) + block(170, 110) + arrow("M76 111C130 111 110 49 158 49", a)],
+  ["table", "Jump table", 15.0, 98.48, "Pick one case from a list.", (a) => `<rect x="12" y="12" width="216" height="136" rx="12" fill="none" stroke="#3d416f" stroke-width="2"/>` + block(28, 64, 46, 30, true) + [24, 53, 82, 111].map((y, i) => block(168, y, 46, 23, i === 2)).join("") + arrow("M80 79C120 79 124 93 156 93", a) + `<path d="M80 79Q124 79 162 36M80 79Q124 79 162 65M80 79Q124 79 162 122" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
+  ["return", "Return", 47.5, 97.29, "Go back to whoever called.", (a) => block(24, 34) + block(24, 82, 46, 30, true) + block(170, 34) + block(170, 82, 46, 30, true) + `<path d="M76 49H160" stroke="#7b80b8" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>` + arrow("M164 97H84", a)],
 ];
-byId("kind-cards").innerHTML = kinds.map(([key, name, text, art]) => `<article style="--c:var(--${key})"><svg viewBox="0 0 240 160" aria-hidden="true"><defs><marker id="tip-${key}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c)"/></marker></defs>${art(`tip-${key}`)}</svg><h3>${name}</h3>${text}</article>`).join("");
+byId("kind-cards").innerHTML = kinds.map(([key, name, , , text, art]) => `<article style="--c:var(--${key})"><svg viewBox="0 0 240 160" aria-hidden="true"><defs><marker id="tip-${key}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c)"/></marker></defs>${art(`tip-${key}`)}</svg><h3>${name}</h3>${text}</article>`).join("");
+const byShare = [...kinds].sort((a, b) => b[2] - a[2]);
+byId("strip").innerHTML = byShare.map((k) => `<i style="--c:var(--${k[0]});flex:${k[2]} 1 0"></i>`).join("");
+byId("shares").innerHTML = byShare.map((k) => `<div style="--c:var(--${k[0]})"><b>${k[2].toFixed(1)}%</b>${k[1]}</div>`).join("");
+
+// Four lines run through one shared model.
+drawToFit("lines", (W) => {
+  const H = 300, small = W < 640, x1 = small ? 92 : 170, x2 = W - (small ? 64 : 150), mid = W / 2, half = small ? 42 : 105;
+  let s = `<rect x="${mid - half}" y="78" width="${half * 2}" height="164" rx="22" fill="#1d1f3e" stroke="#fff" stroke-width="2"/>`;
+  kinds.forEach(([key, name, , score], i) => {
+    const y = 62 + i * 66, t = 124 + i * 24, bend = (mid - half - x1) / 2;
+    s += `<path d="M${x1} ${y}C${x1 + bend} ${y} ${mid - half - bend} ${t} ${mid - half} ${t}H${mid + half}C${mid + half + bend} ${t} ${x2 - bend} ${y} ${x2} ${y}" fill="none" stroke="var(--${key})" stroke-width="9"/>`;
+    [x1, x2].forEach((x) => { s += `<circle cx="${x}" cy="${y}" r="10" fill="#14152d" stroke="var(--${key})" stroke-width="5"/>`; });
+    s += `<text x="${x1 - 18}" y="${y + 5}" text-anchor="end" font-size="${sizes(small).text}" font-weight="600" fill="#fff">${small ? name.replace("Indirect call", "Call").replace("Jump table", "Table") : name}</text><text x="${x2 + 18}" y="${y + 6}" font-size="${sizes(small).lead}" font-weight="600" fill="#fff">${score.toFixed(1)}</text>`;
+  });
+  s += `<text x="${mid}" y="106" text-anchor="middle" font-size="${sizes(small).text}" font-weight="600" fill="#fff">${small ? "Shared" : "One shared model"}</text><text x="${W}" y="24" text-anchor="end" font-size="${sizes(small).text}" fill="#a2a5c6">F1 score (%), full test</text><text x="0" y="24" font-size="${sizes(small).text}" fill="#a2a5c6">Kind of jump</text>`;
+  return `<svg width="${W}" height="${H}" role="img" aria-label="All four kinds of jumps pass through one shared model. F1 scores: ${kinds.map((k) => `${k[1]} ${k[3]}`).join(", ")}.">${s}</svg>`;
+});
+
+const gains = { return: [86.34, 90.94, 91.38, 96.81], call: [85.31, 89.63, 91.35, 95.51], tail: [81.23, 87.53, 90.36, 96.17], table: [97.51, 96.28, 95.37, 97.53] };
+drawToFit("chart", (W) => {
+  const small = W < 640, H = 430, left = small ? 34 : 62, right = W - (small ? 92 : 170), top = 24, bottom = H - 58;
+  const X = (i) => left + (small ? 12 : 40) + i * (right - left - (small ? 12 : 40)) / 3, Y = (v) => bottom - (v - 80) / 20 * (bottom - top);
+  let s = "";
+  [80, 85, 90, 95, 100].forEach((v) => { s += `<line x1="${left}" x2="${right}" y1="${Y(v)}" y2="${Y(v)}" stroke="#33365e"/><text x="${left - 10}" y="${Y(v) + 5}" text-anchor="end" font-size="${sizes(small).text}" fill="#a2a5c6">${v}</text>`; });
+  s += `<rect x="${X(2.55)}" y="${top}" width="${right - X(2.55) + 10}" height="${bottom - top}" fill="#fff" fill-opacity=".05"/>`;
+  (small ? [["No", "hubs"], ["Code", "hub"], ["+ data", "hub"], ["+ shared", "model"]] : [["No hubs"], ["Code hub"], ["Code and data hubs"], ["Hubs and shared model"]]).forEach((words, i) => words.forEach((w, k) => { s += `<text x="${X(i)}" y="${bottom + 26 + k * 17}" text-anchor="middle" font-size="${sizes(small).text}" fill="#fff">${w}</text>`; }));
+  const labelY = { table: -10, return: -3, tail: 6, call: 15 };
+  kinds.forEach(([key, name]) => {
+    const v = gains[key];
+    s += `<polyline points="${v.map((n, i) => `${X(i)},${Y(n)}`).join(" ")}" fill="none" stroke="var(--${key})" stroke-width="4" stroke-linejoin="round"/>`;
+    v.forEach((n, i) => { s += `<circle cx="${X(i)}" cy="${Y(n)}" r="6" fill="#14152d" stroke="var(--${key})" stroke-width="4"/>`; });
+    s += `<text x="${X(3) + 16}" y="${Y(v[3]) + 5 + labelY[key]}" font-size="${sizes(small).text}" font-weight="600" fill="var(--${key})">${v[3].toFixed(1)} ${small ? name.replace("Indirect call", "Call").replace("Jump table", "Table").replace("Tail call", "Tail") : name}</text>`;
+  });
+  s += `<text x="${X(0) + 14}" y="${Y(81.23) + 9}" font-size="${sizes(small).text}" fill="var(--tail)">81.2</text>`;
+  return `<svg width="${W}" height="${H}" role="img" aria-label="F1 on far-away cases without hubs and with the full model: return 86.3 to 96.8, indirect call 85.3 to 95.5, tail call 81.2 to 96.2, jump table 97.5 to 97.5.">${s}</svg>`;
+});
+drawBars("speed", [["Four separate models", 3.79], ["One shared model", 1.57]], { max: 3.79, unit: " s" });
 drawDumbbells("prior", [["Indirect calls, far away", 82.48, 95.51], ["Indirect calls, all", 90.18, 96.18], ["Jump tables, far away", 93.86, 97.53], ["Jump tables, all", 94.83, 98.48]], { min: 75, max: 100, digits: 1 });
 </script>
 </body>

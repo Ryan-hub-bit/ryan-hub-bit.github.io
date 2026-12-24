@@ -13,7 +13,7 @@
 :root {
   color-scheme: light;
   --bg: #fff; --blue: #1c45d6; --pin: #ffd84d; --ink: #10183a; --body: #3e4663; --muted: #666e8c; --line: #dbe1f3;
-  --link: #1c45d6; --action: #ffd84d; --on-action: #10183a; --mark: #1c45d6; --old: #8b94b3; --code-bg: #10183a; --code-ink: #e6eaf8;
+  --bar: #d3ddfb; --on-mark: #fff; --link: #1c45d6; --action: #ffd84d; --on-action: #10183a; --mark: #1c45d6; --old: #8b94b3; --code-bg: #10183a; --code-ink: #e6eaf8;
   --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; --mono: "IBM Plex Mono", Menlo, monospace;
 }
 h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
@@ -26,12 +26,36 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
 .intro :focus-visible { outline-color: var(--pin); }
 #numbers { padding-bottom: 44px; --p-ink: #fff; --p-body: #e1e8ff; --p-soft: #5b7cf0; --p-mark: #ffd84d; }
 @media (max-width: 760px) { .intro { grid-template-columns: minmax(0, 1fr); padding-top: 34px; } }
+.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.three code { font-size: var(--lead); }
+.hundred { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 6px; }
+.hundred i { aspect-ratio: 1.35; border-radius: 4px; background: var(--c); }
+.hundred i.text { background: #fff; border: 1.5px solid #ccd4ea; }
+.legend { --stat: var(--ink); margin-top: 24px; }
+.legend div { padding-top: 8px; border-top: 6px solid var(--c); }
+.dots { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: var(--small); }
+.dots span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border: 3px solid var(--old); border-radius: 50%; vertical-align: -1px; }
+.dots .mid::before { border-color: #7f97ea; background: #7f97ea; }
+.dots .new::before { border-color: var(--mark); background: var(--mark); }
+.triple { display: grid; gap: 30px; margin-top: 26px; }
+.triple > div { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: center; gap: 12px 24px; }
+.triple .rail { position: relative; height: 54px; margin-right: 50px; background: linear-gradient(var(--line), var(--line)) 0 27px / 100% 2px no-repeat; }
+.triple .rail b { position: absolute; top: 18px; width: 18px; height: 18px; margin-left: -9px; border: 3px solid var(--old); border-radius: 50%; background: #fff; }
+.triple .rail b.mid { border-color: #7f97ea; background: #7f97ea; }
+.triple .rail b.new { border-color: var(--mark); background: var(--mark); }
+.triple .rail span { position: absolute; top: 40px; transform: translateX(-50%); }
+.triple .rail span.mid { top: -8px; }
+.triple .rail span.new { top: 14px; margin-left: 15px; transform: none; color: var(--ink); font-weight: 600; }
+@media (max-width: 760px) {
+  .pair, .triple > div { grid-template-columns: minmax(0, 1fr); }
+  .hundred { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
 </style>
 </head>
 <body>
 <header class="site-nav"><div class="wrap">
   <a href="https://ryan-hub-bit.github.io/">Kun Liu</a>
-  <nav aria-label="Paper and citation"><a href="https://arxiv.org/pdf/2610.29027">Paper</a><a href="#cite">Cite</a></nav>
+  <nav aria-label="Page sections"><a href="#results">Results</a><a href="https://arxiv.org/pdf/2610.29027">Paper</a><a href="#cite">Cite</a></nav>
 </div></header>
 
 <main id="top">
@@ -58,15 +82,79 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
     <p class="caption">Code and position are from Figure 3 in the paper. The places in memory are illustrative.</p>
 
     <section>
-      <h2>AI models find the same function more often</h2>
-      <div class="figure" id="slopes"></div>
-      <p class="caption">Right function ranked first among 10,000 (%), for three of the models we tested. Compare each model only with itself. Some of the gain may come from similar code layout between builds.</p>
+      <h2><b>AI for</b> understanding machine code</h2>
+      <div class="three">
+        <div><h3>Problem</h3>AI models cannot tell what the numbers in code point to.</div>
+        <div><h3>AI</h3>Each number gets its role and its position.</div>
+        <div><h3>Result</h3>Better search for functions and data types.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Same number, two meanings</h2>
+      <div class="three pair">
+        <div><code>mov [rbp-0x4d0],rsi</code>A slot on the stack</div>
+        <div><code>mov eax,0x4d0</code>A plain value</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Almost half of what a model reads is numbers</h2>
+      <div class="figure hundred" id="hundred" role="img" aria-label="Of 100 instruction inputs, about 46 are numbers."></div>
+      <div class="stats legend" id="legend"></div>
+      <p class="caption">Each box is one in 100 inputs from the StateFormer programs. White boxes are not numbers.</p>
+    </section>
+
+    <section>
+      <h2>Every address gets a position</h2>
+      <div class="figure" id="address"></div>
+      <p class="caption">One real jump, <code>jle 0x1185</code>, and the line it jumps to. Each position runs from 0 (start) to 1 (end). Block widths are illustrative.</p>
+    </section>
+
+    <section>
+      <h2>The number becomes a short word</h2>
+      <div class="three">
+        <div><code>addr</code>Code: function, block and instruction</div>
+        <div><code>daddr</code>Data: section and place in it</div>
+        <div><code>var</code>Stack: its offset</div>
+      </div>
+      <p class="caption">The same method fits six models without changing their design.</p>
     </section>
 
     <section>
       <h2>The position information is kept inside the model</h2>
-      <div class="figure dumbbells" id="places"></div>
-      <p class="caption">Correct answers (%), from the original PalmTree model to PalmTree with NumAnchor, on a scale from 0 to 100.</p>
+      <div class="figure dots"><span>Original</span><span class="mid">Generic number encoder</span><span class="new">NumAnchor</span></div>
+      <div class="triple" id="triple"></div>
+      <p class="caption">Correct answers (%) when we ask a trained PalmTree model where an instruction is, on a scale from 0 to 100.</p>
+    </section>
+
+    <section id="results">
+      <h2>AI models find the same function more often</h2>
+      <div class="figure" id="slopes"></div>
+      <p class="caption">Right function ranked first among 10,000 (%). Compare each model only with itself. BERT, not drawn, improved by about 21% in relative terms.</p>
+    </section>
+
+    <section>
+      <h2>Position matters more than labels</h2>
+      <div class="bars" id="parts"></div>
+      <p class="caption">Right function ranked first among 10,000 (%), PalmTree model. The scale ends at 40.</p>
+    </section>
+
+    <section>
+      <h2>It also helps recover data types</h2>
+      <div class="stats"><div><b>+5.2</b>O0</div><div><b>+3.6</b>O1</div><div><b>+2.9</b>O2</div><div><b>+2.0</b>O3</div></div>
+      <p class="caption">F1 points gained by the StateFormer model at each compiler optimization level.</p>
+    </section>
+
+    <section>
+      <h2>Small cost</h2>
+      <div class="stats"><div><b>+5.5%</b>model size</div><div><b>+2.3%</b>training time</div><div><b>+11.3%</b>peak training memory</div><div><b>7.5 ms</b>extra per function, at most</div></div>
+      <p class="caption">The first three are for PalmTree. The last is approximate.</p>
+    </section>
+
+    <section>
+      <h2>Limits</h2>
+      <div class="three"><p>Tested on x86 programs only.</p><p>Wrong function boundaries or heavy disguise can mislead it.</p><p>Similar code layout may explain part of the search gain.</p></div>
     </section>
 
     <section id="cite">
@@ -83,7 +171,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
     </section>
   </div>
 </main>
-<footer></footer>
+<footer><div class="wrap"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a> · Tulane University · ICSE 2027</div></footer>
 
 <script src="../project-pages/page.js"></script>
 <script>
@@ -191,20 +279,55 @@ makePlayer("numbers", {
   draw: (step) => { act = step; drawPlan(); },
 });
 
-drawDumbbells("places", [["Where in the program?", 28.3, 91.3], ["Where in the function?", 30.1, 95.7], ["Where in the block?", 42.6, 98.7]], { min: 0, max: 100 });
+const mix = [["Code", 14.41, 14, "#1c45d6"], ["Data", 4.87, 5, "#00a1c9"], ["Stack", 12.47, 13, "#ffc400"], ["Plain values", 12.11, 12, "#f2715a"], ["Other numbers", 1.87, 2, "#7d6be0"]];
+byId("hundred").innerHTML = mix.map(([, , n, c]) => `<i style="--c:${c}"></i>`.repeat(n)).join("") + '<i class="text"></i>'.repeat(54);
+byId("legend").innerHTML = mix.map(([name, v, , c]) => `<div style="--c:${c}"><b>${v.toFixed(1)}%</b>${name}</div>`).join("");
 
-// Three small slope charts on one scale.
-const models = [["PalmTree", 20.3, 27.4], ["TREX", 28, 31], ["jTrans", 53.7, 61.9]];
+// Three levels of zoom: program, function, block.
+drawToFit("address", (W) => {
+  const small = W < 640, H = 500, B = "#1c45d6", soft = "#e6ecff", h = 54;
+  const y = [44, 200, 356];
+  const fx = W * .27, fw = small ? 24 : 40;
+  const label = (row, text) => `<text x="0" y="${y[row] - 14}" font-size="${sizes(small).text}" font-weight="600" fill="#10183a">${text}</text>`;
+  const zoom = (a, b, r) => `<path d="M${a} ${y[r] + h}L${b} ${y[r] + h}L${W} ${y[r + 1]}L0 ${y[r + 1]}Z" fill="${B}" opacity=".07"/>`;
+  let s = zoom(fx, fx + fw, 0);
+  s += label(0, "The whole program") + `<rect y="${y[0]}" width="${W}" height="${h}" rx="6" fill="${soft}"/>`;
+  for (let x = 0; x < W - 6; x += small ? 24 : 40) s += `<rect x="${x + 3}" y="${y[0] + 9}" width="${(small ? 24 : 40) - 6}" height="${h - 18}" rx="3" fill="#b9c8fa"/>`;
+  s += `<rect x="${fx}" y="${y[0]}" width="${fw}" height="${h}" rx="5" fill="${B}"/><text x="${small ? W : fx + fw + 10}" y="${y[0] - 14}" text-anchor="${small ? "end" : "start"}" font-size="${sizes(small).text}" font-weight="600" fill="${B}">Function position 0.27</text>`;
+  // Blocks of the function: the first holds the jump, and the one at 0.44 holds the target.
+  const blocks = [[0, .24], [.24, .44], [.44, .7], [.7, 1]];
+  const gap = 6;
+  s += label(1, "Inside that function");
+  blocks.forEach(([a, b], i) => { s += `<rect x="${a * W + (i ? gap / 2 : 0)}" y="${y[1]}" width="${(b - a) * W - gap}" height="${h}" rx="6" fill="${i === 0 ? B : i === 2 ? "#ffd84d" : "#d3ddfb"}"/>`; });
+  s += `<text x="14" y="${y[1] + 33}" font-size="${sizes(small).text}" font-weight="600" fill="#fff">${small ? "0.00" : "Block position 0.00"}</text><text x="${.44 * W + 16}" y="${y[1] + 33}" font-size="${sizes(small).text}" font-weight="600" fill="#10183a">${small ? "0.44" : "Block position 0.44"}</text>`;
+  const half = W / 2 - (small ? 8 : 20), x2 = W - half;
+  s += `<path d="M0 ${y[1] + h}H${.24 * W - gap}L${half} ${y[2]}H0Z" fill="${B}" opacity=".09"/><path d="M${.44 * W} ${y[1] + h}H${.7 * W - gap}L${W} ${y[2]}H${x2}Z" fill="#ffd84d" opacity=".3"/>`;
+  const cells = (x, on, color, ink) => { const n = 5, w = half / n; return Array.from({ length: n }, (_, i) => `<rect x="${x + i * w + 2}" y="${y[2]}" width="${w - 4}" height="${h}" rx="5" fill="${i === on ? color : "#e9edf9"}"/>`).join(""); };
+  s += cells(0, 4, B) + cells(x2, 0, "#ffd84d");
+  const from = half * .9, to = x2 + half * .1;
+  s += `<path d="M${from} ${y[2] + h + 4}C${from} ${y[2] + h + 46} ${to} ${y[2] + h + 46} ${to} ${y[2] + h + 9}" fill="none" stroke="#10183a" stroke-width="3" marker-end="url(#tip)"/>`;
+  s += `<text x="0" y="${y[2] + h + 28}" font-size="${sizes(small).text}" font-weight="600" fill="#10183a">${small ? "Jump" : "The jump, at 0x1176"}</text><text x="0" y="${y[2] + h + 50}" font-size="${sizes(small).text}" fill="#3e4663">${small ? "0.92" : "Instruction position 0.92"}</text>`;
+  s += `<text x="${W}" y="${y[2] + h + 28}" text-anchor="end" font-size="${sizes(small).text}" font-weight="600" fill="#10183a">${small ? "Target" : "Its target, at 0x1185"}</text><text x="${W}" y="${y[2] + h + 50}" text-anchor="end" font-size="${sizes(small).text}" fill="#3e4663">${small ? "0.00" : "Instruction position 0.00"}</text>`;
+  return `<svg width="${W}" height="${H}" role="img" aria-label="The jump at 0x1176 has position 0.27, 0.00, 0.92. Its target at 0x1185 has position 0.27, 0.44, 0.00."><defs><marker id="tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#10183a"/></marker></defs>${s}</svg>`;
+});
+
+byId("triple").innerHTML = [["Where in the program?", 28.3, 83.0, 91.3], ["Where in the function?", 30.1, 31.2, 95.7], ["Where in the block?", 42.6, 44.1, 98.7]].map(([name, a, b, c]) => `
+  <div>${name}<div class="rail"><b style="left:${a}%"></b><b class="mid" style="left:${b}%"></b><b class="new" style="left:${c}%"></b><span style="left:${a}%">${a.toFixed(1)}</span><span class="mid" style="left:${b}%">${b.toFixed(1)}</span><span class="new" style="left:${c}%">${c.toFixed(1)}</span></div></div>`).join("");
+
+// Four small slope charts on one scale.
+const models = [["PalmTree", 20.3, 27.4], ["TREX", 28, 31], ["jTrans-CLAP", 49.5, 60.7], ["jTrans", 53.7, 61.9]];
 drawToFit("slopes", (W) => {
-  const small = W < 760, cols = 3, cw = W / cols, ch = 290, H = ch;
+  const small = W < 760, cols = small ? 2 : 4, cw = W / cols, ch = 300, H = ch * (4 / cols);
   let s = "";
   models.forEach(([name, a, b], i) => {
     const x = (i % cols) * cw, top = Math.floor(i / cols) * ch, floor = top + 262, Y = (v) => floor - v * 2.75;
     const xa = x + cw * .2, xb = x + cw * .74, digits = name === "TREX" ? 0 : 1;
-    s += `<text x="${x + cw * .47}" y="${top + 22}" text-anchor="middle" font-size="${sizes(small).text}" font-weight="600" fill="#10183a">${name}</text><path d="M${xa} ${floor}V${Y(a)}L${xb} ${Y(b)}V${floor}Z" fill="#1c45d6" opacity=".14"/><line x1="${x + cw * .08}" x2="${x + cw * .88}" y1="${floor}" y2="${floor}" stroke="#aebbe4" stroke-width="2"/><line x1="${xa}" y1="${Y(a)}" x2="${xb}" y2="${Y(b)}" stroke="#1c45d6" stroke-width="5"/><circle cx="${xa}" cy="${Y(a)}" r="9" fill="#fff" stroke="#8b94b3" stroke-width="4"/><circle cx="${xb}" cy="${Y(b)}" r="11" fill="#ffd84d" stroke="#1c45d6" stroke-width="4"/><text x="${xa}" y="${Y(a) - 18}" text-anchor="middle" font-size="${sizes(small).text}" fill="#3e4663">${a.toFixed(digits)}</text><text x="${xb}" y="${Y(b) - 20}" text-anchor="middle" font-size="${sizes(small).lead}" font-weight="600" fill="#10183a">${b.toFixed(digits)}</text><text x="${xa}" y="${floor + 23}" text-anchor="middle" font-size="${sizes(small).text}" fill="#3e4663">Before</text><text x="${xb}" y="${floor + 23}" text-anchor="middle" font-size="${sizes(small).text}" fill="#3e4663">${small ? "After" : "With NumAnchor"}</text>`;
+    s += `<text x="${x + cw * .47}" y="${top + 22}" text-anchor="middle" font-size="${sizes(small).text}" font-weight="600" fill="#10183a">${name}</text><path d="M${xa} ${floor}V${Y(a)}L${xb} ${Y(b)}V${floor}Z" fill="#1c45d6" opacity=".14"/><line x1="${x + cw * .08}" x2="${x + cw * .88}" y1="${floor}" y2="${floor}" stroke="#aebbe4" stroke-width="2"/><line x1="${xa}" y1="${Y(a)}" x2="${xb}" y2="${Y(b)}" stroke="#1c45d6" stroke-width="5"/><circle cx="${xa}" cy="${Y(a)}" r="9" fill="#fff" stroke="#8b94b3" stroke-width="4"/><circle cx="${xb}" cy="${Y(b)}" r="11" fill="#ffd84d" stroke="#1c45d6" stroke-width="4"/><text x="${xa}" y="${Y(a) - 18}" text-anchor="middle" font-size="${sizes(small).text}" fill="#3e4663">${a.toFixed(digits)}</text><text x="${xb}" y="${Y(b) - 20}" text-anchor="middle" font-size="${sizes(small).lead}" font-weight="600" fill="#10183a">${b.toFixed(digits)}</text><text x="${xa}" y="${floor + 23}" text-anchor="middle" font-size="${sizes(small).text}" fill="#3e4663">Before</text><text x="${xb}" y="${floor + 23}" text-anchor="middle" font-size="${sizes(small).text}" fill="#3e4663">${W < 1000 ? "After" : "With NumAnchor"}</text>`;
   });
   return `<svg width="${W}" height="${H}" role="img" aria-label="${models.map(([n, a, b]) => `${n}: ${a} to ${b}`).join("; ")}">${s}</svg>`;
 });
+
+drawBars("parts", [["Original PalmTree", 20.3], ["Labels only", 22.9], ["Labels and positions", 27.4]], { max: 40 });
 </script>
 </body>
 </html>
