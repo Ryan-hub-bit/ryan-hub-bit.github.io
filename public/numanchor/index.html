@@ -64,7 +64,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.035em; }
     </section>
 
     <section>
-      <h2>They also know where they are in a program</h2>
+      <h2>The position information is kept inside the model</h2>
       <div class="figure dumbbells" id="places"></div>
       <p class="caption">Correct answers (%), from the original PalmTree model to PalmTree with NumAnchor, on a scale from 0 to 100.</p>
     </section>
@@ -97,15 +97,15 @@ const kinds = { code: "#8fe3ff", data: "#8df0b8", stack: "#ffd84d" };
 const bases = [0, 0x400000, 0x600000];
 const at = (address, base) => "0x" + (parseInt(address) + bases[base]).toString(16).padStart(4, "0");
 const acts = [
-  { name: "A number", seconds: 4, title: "This number says which line to jump to." },
-  { name: "It changes", seconds: 5, title: "When the program moves, the number changes." },
+  { name: "A number", seconds: 4, title: "This number is an address. It says which line to jump to." },
+  { name: "It changes", seconds: 5, title: "When the program moves, the address changes." },
   { name: "What is it?", seconds: 5.5, title: "NumAnchor finds what each number stands for." },
-  { name: "Where is it?", seconds: 5.5, title: "Then it gives the line a position, like a home address." },
-  { name: "It stays", seconds: 5.5, title: "The number changes again. The position stays." },
+  { name: "Where is it?", seconds: 5.5, title: "For a jump, it gives the target line a position, like a home address." },
+  { name: "It stays", seconds: 5.5, title: "The program moves again. The address changes, but the position stays." },
 ];
 let act = 0;
 const drawPlan = drawToFit("plan", (W) => {
-  const small = W < 760, ink = "#10183a", grey = "#5c6688", blue = "#1636ad", edge = "#6f8df0", yellow = "#ffd84d";
+  const small = W < 860, ink = "#10183a", grey = "#5c6688", blue = "#1636ad", edge = "#6f8df0", yellow = "#ffd84d";
   const css = (d, more = "") => `style="--d:${d}s;${more}"`;
   const label = (x, y, t, size, fill = "#fff", anchor = "start") => `<text x="${x}" y="${y}" font-size="${size}" font-weight="600" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
   const type = sizes(small), mono = small ? 13 : 20, cw = mono * .6, rh = small ? 58 : 100, pad = small ? 12 : 20, top = small ? 8 : 16;
@@ -151,11 +151,11 @@ const drawPlan = drawToFit("plan", (W) => {
     const row = (y, h, name, fill, color) => `<rect x="${mx}" y="${y}" width="${mw}" height="${h}" rx="9" fill="${fill}"/>${label(mx + (small ? 14 : 20), y + h / 2 + 6, name, type.text, color)}`;
     if (act < 2) {
       const big = type.big;
-      s += row(ry, rest, "The AI reads", "#10226f", "#dfe7ff") + number(mx + mw - 20 - 8 * big * .6, ry + rest / 2 + big * .35, "0x1185", big, "#ffb3a3", 3.6);
+      s += row(ry, rest, "Address in the code", "#10226f", "#dfe7ff") + number(mx + mw - 20 - 8 * big * .6, ry + rest / 2 + big * .35, "0x1185", big, "#ffb3a3", 3.6);
     } else {
-      const h = (rest - gap) / 2, big = small ? 16 : 32, t = "0.27 0.44 0.00", y2 = ry + h + gap;
-      s += row(ry, h, "Number", "#10226f", "#dfe7ff") + number(mx + mw - 20 - 8 * big * .6, ry + h / 2 + big * .35, "0x1185", big, "#ffb3a3");
-      s += row(y2, h, "Position", yellow, ink) + `<g transform="translate(${mx + (small ? 90 : 122)} ${y2 + h / 2 + (small ? 10 : 13)}) scale(${small ? .7 : .9})" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cy="-27" r="4"/><path d="M0 -23V0M-7 -16H7M-12 -9C-11 -2 -6 0 0 0C6 0 11 -2 12 -9"/></g>` + monoText(mx + mw - 20 - t.length * big * .6, y2 + h / 2 + big * .35, t, big, ink);
+      const h = (rest - gap) / 2, big = small ? 16 : Math.min(32, (mw - 190) / 11.4), t = "addr 0.27 0.44 0.00", y2 = ry + h + gap;
+      s += row(ry, h, "Address in the code", "#10226f", "#dfe7ff") + number(mx + mw - 20 - 8 * big * .6, ry + h / 2 + big * .35, "0x1185", big, "#ffb3a3");
+      s += row(y2, h, "The AI reads", yellow, ink) + `<g transform="translate(${mx + (small ? 111 : 146)} ${y2 + h / 2 + (small ? 10 : 13)}) scale(${small ? .7 : .9})" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cy="-27" r="4"/><path d="M0 -23V0M-7 -16H7M-12 -9C-11 -2 -6 0 0 0C6 0 11 -2 12 -9"/></g>` + monoText(mx + mw - 20 - t.length * big * .6, y2 + h / 2 + big * .35, t, big, ink);
       s += `<rect class="fade" ${css(4)} x="${mx + 3}" y="${y2 + 3}" width="${mw - 6}" height="${h - 6}" rx="7" fill="none" stroke="${ink}" stroke-width="4"/>`;
     }
     s += "</g>";
