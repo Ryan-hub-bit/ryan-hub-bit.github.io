@@ -4,9 +4,9 @@ import test from "node:test";
 
 const out = (file) => new URL(`../out/${file}`, import.meta.url);
 const projects = [
-  ["numanchor", "understanding machine code", ["https://arxiv.org/pdf/2610.29027", "https://github.com/Ryan-hub-bit/numAnchor27"]],
-  ["neucall", "finding call targets", ["/neucall/neucall-icse27.pdf", "https://zenodo.org/records/17559057"]],
-  ["icflownet", "program mapping", ["https://dl.acm.org/doi/pdf/10.1145/3830454.3846662", "https://github.com/Ryan-hub-bit/icflownet_artifact"]],
+  ["numanchor", "understanding assembly code", ["https://arxiv.org/pdf/2610.29027", "https://github.com/Ryan-hub-bit/numAnchor27"]],
+  ["neucall", "resolving indirect calls", ["/neucall/neucall-icse27.pdf", "https://zenodo.org/records/17559057"]],
+  ["icflownet", "indirect control-flow prediction", ["https://dl.acm.org/doi/pdf/10.1145/3830454.3846662", "https://github.com/Ryan-hub-bit/icflownet_artifact"]],
 ];
 
 for (const file of ["index.html", "zh/index.html", "publications/index.html", "zh/publications/index.html"]) {
@@ -58,7 +58,7 @@ test("each project page tells its idea as a self-playing animation that readers 
   assert.match(player, /prefers-reduced-motion/);
   assert.doesNotMatch(player, />(Back|Next)<\/button>/);
   assert.match(player, /chapters\.forEach\(\(c, i\) => c\.addEventListener\("click", \(\) => pick\(i\)\)\)/);
-  for (const [slug, steps] of [["neucall", ["Build the graph", "Add a data node", "Add positions"]], ["icflownet", ["A map with gaps", "Message passing", "Add the code hub", "Add the data hub", "Share one model"]], ["numanchor", ["It changes", "Where is it?", "It stays"]]]) {
+  for (const [slug, steps] of [["neucall", ["Build the graph", "Add a data node", "Add positions"]], ["icflownet", ["Missing edges", "Message passing", "Add the code hub", "Add the data hub", "Share one model"]], ["numanchor", ["It changes", "Where is it?", "It stays"]]]) {
     const page = await readFile(out(`${slug}/index.html`), "utf8");
     assert.ok(page.includes("makePlayer("), slug);
     for (const step of steps) assert.ok(page.includes(`name: "${step}"`), `${slug}: ${step}`);
