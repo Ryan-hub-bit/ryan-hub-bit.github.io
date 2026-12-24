@@ -7,75 +7,60 @@
 <meta name="description" content="ICFlowNet completes the map of a whole program: one model for four kinds of hidden jumps, even across long distances.">
 <link rel="canonical" href="https://ryan-hub-bit.github.io/icflownet/">
 <link rel="icon" href="/portrait-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Figtree:wght@400;600&display=swap">
 <link rel="stylesheet" href="../project-pages/page.css">
 <style>
 :root {
   color-scheme: dark;
-  --bg: #14152d; --deep: #0e0f22; --raise: #1d1f3e; --ink: #fff; --body: #cfd1e6; --muted: #a2a5c6; --line: #33365e;
+  --bg: #14152d; --raise: #1d1f3e; --ink: #fff; --body: #cfd1e6; --muted: #a2a5c6; --line: #33365e;
   --link: #ffd166; --action: #ffd166; --on-action: #14152d; --mark: #ffd166; --old: #8286b4;
   --call: #ff8a6b; --tail: #ffd166; --table: #7cc8ff; --return: #7be0b5;
   --code-bg: #0e0f22; --code-ink: #dfe1f3;
-  --display: "Outfit", "Avenir Next", Arial, sans-serif; --sans: "Figtree", "Avenir Next", Arial, sans-serif; --mono: "JetBrains Mono", Menlo, monospace;
+  --sans: "Figtree", "Avenir Next", Arial, sans-serif; --mono: "JetBrains Mono", Menlo, monospace;
 }
-h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
 .top { background: var(--deep); }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 24px 64px; padding: 46px 0 26px; }
-.venue { color: var(--link); }
 .tagline { color: var(--ink); }
-.icf-highlights { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; margin-bottom: 14px; }
-.icf-card { display: grid; align-content: center; gap: 4px; min-width: 0; padding: 12px 18px; border-left: 4px solid var(--accent); border-radius: 12px; background: var(--tint); color: #17253b; font-size: 16px; line-height: 1.4; text-decoration: none; }
-.icf-card strong { color: inherit; }
+.icf-highlights { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; margin-bottom: 28px; }
+.icf-card { display: grid; align-content: center; gap: 4px; min-width: 0; padding: 12px 18px; border-left: 4px solid var(--accent); border-radius: 12px; background: var(--tint); color: #17253b; line-height: 1.4; text-decoration: none; }
+.icf-card strong { font-weight: 600; }
 .icf-award { --accent: #895600; --tint: #fff8e7; }
 .icf-press { --accent: #1854a0; --tint: #eef6ff; }
-.icf-label { color: var(--accent); font-size: 14px; font-weight: 600; }
+.icf-label { color: var(--accent); font-size: var(--small); }
 .icf-label time { white-space: nowrap; }
 .icf-card:hover strong, .icf-card:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
 .icf-card:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 .photo { width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 12px; background: var(--raise); color: var(--ink); }
 .photo::backdrop { background: rgba(5, 6, 16, .8); }
 .photo-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; }
-.photo-bar h2 { font-size: 18px; letter-spacing: 0; }
+.photo-bar h2 { font-size: var(--lead); letter-spacing: 0; }
 .photo-bar .button { flex: none; }
 .photo img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 110px); margin: 0 auto; }
-#story { padding-bottom: 40px; --p-bg: var(--deep); --p-ink: #fff; --p-body: var(--body); --p-soft: #565a94; --p-mark: var(--link); }
+#story { padding-bottom: 40px; --p-ink: #fff; --p-body: var(--body); --p-soft: #565a94; --p-mark: var(--link); }
 #map svg { width: 100%; }
 .kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.kinds article { padding: 20px; border-radius: 16px; background: var(--raise); }
-.kinds svg { width: 100%; margin-bottom: 18px; border-radius: 10px; background: var(--deep); }
+.kinds svg { width: 100%; margin-bottom: 12px; border-radius: 14px; background: var(--raise); }
 .kinds h3 { color: var(--c); }
-.kinds p { margin-top: 8px; font-size: 16px; line-height: 1.5; }
-.strip { display: flex; gap: 3px; height: 26px; margin-top: 16px; }
-.strip i { border-radius: 4px; background: var(--c); }
-.shares { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; font-size: 15px; line-height: 1.3; }
-.shares b { display: block; color: var(--c); font: 600 26px var(--display); }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 56px; }
-.facts b { display: block; color: var(--link); font: 600 clamp(34px, 5vw, 52px)/1.1 var(--display); letter-spacing: -0.03em; }
-@media (max-width: 960px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .intro, .icf-highlights { grid-template-columns: minmax(0, 1fr); }
   .intro { padding-top: 34px; }
 }
-@media (max-width: 560px) {
-  .kinds, .facts { grid-template-columns: minmax(0, 1fr); }
-  .shares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+@media (max-width: 560px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
 <header class="site-nav"><div class="wrap">
-  <div class="crumbs"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a><span aria-hidden="true">/</span><a class="brand" href="#top">ICFlowNet</a></div>
-  <nav aria-label="Page sections"><a href="#kinds">Four jumps</a><a href="#model">Shared model</a><a href="#results">Results</a><a href="#cite">Cite</a></nav>
+  <a href="https://ryan-hub-bit.github.io/">Kun Liu</a>
+  <nav aria-label="Paper and citation"><a href="https://dl.acm.org/doi/pdf/10.1145/3830454.3846662">Paper</a><a href="#cite">Cite</a></nav>
 </div></header>
 
 <main id="top">
   <div class="top">
     <div class="wrap intro">
       <div>
-        <p class="venue">ACM CCS 2026</p>
         <h1>ICFlowNet</h1>
     <p class="topic"><b>AI for</b> program mapping</p>
-        <p class="tagline">Completing the map of a whole program, even when two places are far apart</p>
+        <p class="tagline">We predict where hidden jumps in a program go.<br>ACM CCS 2026</p>
       </div>
       <div>
         <p class="authors"><span class="me">Kun Liu<sup>1</sup></span><span>Zhengming Ding<sup>1</sup></span><span>Chenke Luo<sup>1</sup></span><span>Tianyi Xu<sup>1</sup></span><span>Zizhan Zheng<sup>1</sup></span><span>Haotian Zhang<sup>2</sup></span><span>Jiang Ming<sup>1</sup></span></p>
@@ -108,65 +93,21 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
   </div>
 
   <div class="wrap">
-    <p class="caption">An illustration, not a real program. Each cluster is a function, each dot a block of code, and each diamond a piece of data.</p>
+    <p class="caption">An illustration, not a real program.</p>
 
-    <section class="ai-for" aria-labelledby="ai-for">
-      <h2 id="ai-for"><b>AI for</b> program mapping</h2>
-      <div class="three">
-        <div><h3>The problem</h3><p>Security analysts often have only the finished program. Its map is full of gaps, because many jumps hide where they go.</p></div>
-        <div><h3>What the AI does</h3><p>A graph model reads the program as a map, gathers clues from far away and predicts where each hidden jump lands.</p></div>
-        <div><h3>What you get</h3><p>A more complete map, covering calls, tail calls, jump tables and returns, for the tools that check software.</p></div>
-      </div>
-    </section>
-
-    <section id="problem">
-      <h2>A compiled program is a city with missing streets</h2>
-      <div class="two">
-        <p>To check a program without its source code, analysts first draw a map of where it can go next. Most jumps name their destination. An <strong>indirect jump</strong> works it out only while the program runs, so the map has a gap.</p>
-        <p>The clue that fills a gap may be many streets away. Ordinary graph models pass clues from neighbor to neighbor, and distant ones fade. ICFlowNet adds two hubs, like airports, so any two important places are a short trip apart.</p>
-      </div>
-      <dl class="facts">
-        <div><dd><b>15,901</b></dd><dt>different stripped programs, built from open-source projects</dt></div>
-        <div><dd><b>1,351</b></dd><dt>of them with jumps recorded from real runs</dt></div>
-        <div><dd><b>+11.4%</b></dd><dt>connections added to the map by both hubs</dt></div>
-      </dl>
-    </section>
-
-    <section id="kinds">
-      <h2>Four kinds of hidden jumps, one map</h2>
-      <p class="lead">Earlier learning-based tools looked at indirect calls alone. A full map needs all four kinds.</p>
+    <section>
+      <h2>Four kinds of hidden jumps</h2>
       <div class="figure kinds" id="kind-cards"></div>
-      <div class="figure"><h3>How often each kind appeared in our recorded runs</h3><div class="strip" id="strip" aria-hidden="true"></div><div class="shares" id="shares"></div></div>
     </section>
 
-    <section id="model">
-      <h2>One model learns all four together</h2>
-      <p class="lead">The four kinds share habits. A return depends on an earlier call, and a tail call is part call, part jump. One shared model lets the common kinds teach the rare ones.</p>
-      <div class="figure" id="lines"></div>
-      <p class="caption">F1 runs from 0 to 100. It is high only when a tool finds most real targets and raises few false ones. One shared model is also faster than four separate ones: 1.57 seconds per program graph instead of 3.79.</p>
-    </section>
-
-    <section id="results">
-      <h2>The far-away cases improve the most</h2>
-      <p class="lead">Here the two ends are more than four steps apart, or not connected at all. Each step to the right adds one idea.</p>
-      <div class="figure" id="chart"></div>
-      <p class="caption">F1 score (%) on far-away cases. The scale starts at 80. Jump tables stay inside one function, so hubs only add noise there. The final model keeps their targets off the hubs.</p>
-      <div class="figure"><h3 style="margin-bottom:22px">Against earlier tools on our dataset</h3><div class="dumbbells" id="prior"></div></div>
-      <p class="caption">F1 score (%), on a scale from 75 to 100. The hollow dot is the best earlier tool: CupidCall for calls and SJA for jump tables. CupidCall is the name of NeuCall in an earlier preprint.</p>
-      <div class="two">
-        <div><h3>More data was not the answer</h3><p>Ten times more training data raised the average F1 by only 0.27%. The hubs and the shared model did far more.</p></div>
-        <div><h3>A test without leaks</h3><p>Programs often share code, which makes a test too easy. We split the data by software package and removed repeated functions. With this check, one earlier tool fell from its reported 94.6% to 90.92% on its own dataset.</p></div>
-      </div>
-    </section>
-
-    <section id="limits">
-      <h2>What it does not promise</h2>
-      <p class="lead">ICFlowNet makes predictions, not proofs. It can miss a real target, so it should support, not replace, methods that must never miss one, such as strict control-flow protection. Our dataset covers x86-64 programs, and very large ones can still need a lot of memory.</p>
+    <section>
+      <h2>More accurate than earlier tools</h2>
+      <div class="figure dumbbells" id="prior"></div>
+      <p class="caption">F1 score (%), higher is better, from the best earlier tool to ICFlowNet, on a scale from 75 to 100. ICFlowNet predicts, so it can still miss a real target.</p>
     </section>
 
     <section id="cite">
-      <h2>Read it, run it, cite it</h2>
-      <p class="lead">Full title: <em>Long-Range Indirect Control-Flow Prediction in Stripped Binaries via Dual Virtual Hubs and Multi-Task Graph Learning</em>.</p>
+      <h2>Cite</h2>
       <div class="cite"><button class="button" id="copy" type="button">Copy</button><pre id="bibtex">@inproceedings{ICFlowNet,
   author    = {Kun Liu and Zhengming Ding and Chenke Luo and Tianyi Xu and
                Zizhan Zheng and Haotian Zhang and Jiang Ming},
@@ -182,7 +123,7 @@ h1, h2 { font-weight: 600; letter-spacing: -0.025em; }
     </section>
   </div>
 </main>
-<footer><div class="wrap"><a href="https://ryan-hub-bit.github.io/">Kun Liu</a> · Tulane University · ACM CCS 2026</div></footer>
+<footer></footer>
 
 <script src="../project-pages/page.js"></script>
 <script>
@@ -205,11 +146,11 @@ const cities = {
 };
 const streets = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [6, 8], [7, 9], [8, 9]];
 const acts = [
-  { name: "A map with gaps", seconds: 5.5, reached: 0, title: "The program map is incomplete", text: "Each dot is a small piece of code, and each line is a way to get to the next one. But this call does not say where it goes. The marked places are all possible, and the map cannot tell which one is right." },
-  { name: "Message passing", seconds: 6, reached: 1, title: "GNN message passing: clues travel one step at a time", text: "In a graph neural network (GNN), each piece of code passes its clues to its neighbors, round by round. The call and every possible target do this together. After four rounds, the call has still not heard from any of them." },
-  { name: "Add the code hub", seconds: 5, reached: 2, title: "A code hub joins the places that matter", text: "The code hub works like an airport. The call and all possible targets send their clues there, so they meet at once. The long trip becomes two steps. But which target is the right one?" },
-  { name: "Add the data hub", seconds: 6.5, reached: 3, title: "A data hub brings the evidence that reveals the real target", text: "Pieces of data near those places send their clues to a second hub, which passes them on to the code hub. With this evidence, one possible target stands out as the real one." },
-  { name: "Share one model", seconds: 5.5, reached: 4, title: "One model learns four kinds of jumps", text: "Calls, tail calls and returns travel through the same hubs. Jump tables stay inside one function and keep their own short route. Learning them together makes each one better." },
+  { name: "A map with gaps", seconds: 5.5, title: "This call does not say where it goes." },
+  { name: "Message passing", seconds: 6, title: "Neighbors pass clues to each other, but the call and its possible targets are too far apart." },
+  { name: "Add the code hub", seconds: 5, title: "A code hub brings the call and all possible targets together." },
+  { name: "Add the data hub", seconds: 6.5, title: "A data hub adds clues from nearby data and reveals the real target." },
+  { name: "Share one model", seconds: 5.5, title: "One model learns four kinds of jumps together." },
 ];
 // act is -1 for the incomplete map, and then counts the ways to complete it.
 let act = -1;
@@ -254,7 +195,7 @@ function buildCity(W) {
 }
 
 const drawMap = drawToFit("map", (W) => {
-  const c = buildCity(W), tall = W < 760, bar = tall ? 54 : 68, H = c.height, all = H + 16 + bar;
+  const c = buildCity(W), tall = W < 760, H = c.height, type = sizes(tall);
   const P = (i) => c.nodes[i];
   const [code, data] = c.hubs.map(([x, y]) => ({ x: x * W, y: y * H }));
   const css = (d, more = "") => `style="--d:${d}s;${more}"`;
@@ -322,8 +263,8 @@ const drawMap = drawToFit("map", (W) => {
   const mid = (d) => P(d * c.blocks), jumps = [["call", P(0), P(c.target)], ["tail", mid(3), mid(7)], ["return", mid(6), mid(1)]];
   const own = c.nodes.filter((n) => n.d === 8), inside = [own.reduce((a, b) => b.x < a.x ? b : a), own.reduce((a, b) => b.x > a.x ? b : a)];
   const turn = 1.05;
-  const size = tall ? 13 : 16;
-  const name = (x, y, color, text) => { const w = text.length * size * .56 + 22, px = Math.min(Math.max(x, w / 2), W - w / 2); return `<rect x="${px - w / 2}" y="${y - size - 4}" width="${w}" height="${size + 13}" rx="${(size + 13) / 2}" fill="${color}"/><text x="${px}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="#14152d">${text}</text>`; };
+  const size = type.text;
+  const name = (x, y, color, text) => { const w = text.length * size * .56 + 22, px = Math.min(Math.max(x, w / 2), W - w / 2); return `<rect x="${px - w / 2}" y="${y - size - 4}" width="${w}" height="${size + 13}" rx="${(size + 13) / 2}" fill="${color}"/><text x="${px}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="600" fill="#14152d">${text}</text>`; };
   const place = (p, color, text, dy) => `<circle cx="${p.x}" cy="${p.y}" r="19" fill="${color}" fill-opacity=".28"/><circle cx="${p.x}" cy="${p.y}" r="12" fill="${color}" stroke="#fff" stroke-width="3.5"/>${text ? name(p.x, p.y + dy, color, text) : ""}`;
   let places = "";
   if (act === 3) {
@@ -342,19 +283,19 @@ const drawMap = drawToFit("map", (W) => {
     const from = P(0), q = tall ? { x: from.x, y: H * .25 } : { x: W * .185, y: from.y };
     s += `<path class="draw" ${css(1.8)} pathLength="1" d="M${from.x} ${from.y}L${q.x} ${q.y}" stroke="#ff8a6b" stroke-width="6" stroke-linecap="round"/>`;
     balls += ring(from, "#ff8a6b", 1.4);
-    places += `<g class="pop" ${css(1.3)}>${place(from, "#ff8a6b", "This call", tall ? 42 : -32)}</g>` + `<g class="pop" ${css(2.5)}><circle cx="${q.x}" cy="${q.y}" r="${tall ? 19 : 25}" fill="#ff8a6b"/><text x="${q.x}" y="${q.y + (tall ? 9 : 12)}" text-anchor="middle" font-size="${tall ? 25 : 34}" font-weight="700" fill="#14152d">?</text></g>`;
+    places += `<g class="pop" ${css(1.3)}>${place(from, "#ff8a6b", "This call", tall ? 42 : -32)}</g>` + `<g class="pop" ${css(2.5)}><circle cx="${q.x}" cy="${q.y}" r="${tall ? 19 : 25}" fill="#ff8a6b"/><text x="${q.x}" y="${q.y + (tall ? 9 : 12)}" text-anchor="middle" font-size="${type.big}" font-weight="600" fill="#14152d">?</text></g>`;
     [...c.others, c.target].forEach((i, k) => {
-      places += `<g class="pop" ${css(3.2 + k * .3)}><circle cx="${P(i).x}" cy="${P(i).y}" r="${tall ? 14 : 18}" fill="#14152d" stroke="#dfe2ff" stroke-width="3.5"/><text x="${P(i).x}" y="${P(i).y + (tall ? 6 : 8)}" text-anchor="middle" font-size="${tall ? 17 : 23}" font-weight="700" fill="#fff">?</text></g>`;
+      places += `<g class="pop" ${css(3.2 + k * .3)}><circle cx="${P(i).x}" cy="${P(i).y}" r="${tall ? 14 : 18}" fill="#14152d" stroke="#dfe2ff" stroke-width="3.5"/><text x="${P(i).x}" y="${P(i).y + (tall ? 6 : 8)}" text-anchor="middle" font-size="${type.lead}" font-weight="600" fill="#fff">?</text></g>`;
     });
     // The headline of the whole story.
-    const words = tall ? ["Incomplete", "program", "map"] : ["Incomplete program map"], ts = tall ? 25 : Math.min(54, W * .047);
-    places += `<g class="pop" ${css(.3)}>${words.map((t, i) => `<text x="${W * (tall ? .5 : .53)}" y="${H * (tall ? .45 : .5) + ts * .35 + i * ts * 1.15}" text-anchor="middle" font-size="${ts}" font-weight="700" style="font-family:var(--display)" fill="#ffd166">${t}</text>`).join("")}</g>`;
+    const words = tall ? ["Incomplete", "program", "map"] : ["Incomplete program map"], ts = type.big * (tall ? 1 : 1.4);
+    places += `<g class="pop" ${css(.3)}>${words.map((t, i) => `<text x="${W * (tall ? .5 : .53)}" y="${H * (tall ? .45 : .5) + ts * .35 + i * ts * 1.15}" text-anchor="middle" font-size="${ts}" font-weight="600" style="font-family:var(--sans)" fill="#ffd166">${t}</text>`).join("")}</g>`;
   } else {
     if (act === 0) {
       // What is going on, in the middle of the map. The outcome appears only after the last round.
-      const ts = tall ? 21 : Math.min(42, W * .037), words = (lines, y, size, color) => lines.map((t, i) => `<text x="${W * .5}" y="${y + i * size * 1.15}" text-anchor="middle" font-size="${size}" font-weight="700" style="font-family:var(--display)" fill="${color}">${t}</text>`).join("");
+      const ts = type.big, words = (lines, y, size, color) => lines.map((t, i) => `<text x="${W * .5}" y="${y + i * size * 1.15}" text-anchor="middle" font-size="${size}" font-weight="600" style="font-family:var(--sans)" fill="${color}">${t}</text>`).join("");
       places += words(tall ? ["GNN", "message", "passing"] : ["GNN message passing"], H * (tall ? .33 : .47), ts, "#fff");
-      places += `<g class="pop" ${css(4.3)}>${words(tall ? ["Too far", "to reach"] : ["Too far to reach"], H * (tall ? .5 : .47) + (tall ? 0 : ts * 1.6), ts * 1.2, "#ff8a6b")}</g>`;
+      places += `<g class="pop" ${css(4.3)}>${words(tall ? ["Too far", "to reach"] : ["Too far to reach"], H * (tall ? .5 : .47) + (tall ? 0 : ts * 1.5), ts, "#ff8a6b")}</g>`;
     }
     [...c.others, c.target].forEach((i, k) => { places += `<g class="${act === 2 && i === c.target ? "out" : ""}" ${css(reveal - .2)}><circle cx="${P(i).x}" cy="${P(i).y}" r="11" fill="#14152d" stroke="#dfe2ff" stroke-width="4"/>` + (!tall || !k || i === c.target ? name(P(i).x, P(i).y + (tall && i === c.target ? -28 : P(i).y < H / 2 ? -30 : 44), "#dfe2ff", "Possible target") : "") + "</g>"; });
     places += place(P(0), "#ff8a6b", "This call", tall ? 42 : -32);
@@ -366,30 +307,16 @@ const drawMap = drawToFit("map", (W) => {
   // The hubs drop onto the map.
   const hub = (p, color, word, from) => {
     const r = tall ? 34 : 42, isNew = act === from;
-    return `<g class="${isNew ? "drop" : ""}"><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="#14152d" stroke="${color}" stroke-width="5"/><text x="${p.x}" y="${p.y - 1}" text-anchor="middle" font-size="${size + 1}" font-weight="700" fill="#fff">${word}</text><text x="${p.x}" y="${p.y + size}" text-anchor="middle" font-size="${size + 1}" font-weight="700" fill="#fff">hub</text></g>${isNew ? ring(p, color, .5, r) : ""}`;
+    return `<g class="${isNew ? "drop" : ""}"><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="#14152d" stroke="${color}" stroke-width="5"/><text x="${p.x}" y="${p.y - 1}" text-anchor="middle" font-size="${size}" font-weight="600" fill="#fff">${word}</text><text x="${p.x}" y="${p.y + size}" text-anchor="middle" font-size="${size}" font-weight="600" fill="#fff">hub</text></g>${isNew ? ring(p, color, .5, r) : ""}`;
   };
   s += balls;
   if (act >= 1) s += hub(code, "#ffd166", "Code", 1);
   if (act >= 2) s += hub(data, "#7cc8ff", "Data", 2);
 
-  // What this step achieves, in one line.
-  const by = H + 16, far = Math.min(...[...c.others, c.target].map((i) => c.steps[i])), big = tall ? 21 : 30, text = (x, t, fill) => `<text x="${x}" y="${by + bar / 2 + 6}" font-size="${tall ? 14 : 18}" font-weight="600" fill="${fill}">${t}</text>`;
-  const readout = (what, values, d, t, color) => `<rect y="${by}" width="${W}" height="${bar}" rx="14" fill="${color || "#1d1f3e"}"/>${text(20, what, color ? "#14152d" : "#cfd1e6")}` + counter(W - 20 - values[0].length * big * .6, by + bar / 2 + big * .34, values, big, { style: `--d:${d}s;--t:${t}s`, fill: color ? "#14152d" : "#ffb39c" });
-  const pad = (n, unit) => `${String(n).padStart(2)} ${unit}`;
-  if (act < 0) s += readout("Where does this call go?", ["?"], 0, 1);
-  if (act === 0) s += readout(tall ? "Clues have traveled" : `Clues have traveled. Even the nearest possible target is ${far} steps away.`, [0, 1, 2, 3, 4].map((n) => tall ? `${n} of ${far}` : pad(n, "steps")), .3, 3.7);
-  if (act === 1) s += readout(tall ? "Call to nearest target" : "From the call to the nearest possible target", [far, 9, 6, 4, 2].map((n) => pad(n, "steps")), 2.6, 1.2, "#ffd166");
-  if (act === 2) s += readout(tall ? "Data clues collected" : "Clues collected from nearby data", Array.from({ length: 11 }, (_, n) => pad(n, "")), 2.2, 1.6, "#7cc8ff");
-  if (act === 3) [["call", "Calls"], ["tail", "Tail calls"], ["return", "Returns"], ["table", "Jump tables"]].forEach(([key, word], i) => {
-    const w = (W - 3 * 8) / 4, x = i * (w + 8), t = `<text x="${x + w / 2}" y="${by + bar / 2 + 6}" text-anchor="middle" font-size="${tall ? Math.min(12.5, W * .035) : 18}" font-weight="700"`;
-    s += `<rect x="${x}" y="${by}" width="${w}" height="${bar}" rx="12" fill="#1d1f3e"/>${t} fill="#8286b4">${word}</text><g class="pop" ${css(1.1 + i * turn)}><rect x="${x}" y="${by}" width="${w}" height="${bar}" rx="12" fill="var(--${key})"/>${t} fill="#14152d">${word}</text></g>`;
-  });
-  return `<svg height="${all}" viewBox="0 0 ${W} ${all}" role="img" aria-label="${acts[act + 1].title}">${s}</svg>`;
+  return `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${acts[act + 1].title}">${s}</svg>`;
 });
 makePlayer("story", {
   steps: acts,
-  scores: [["No hubs", 85.31], ["Code hub", 89.63], ["Both hubs", 91.35], ["Shared model", 95.51]],
-  scoreNote: "F1 score (%), far-away indirect calls",
   draw: (step) => { act = step - 1; drawMap(); },
 });
 
@@ -397,48 +324,12 @@ makePlayer("story", {
 const block = (x, y, w = 46, h = 30, on = false) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${on ? "var(--c)" : "#3d416f"}"/>`;
 const arrow = (d, id) => `<path d="${d}" fill="none" stroke="var(--c)" stroke-width="4" stroke-linecap="round" marker-end="url(#${id})"/>`;
 const kinds = [
-  ["call", "Indirect call", 34.2, 96.18, "Run a function chosen on the spot, like the action behind a button.", (a) => block(24, 24) + block(24, 100) + block(24, 62, 46, 30, true) + block(168, 20, 50, 36) + block(168, 62, 50, 36, true) + block(168, 104, 50, 36) + arrow("M76 77H156", a) + `<path d="M76 77Q120 77 158 38M76 77Q120 77 158 122" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
-  ["tail", "Tail call", 3.3, 96.80, "Hand the work to another function as the last step, and do not come back.", (a) => block(24, 20) + block(24, 58) + block(24, 96, 46, 30, true) + block(170, 34, 46, 30, true) + block(170, 72) + block(170, 110) + arrow("M76 111C130 111 110 49 158 49", a)],
-  ["table", "Jump table", 15.0, 98.48, "Pick one of many cases from a list, usually inside the same function.", (a) => `<rect x="12" y="12" width="216" height="136" rx="12" fill="none" stroke="#3d416f" stroke-width="2"/>` + block(28, 64, 46, 30, true) + [24, 53, 82, 111].map((y, i) => block(168, y, 46, 23, i === 2)).join("") + arrow("M80 79C120 79 124 93 156 93", a) + `<path d="M80 79Q124 79 162 36M80 79Q124 79 162 65M80 79Q124 79 162 122" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
-  ["return", "Return", 47.5, 97.29, "Go back to whoever asked. That depends on what happened earlier.", (a) => block(24, 34) + block(24, 82, 46, 30, true) + block(170, 34) + block(170, 82, 46, 30, true) + `<path d="M76 49H160" stroke="#7b80b8" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>` + arrow("M164 97H84", a)],
+  ["call", "Indirect call", "Run a function chosen on the spot.", (a) => block(24, 24) + block(24, 100) + block(24, 62, 46, 30, true) + block(168, 20, 50, 36) + block(168, 62, 50, 36, true) + block(168, 104, 50, 36) + arrow("M76 77H156", a) + `<path d="M76 77Q120 77 158 38M76 77Q120 77 158 122" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
+  ["tail", "Tail call", "Hand over the work and never return.", (a) => block(24, 20) + block(24, 58) + block(24, 96, 46, 30, true) + block(170, 34, 46, 30, true) + block(170, 72) + block(170, 110) + arrow("M76 111C130 111 110 49 158 49", a)],
+  ["table", "Jump table", "Pick one case from a list.", (a) => `<rect x="12" y="12" width="216" height="136" rx="12" fill="none" stroke="#3d416f" stroke-width="2"/>` + block(28, 64, 46, 30, true) + [24, 53, 82, 111].map((y, i) => block(168, y, 46, 23, i === 2)).join("") + arrow("M80 79C120 79 124 93 156 93", a) + `<path d="M80 79Q124 79 162 36M80 79Q124 79 162 65M80 79Q124 79 162 122" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
+  ["return", "Return", "Go back to whoever called.", (a) => block(24, 34) + block(24, 82, 46, 30, true) + block(170, 34) + block(170, 82, 46, 30, true) + `<path d="M76 49H160" stroke="#7b80b8" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>` + arrow("M164 97H84", a)],
 ];
-byId("kind-cards").innerHTML = kinds.map(([key, name, , , text, art]) => `<article style="--c:var(--${key})"><svg viewBox="0 0 240 160" aria-hidden="true"><defs><marker id="tip-${key}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c)"/></marker></defs>${art(`tip-${key}`)}</svg><h3>${name}</h3><p>${text}</p></article>`).join("");
-const byShare = [...kinds].sort((a, b) => b[2] - a[2]);
-byId("strip").innerHTML = byShare.map((k) => `<i style="--c:var(--${k[0]});flex:${k[2]} 1 0"></i>`).join("");
-byId("shares").innerHTML = byShare.map((k) => `<div style="--c:var(--${k[0]})"><b>${k[2].toFixed(1)}%</b>${k[1]}</div>`).join("");
-
-// Four lines run through one shared model.
-drawToFit("lines", (W) => {
-  const H = 300, small = W < 640, x1 = small ? 92 : 170, x2 = W - (small ? 64 : 150), mid = W / 2, half = small ? 42 : 105;
-  let s = `<rect x="${mid - half}" y="78" width="${half * 2}" height="164" rx="22" fill="#1d1f3e" stroke="#fff" stroke-width="2"/>`;
-  kinds.forEach(([key, name, , score], i) => {
-    const y = 62 + i * 66, t = 124 + i * 24, bend = (mid - half - x1) / 2;
-    s += `<path d="M${x1} ${y}C${x1 + bend} ${y} ${mid - half - bend} ${t} ${mid - half} ${t}H${mid + half}C${mid + half + bend} ${t} ${x2 - bend} ${y} ${x2} ${y}" fill="none" stroke="var(--${key})" stroke-width="9"/>`;
-    [x1, x2].forEach((x) => { s += `<circle cx="${x}" cy="${y}" r="10" fill="#14152d" stroke="var(--${key})" stroke-width="5"/>`; });
-    s += `<text x="${x1 - 18}" y="${y + 5}" text-anchor="end" font-size="${small ? 13 : 17}" font-weight="600" fill="#fff">${small ? name.replace("Indirect call", "Call").replace("Jump table", "Table") : name}</text><text x="${x2 + 18}" y="${y + 6}" font-size="${small ? 15 : 22}" font-weight="700" fill="#fff">${score.toFixed(1)}</text>`;
-  });
-  s += `<text x="${mid}" y="106" text-anchor="middle" font-size="${small ? 13 : 17}" font-weight="700" fill="#fff">${small ? "Shared" : "One shared model"}</text><text x="${W}" y="24" text-anchor="end" font-size="14" fill="#a2a5c6">F1 score (%), full test</text><text x="0" y="24" font-size="14" fill="#a2a5c6">Kind of jump</text>`;
-  return `<svg width="${W}" height="${H}" role="img" aria-label="All four kinds of jumps pass through one shared model. F1 scores: ${kinds.map((k) => `${k[1]} ${k[3]}`).join(", ")}.">${s}</svg>`;
-});
-
-const gains = { return: [86.34, 90.94, 91.38, 96.81], call: [85.31, 89.63, 91.35, 95.51], tail: [81.23, 87.53, 90.36, 96.17], table: [97.51, 96.28, 95.37, 97.53] };
-drawToFit("chart", (W) => {
-  const small = W < 640, H = 430, left = small ? 34 : 62, right = W - (small ? 92 : 170), top = 24, bottom = H - 58;
-  const X = (i) => left + (small ? 12 : 40) + i * (right - left - (small ? 12 : 40)) / 3, Y = (v) => bottom - (v - 80) / 20 * (bottom - top);
-  let s = "";
-  [80, 85, 90, 95, 100].forEach((v) => { s += `<line x1="${left}" x2="${right}" y1="${Y(v)}" y2="${Y(v)}" stroke="#33365e"/><text x="${left - 10}" y="${Y(v) + 5}" text-anchor="end" font-size="14" fill="#a2a5c6">${v}</text>`; });
-  s += `<rect x="${X(2.55)}" y="${top}" width="${right - X(2.55) + 10}" height="${bottom - top}" fill="#fff" fill-opacity=".05"/>`;
-  (small ? [["No", "hubs"], ["Code", "hub"], ["+ data", "hub"], ["+ shared", "model"]] : [["No hubs"], ["Code hub"], ["Code and data hubs"], ["Hubs and shared model"]]).forEach((words, i) => words.forEach((w, k) => { s += `<text x="${X(i)}" y="${bottom + 26 + k * 17}" text-anchor="middle" font-size="${small ? 13 : 16}" fill="#fff">${w}</text>`; }));
-  const labelY = { table: -10, return: -3, tail: 6, call: 15 };
-  kinds.forEach(([key, name]) => {
-    const v = gains[key];
-    s += `<polyline points="${v.map((n, i) => `${X(i)},${Y(n)}`).join(" ")}" fill="none" stroke="var(--${key})" stroke-width="4" stroke-linejoin="round"/>`;
-    v.forEach((n, i) => { s += `<circle cx="${X(i)}" cy="${Y(n)}" r="6" fill="#14152d" stroke="var(--${key})" stroke-width="4"/>`; });
-    s += `<text x="${X(3) + 16}" y="${Y(v[3]) + 5 + labelY[key]}" font-size="${small ? 13 : 16}" font-weight="700" fill="var(--${key})">${v[3].toFixed(1)} ${small ? name.replace("Indirect call", "Call").replace("Jump table", "Table").replace("Tail call", "Tail") : name}</text>`;
-  });
-  s += `<text x="${X(0) + 14}" y="${Y(81.23) + 9}" font-size="14" fill="var(--tail)">81.2</text>`;
-  return `<svg width="${W}" height="${H}" role="img" aria-label="F1 on far-away cases without hubs and with the full model: return 86.3 to 96.8, indirect call 85.3 to 95.5, tail call 81.2 to 96.2, jump table 97.5 to 97.5.">${s}</svg>`;
-});
+byId("kind-cards").innerHTML = kinds.map(([key, name, text, art]) => `<article style="--c:var(--${key})"><svg viewBox="0 0 240 160" aria-hidden="true"><defs><marker id="tip-${key}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c)"/></marker></defs>${art(`tip-${key}`)}</svg><h3>${name}</h3>${text}</article>`).join("");
 drawDumbbells("prior", [["Indirect calls, far away", 82.48, 95.51], ["Indirect calls, all", 90.18, 96.18], ["Jump tables, far away", 93.86, 97.53], ["Jump tables, all", 94.83, 98.48]], { min: 75, max: 100, digits: 1 });
 </script>
 </body>
