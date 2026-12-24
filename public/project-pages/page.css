@@ -20,6 +20,8 @@ sup { font-size: 0.75em; line-height: 0; }
 .site-nav a { padding: 12px 0; color: var(--muted); text-decoration: none; }
 .site-nav a:hover { color: var(--ink); }
 .site-nav nav { display: flex; gap: 24px; }
+.crumbs { display: flex; align-items: center; gap: 10px; color: var(--muted); white-space: nowrap; }
+.crumbs .brand { color: var(--ink); font-weight: 600; }
 
 h1 { font-size: var(--name); line-height: 1; letter-spacing: -0.03em; }
 h2, .topic { font-size: var(--head); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
@@ -115,6 +117,9 @@ footer { margin-top: 72px; padding: 24px 0 40px; color: var(--muted); font-size:
 @media (max-width: 760px) { .dumbbell, .bars div, .three { grid-template-columns: minmax(0, 1fr); } .dumbbell, .bars div { gap: 2px; } }
 @media (max-width: 640px) {
   :root { --lead: 18px; }
+  .site-nav .wrap { gap: 12px; }
+  .site-nav nav { gap: 12px; }
+  .crumbs { gap: 6px; }
   .chapters { gap: 5px; }
   .chapters button { padding: 7px 4px 11px 5px; font-size: 12px; }
   pre { padding-top: 72px; }
